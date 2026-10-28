@@ -1,0 +1,582 @@
+{
+  "date": "2026-10-26",
+  "configuration_sha256_before": "db82046f4f361ef10c591d73922ea4c24b54608c7b7a66e41bfdb9ef2c4646af",
+  "configuration_sha256_after": "db82046f4f361ef10c591d73922ea4c24b54608c7b7a66e41bfdb9ef2c4646af",
+  "configuration_unchanged": true,
+  "parameters": {
+    "bale": {
+      "length": 2.4384,
+      "width": 1.2192,
+      "height": 0.9144,
+      "mass": 200.0
+    },
+    "attachment": {
+      "frame_width": 1.9,
+      "side_margin": 0.1,
+      "count": 4,
+      "spear_length": 1.0,
+      "diameter": 0.04,
+      "root_x": 0.1,
+      "root_z": 0.15,
+      "frame_mass": 95.0,
+      "steel_density": 7850.0
+    },
+    "channel": {
+      "height_from_bottom": 0.36,
+      "height": 0.14,
+      "width": 0.1
+    },
+    "friction": {
+      "bale_ground": 0.2,
+      "bale_spear": 0.4,
+      "bale_bale": 0.2
+    },
+    "resistance": {
+      "enabled": false,
+      "force_per_meter_per_spear": 100.0,
+      "viscous_per_spear": 30.0,
+      "max_force_per_spear": 200.0
+    },
+    "physics": {
+      "step": 0.001
+    },
+    "test": {
+      "entry_x": 4.2,
+      "insertion_fraction": 0.6,
+      "forward_tilt": -0.03,
+      "bale_y": 0.0,
+      "bale_yaw": 0.0,
+      "transport_speed": 0.15,
+      "entry_lift": 0.03,
+      "insertion_lift": 0.015,
+      "release_preload_N": 300.0,
+      "insertion_preload_N": 600.0,
+      "carry_angle": 0.06
+    },
+    "interaction": {
+      "mode": "material",
+      "samples": 32,
+      "transverse_stiffness": 200000.0,
+      "transverse_damping": 4200.0,
+      "bearing_limit_per_m": 5000.0,
+      "axial_stiffness": 10000.0,
+      "axial_damping": 200.0,
+      "confinement_per_m": 100.0,
+      "cutting_force": 60.0,
+      "withdrawal_friction": 0.3
+    },
+    "hydraulics": {
+      "speed_scale": 0.75,
+      "spool_time_constant": 0.22
+    }
+  },
+  "baseline_before_fix": {
+    "regression_failed": true,
+    "samples": 16,
+    "false_lateral_unloading_force_N_per_shaft": 3048.0,
+    "failure": "Crushed walls must not pull a shaft back out of its original clear passage"
+  },
+  "regression_stdout": "samples=16 unloading_force=0\nsamples=32 unloading_force=0\nsamples=64 unloading_force=0\ndt=0.0005 axial_withdrawal_work=5.54887\ndt=0.001 axial_withdrawal_work=5.54749\ndt=0.002 axial_withdrawal_work=5.54455\nlateral_cycle_dissipated_work=220.287\nmisalignment=0.04 peak_force=802.503 extraction_work=132.222\nmisalignment=0.08 peak_force=1535.49 extraction_work=243.157\nmisalignment=0.12 peak_force=1916.7 extraction_work=318.765\nPASS: withdrawal contact history\n",
+  "test_source_sha256": "06a0fc579d17184ef902159268aa1c3f90df4d110bea682dcc4fb55687f49642",
+  "checks": {
+    "material_ctest": "2/2 passed",
+    "geometry_python": 15,
+    "teleop_python": 3,
+    "autonomy_python": 25,
+    "hydraulic_ctest": "1/1 passed"
+  },
+  "runs": [
+    {
+      "schema_version": 2,
+      "case": "release",
+      "passed": true,
+      "interaction_mode": "material",
+      "insertion_preload": false,
+      "release_preload": true,
+      "pose_frame": "world",
+      "pickup_limits": {
+        "min_lift_m": 0.25,
+        "min_bottom_height_m": 0.1,
+        "max_tilt_deg": 8.0,
+        "max_tail_height_range_m": 0.03,
+        "min_overlap_m": 0.1,
+        "max_insertion_push_m": 0.15
+      },
+      "target_depth_m": 0.7315200000000001,
+      "last_phase": "stack_settle",
+      "settled_height_m": 0.45719921642080563,
+      "insertion_reached": true,
+      "insertion_geometry_clear": true,
+      "bale_raised": true,
+      "spear_contact_during_lift": true,
+      "retained": true,
+      "lift_height_m": 0.4967149114561177,
+      "withdrawal_start_force_z_N": -327.0494646077463,
+      "withdrawal_bale_displacement_m": 0.0,
+      "stacked": true,
+      "server_exit": -9,
+      "artifacts": "runs/spear_20261026_210827_release_fc12a2",
+      "source_sha256": {
+        "spear_handling/validate.py": "41db0480c677268c0f2ae45b3e837f5979634e5338b6875e260a4952fd4dcdc8",
+        "spear_handling/geometry.py": "2bd677c3c7aa6c77d69a8096bcd81190201b0a2ba1f5cc1c376ba298575dee7f",
+        "spear_handling/generate.py": "c227568218ecf3c1e0eed239380660648b3359a936786d31a832a3149c35b7f8",
+        "spear_handling/check_friction.py": "0d2b85172f443e82b19fa093d1d9e7bacffd22432b7639fa431aef1708f00d94",
+        "spear_handling/src/EmbeddedSpear.hh": "9c2b9f91e23550ca51aca132b08789899c6201c56e0e1e6e87449c2b4b9070f0",
+        "spear_handling/src/SpearContact.cc": "b37246bc3261ce66d453725a10bbeda8ae8e9bdd7080c4a39a6b64f80bca4d55",
+        "spear_handling/CMakeLists.txt": "baed782180d7566e4b994395b3d31838fff87827b10f67bf23a54e71e44ef2d5",
+        "worlds/simple_tractor.sdf": "d782d06ab32dc92027c9897989ea9bf937bc004ebb2d1badb3e8bf4e1cb6ee2b",
+        "src/LoaderHydraulics.cc": "aa31a38df3dd4f341e859b85c2071a5191b8f5f6de1107a39db199a7172939ae",
+        "src/HydraulicModel.hh": "8568b43f9bc4e068c59df83ca4216fa8d6b8f4f8a4545a52b82387bc3c694629",
+        "spear_handling/build/libSpearContact.so": "5bf707e5b7b61b8368f3ba09952284a0bbe87a34d1925b2442a2ab6ecbdc06c9",
+        "spear_handling/build/libBaleLoaderHydraulics.so": "a384f398f387e57dad289409bd63bdc2f6ded72720cbef0b8d3db4bb8e20a4a7"
+      },
+      "parameters": {
+        "bale": {
+          "length": 2.4384,
+          "width": 1.2192,
+          "height": 0.9144,
+          "mass": 200.0
+        },
+        "attachment": {
+          "frame_width": 1.9,
+          "side_margin": 0.1,
+          "count": 4,
+          "spear_length": 1.0,
+          "diameter": 0.04,
+          "root_x": 0.1,
+          "root_z": 0.15,
+          "frame_mass": 95.0,
+          "steel_density": 7850.0
+        },
+        "channel": {
+          "height_from_bottom": 0.36,
+          "height": 0.14,
+          "width": 0.1
+        },
+        "friction": {
+          "bale_ground": 0.2,
+          "bale_spear": 0.4,
+          "bale_bale": 0.2
+        },
+        "resistance": {
+          "enabled": false,
+          "force_per_meter_per_spear": 100.0,
+          "viscous_per_spear": 30.0,
+          "max_force_per_spear": 200.0
+        },
+        "physics": {
+          "step": 0.001
+        },
+        "test": {
+          "entry_x": 4.2,
+          "insertion_fraction": 0.6,
+          "forward_tilt": 0.0,
+          "bale_y": 0.0,
+          "bale_yaw": 0.0,
+          "transport_speed": 0.15,
+          "entry_lift": 0.03,
+          "insertion_lift": 0.015,
+          "release_preload_N": 300.0,
+          "insertion_preload_N": 600.0,
+          "carry_angle": 0.06
+        },
+        "interaction": {
+          "mode": "material",
+          "samples": 32,
+          "transverse_stiffness": 200000.0,
+          "transverse_damping": 4200.0,
+          "bearing_limit_per_m": 5000.0,
+          "axial_stiffness": 10000.0,
+          "axial_damping": 200.0,
+          "confinement_per_m": 100.0,
+          "cutting_force": 60.0,
+          "withdrawal_friction": 0.3
+        },
+        "hydraulics": {
+          "speed_scale": 0.75,
+          "spool_time_constant": 0.22
+        }
+      },
+      "phase_diagnostics": {
+        "insert": {
+          "summed_overlap_range_m": [
+            0.0,
+            2.8796044264540805
+          ],
+          "signed_axial_range_N": [
+            0.0,
+            392.56909018404195
+          ],
+          "compressive_wall_load_range_N": [
+            0.0,
+            93.4622828146963
+          ],
+          "max_cutting_force_N": 240.0,
+          "max_bearing_resultant_N": 34.95715620953883
+        },
+        "withdraw": {
+          "summed_overlap_range_m": [
+            0.0,
+            2.878783264394307
+          ],
+          "signed_axial_range_N": [
+            -342.80809438430254,
+            98.09123569391608
+          ],
+          "compressive_wall_load_range_N": [
+            0.0,
+            1172.2397236854135
+          ],
+          "max_cutting_force_N": 0.0,
+          "max_bearing_resultant_N": 765.121970582048
+        }
+      }
+    },
+    {
+      "schema_version": 2,
+      "case": "sequence",
+      "passed": false,
+      "interaction_mode": "material",
+      "insertion_preload": false,
+      "release_preload": true,
+      "pose_frame": "world",
+      "pickup_limits": {
+        "min_lift_m": 0.25,
+        "min_bottom_height_m": 0.1,
+        "max_tilt_deg": 8.0,
+        "max_tail_height_range_m": 0.03,
+        "min_overlap_m": 0.1,
+        "max_insertion_push_m": 0.15
+      },
+      "target_depth_m": 0.7315200000000001,
+      "last_phase": "insert",
+      "settled_height_m": 0.45719921642080563,
+      "error": "RuntimeError: Insertion pushed the bale >0.15 m; lift blocked",
+      "server_exit": -9,
+      "artifacts": "runs/spear_20261026_211043_sequence_f9aec4",
+      "source_sha256": {
+        "spear_handling/validate.py": "41db0480c677268c0f2ae45b3e837f5979634e5338b6875e260a4952fd4dcdc8",
+        "spear_handling/geometry.py": "2bd677c3c7aa6c77d69a8096bcd81190201b0a2ba1f5cc1c376ba298575dee7f",
+        "spear_handling/generate.py": "c227568218ecf3c1e0eed239380660648b3359a936786d31a832a3149c35b7f8",
+        "spear_handling/check_friction.py": "0d2b85172f443e82b19fa093d1d9e7bacffd22432b7639fa431aef1708f00d94",
+        "spear_handling/src/EmbeddedSpear.hh": "9c2b9f91e23550ca51aca132b08789899c6201c56e0e1e6e87449c2b4b9070f0",
+        "spear_handling/src/SpearContact.cc": "b37246bc3261ce66d453725a10bbeda8ae8e9bdd7080c4a39a6b64f80bca4d55",
+        "spear_handling/CMakeLists.txt": "baed782180d7566e4b994395b3d31838fff87827b10f67bf23a54e71e44ef2d5",
+        "worlds/simple_tractor.sdf": "d782d06ab32dc92027c9897989ea9bf937bc004ebb2d1badb3e8bf4e1cb6ee2b",
+        "src/LoaderHydraulics.cc": "aa31a38df3dd4f341e859b85c2071a5191b8f5f6de1107a39db199a7172939ae",
+        "src/HydraulicModel.hh": "8568b43f9bc4e068c59df83ca4216fa8d6b8f4f8a4545a52b82387bc3c694629",
+        "spear_handling/build/libSpearContact.so": "5bf707e5b7b61b8368f3ba09952284a0bbe87a34d1925b2442a2ab6ecbdc06c9",
+        "spear_handling/build/libBaleLoaderHydraulics.so": "a384f398f387e57dad289409bd63bdc2f6ded72720cbef0b8d3db4bb8e20a4a7"
+      },
+      "parameters": {
+        "bale": {
+          "length": 2.4384,
+          "width": 1.2192,
+          "height": 0.9144,
+          "mass": 200.0
+        },
+        "attachment": {
+          "frame_width": 1.9,
+          "side_margin": 0.1,
+          "count": 4,
+          "spear_length": 1.0,
+          "diameter": 0.04,
+          "root_x": 0.1,
+          "root_z": 0.15,
+          "frame_mass": 95.0,
+          "steel_density": 7850.0
+        },
+        "channel": {
+          "height_from_bottom": 0.36,
+          "height": 0.14,
+          "width": 0.1
+        },
+        "friction": {
+          "bale_ground": 0.2,
+          "bale_spear": 0.4,
+          "bale_bale": 0.2
+        },
+        "resistance": {
+          "enabled": false,
+          "force_per_meter_per_spear": 100.0,
+          "viscous_per_spear": 30.0,
+          "max_force_per_spear": 200.0
+        },
+        "physics": {
+          "step": 0.001
+        },
+        "test": {
+          "entry_x": 4.2,
+          "insertion_fraction": 0.6,
+          "forward_tilt": 0.0,
+          "bale_y": 0.0,
+          "bale_yaw": 0.0,
+          "transport_speed": 0.15,
+          "entry_lift": 0.03,
+          "insertion_lift": 0.015,
+          "release_preload_N": 300.0,
+          "insertion_preload_N": 600.0,
+          "carry_angle": 0.06
+        },
+        "interaction": {
+          "mode": "material",
+          "samples": 32,
+          "transverse_stiffness": 200000.0,
+          "transverse_damping": 4200.0,
+          "bearing_limit_per_m": 5000.0,
+          "axial_stiffness": 10000.0,
+          "axial_damping": 200.0,
+          "confinement_per_m": 100.0,
+          "cutting_force": 60.0,
+          "withdrawal_friction": 0.3
+        },
+        "hydraulics": {
+          "speed_scale": 0.75,
+          "spool_time_constant": 0.22
+        }
+      },
+      "phase_diagnostics": {
+        "insert": {
+          "summed_overlap_range_m": [
+            0.0,
+            2.328870875707092
+          ],
+          "signed_axial_range_N": [
+            0.0,
+            404.08075148050847
+          ],
+          "compressive_wall_load_range_N": [
+            0.0,
+            191.6338758426384
+          ],
+          "max_cutting_force_N": 240.0,
+          "max_bearing_resultant_N": 152.47300632182225
+        }
+      }
+    },
+    {
+      "schema_version": 2,
+      "case": "sequence",
+      "passed": true,
+      "interaction_mode": "material",
+      "insertion_preload": false,
+      "release_preload": true,
+      "pose_frame": "world",
+      "pickup_limits": {
+        "min_lift_m": 0.25,
+        "min_bottom_height_m": 0.1,
+        "max_tilt_deg": 8.0,
+        "max_tail_height_range_m": 0.03,
+        "min_overlap_m": 0.1,
+        "max_insertion_push_m": 0.15
+      },
+      "target_depth_m": 0.7315200000000001,
+      "last_phase": "final_hold",
+      "settled_height_m": 0.45719921642080563,
+      "insertion_reached": true,
+      "insertion_geometry_clear": true,
+      "bale_raised": true,
+      "spear_contact_during_lift": true,
+      "retained": true,
+      "lift_height_m": 0.4965922458192886,
+      "withdrawal_start_force_z_N": -326.5686184219552,
+      "withdrawal_bale_displacement_m": 0.0,
+      "stacked": true,
+      "both_raised": true,
+      "server_exit": -9,
+      "artifacts": "runs/spear_20261026_211223_sequence_ee9c53",
+      "source_sha256": {
+        "spear_handling/validate.py": "41db0480c677268c0f2ae45b3e837f5979634e5338b6875e260a4952fd4dcdc8",
+        "spear_handling/geometry.py": "2bd677c3c7aa6c77d69a8096bcd81190201b0a2ba1f5cc1c376ba298575dee7f",
+        "spear_handling/generate.py": "c227568218ecf3c1e0eed239380660648b3359a936786d31a832a3149c35b7f8",
+        "spear_handling/check_friction.py": "0d2b85172f443e82b19fa093d1d9e7bacffd22432b7639fa431aef1708f00d94",
+        "spear_handling/src/EmbeddedSpear.hh": "9c2b9f91e23550ca51aca132b08789899c6201c56e0e1e6e87449c2b4b9070f0",
+        "spear_handling/src/SpearContact.cc": "b37246bc3261ce66d453725a10bbeda8ae8e9bdd7080c4a39a6b64f80bca4d55",
+        "spear_handling/CMakeLists.txt": "baed782180d7566e4b994395b3d31838fff87827b10f67bf23a54e71e44ef2d5",
+        "worlds/simple_tractor.sdf": "d782d06ab32dc92027c9897989ea9bf937bc004ebb2d1badb3e8bf4e1cb6ee2b",
+        "src/LoaderHydraulics.cc": "aa31a38df3dd4f341e859b85c2071a5191b8f5f6de1107a39db199a7172939ae",
+        "src/HydraulicModel.hh": "8568b43f9bc4e068c59df83ca4216fa8d6b8f4f8a4545a52b82387bc3c694629",
+        "spear_handling/build/libSpearContact.so": "5bf707e5b7b61b8368f3ba09952284a0bbe87a34d1925b2442a2ab6ecbdc06c9",
+        "spear_handling/build/libBaleLoaderHydraulics.so": "a384f398f387e57dad289409bd63bdc2f6ded72720cbef0b8d3db4bb8e20a4a7"
+      },
+      "parameters": {
+        "bale": {
+          "length": 2.4384,
+          "width": 1.2192,
+          "height": 0.9144,
+          "mass": 200.0
+        },
+        "attachment": {
+          "frame_width": 1.9,
+          "side_margin": 0.1,
+          "count": 4,
+          "spear_length": 1.0,
+          "diameter": 0.04,
+          "root_x": 0.1,
+          "root_z": 0.15,
+          "frame_mass": 95.0,
+          "steel_density": 7850.0
+        },
+        "channel": {
+          "height_from_bottom": 0.36,
+          "height": 0.14,
+          "width": 0.1
+        },
+        "friction": {
+          "bale_ground": 0.2,
+          "bale_spear": 0.4,
+          "bale_bale": 0.2
+        },
+        "resistance": {
+          "enabled": false,
+          "force_per_meter_per_spear": 100.0,
+          "viscous_per_spear": 30.0,
+          "max_force_per_spear": 200.0
+        },
+        "physics": {
+          "step": 0.001
+        },
+        "test": {
+          "entry_x": 4.2,
+          "insertion_fraction": 0.6,
+          "forward_tilt": 0.0,
+          "bale_y": 0.0,
+          "bale_yaw": 0.0,
+          "transport_speed": 0.15,
+          "entry_lift": 0.03,
+          "insertion_lift": 0.015,
+          "release_preload_N": 300.0,
+          "insertion_preload_N": 600.0,
+          "carry_angle": 0.06
+        },
+        "interaction": {
+          "mode": "material",
+          "samples": 32,
+          "transverse_stiffness": 200000.0,
+          "transverse_damping": 4200.0,
+          "bearing_limit_per_m": 5000.0,
+          "axial_stiffness": 10000.0,
+          "axial_damping": 200.0,
+          "confinement_per_m": 100.0,
+          "cutting_force": 60.0,
+          "withdrawal_friction": 0.3
+        },
+        "hydraulics": {
+          "speed_scale": 0.75,
+          "spool_time_constant": 0.22
+        }
+      },
+      "phase_diagnostics": {
+        "insert": {
+          "summed_overlap_range_m": [
+            0.0,
+            2.8777680256178373
+          ],
+          "signed_axial_range_N": [
+            0.0,
+            392.04692029340544
+          ],
+          "compressive_wall_load_range_N": [
+            0.0,
+            92.3404981717313
+          ],
+          "max_cutting_force_N": 240.0,
+          "max_bearing_resultant_N": 36.181821562615454
+        },
+        "withdraw": {
+          "summed_overlap_range_m": [
+            0.0,
+            2.8782562812238486
+          ],
+          "signed_axial_range_N": [
+            -342.2715053559911,
+            86.03647458299906
+          ],
+          "compressive_wall_load_range_N": [
+            0.0,
+            1188.9613594157063
+          ],
+          "max_cutting_force_N": 0.0,
+          "max_bearing_resultant_N": 758.8950519357927
+        },
+        "forward": {
+          "summed_overlap_range_m": [
+            2.8589732173958278,
+            2.957107922457875
+          ],
+          "signed_axial_range_N": [
+            -171.0386966374898,
+            809.4943868258598
+          ],
+          "compressive_wall_load_range_N": [
+            4697.438972274424,
+            8889.86154055443
+          ],
+          "max_cutting_force_N": 240.0,
+          "max_bearing_resultant_N": 4317.592798764444
+        },
+        "brake": {
+          "summed_overlap_range_m": [
+            2.860783956010583,
+            2.955037573051814
+          ],
+          "signed_axial_range_N": [
+            -160.62738398433922,
+            553.6284872993749
+          ],
+          "compressive_wall_load_range_N": [
+            4915.6746578633465,
+            8894.05017935695
+          ],
+          "max_cutting_force_N": 0.0,
+          "max_bearing_resultant_N": 4315.269400578384
+        },
+        "reverse": {
+          "summed_overlap_range_m": [
+            2.854995558236467,
+            2.958380952408162
+          ],
+          "signed_axial_range_N": [
+            -205.30073163898194,
+            809.7257416416242
+          ],
+          "compressive_wall_load_range_N": [
+            4786.627052518266,
+            9138.304719228214
+          ],
+          "max_cutting_force_N": 240.0,
+          "max_bearing_resultant_N": 4348.258827161975
+        },
+        "final_hold": {
+          "summed_overlap_range_m": [
+            2.8511276114625486,
+            2.9656281173556733
+          ],
+          "signed_axial_range_N": [
+            -237.92717720471896,
+            857.2802535510705
+          ],
+          "compressive_wall_load_range_N": [
+            4592.35245453356,
+            9045.010453870096
+          ],
+          "max_cutting_force_N": 240.0,
+          "max_bearing_resultant_N": 4364.248767787769
+        }
+      },
+      "travel": {
+        "max_bale_tilt_deg": 3.22563378238443,
+        "max_neighbor_gap_m": 0.12114342019677732,
+        "min_lower_bottom_height_m": 0.37621807163004384,
+        "max_upper_direct_material_force_N": 0.0
+      }
+    }
+  ],
+  "limitations": [
+    "The manual incident itself was not recorded; the test demonstrates an artificial binding mechanism, not proof of the sole cause in every manual incident.",
+    "Slender sampled foundation with 16 transported wall directions, not a full spatial straw damage field.",
+    "Work/sample/timestep checks cover selected histories, not complete energy or convergence verification.",
+    "Real preload, oblique pulling and contact friction remain and can still move a supported bale.",
+    "Existing Gazebo allocator/teardown failures remain separate."
+  ]
+}

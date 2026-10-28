@@ -70,6 +70,7 @@ class SpearContact final : public gz::sim::System,
       materialParameters.confinement=sdf->Get<double>("material_confinement_per_m");
       materialParameters.cuttingForce=sdf->Get<double>("material_cutting_force");
       materialParameters.friction=bs;
+      materialParameters.withdrawalFriction=sdf->Get<double>("material_withdrawal_friction",bs).first;
       materialParameters.Validate();
     }
     pub=node.Advertise<gz::msgs::Double_V>("/spear/contact/state");
@@ -199,6 +200,8 @@ class SpearContact final : public gz::sim::System,
       if(shafts.empty()) shafts.resize(count);
       Vec force=Vec::Zero,torque=Vec::Zero;
       double overlap=0,axialDrag=0,dissipation=0;
+      double normalLoad=0,signedAxial=0,cuttingDrag=0;
+      int wallContacts=0;
       int active=0,yielded=0;
       for(int i=0;i<count;++i) {
         const Vec originWorld=cp->Pos()+cp->Rot().RotateVector(
@@ -215,6 +218,8 @@ class SpearContact final : public gz::sim::System,
                                   Vec(depth*.5,baleLength*.5,baleHeight*.5),dt,velocity);
         overlap+=result.overlap; axialDrag+=result.axialDrag;
         dissipation+=result.dampingPowerProxy;
+        normalLoad+=result.normalLoad; signedAxial+=result.signedAxial;
+        cuttingDrag+=result.cuttingDrag; wallContacts+=result.wallContacts;
         active+=result.active; yielded+=result.yielded;
         for(const auto &applied:result.forces) {
           const Vec world=bp->Pos()+bp->Rot().RotateVector(applied.point);
@@ -227,7 +232,8 @@ class SpearContact final : public gz::sim::System,
       }
       bale.AddWorldWrench(ecm,force,torque);
       materialStates[entity]={double(entity),overlap,force.X(),force.Y(),force.Z(),
-          torque.X(),torque.Y(),torque.Z(),double(active),double(yielded),axialDrag,dissipation};
+          torque.X(),torque.Y(),torque.Z(),double(active),double(yielded),axialDrag,dissipation,
+          signedAxial,normalLoad,double(wallContacts),cuttingDrag};
       drag+=axialDrag;
     }
     tool.AddWorldWrench(ecm,toolForce,toolTorque);

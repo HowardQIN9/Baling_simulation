@@ -22,9 +22,9 @@
     "width": 0.1
   },
   "friction": {
-    "bale_ground": 0.4,
-    "bale_spear": 0.3,
-    "bale_bale": 0.4
+    "bale_ground": 0.2,
+    "bale_spear": 0.4,
+    "bale_bale": 0.2
   },
   "resistance": {
     "enabled": false,
@@ -51,12 +51,17 @@
   "interaction": {
     "mode": "material",
     "samples": 32,
-    "transverse_stiffness": 100000.0,
-    "transverse_damping": 3000.0,
+    "transverse_stiffness": 200000.0,
+    "transverse_damping": 4200.0,
     "bearing_limit_per_m": 5000.0,
     "axial_stiffness": 10000.0,
     "axial_damping": 200.0,
     "confinement_per_m": 100.0,
-    "cutting_force": 20.0
+    "cutting_force": 60.0,
+    "withdrawal_friction": 0.3
+  },
+  "hydraulics": {
+    "speed_scale": 0.75,
+    "spool_time_constant": 0.22
   }
 }

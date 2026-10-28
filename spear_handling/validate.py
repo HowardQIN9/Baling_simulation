@@ -16,11 +16,11 @@ from generate import generate, ROOT
 from geometry import engagement, bale_attitude
 
 
-def tilt_tracking_command(error, velocity, lift_velocity):
+def tilt_tracking_command(error, velocity, lift_velocity, flow_lpm=45.):
     """Track a moving level/tilt target through the existing cylinder model."""
     desired=-lift_velocity
     area=math.pi*(.05**2-(.03**2 if desired<0 else 0.))/4
-    feedforward=desired*2*area*.18/(45/60000)
+    feedforward=desired*2*area*.18/(flow_lpm/60000)
     return 2.*error+.6*(desired-velocity)+feedforward
 
 
@@ -58,6 +58,7 @@ def main():
                         help='Compare withdrawal without the additional downward preload')
     parser.add_argument('--no-insertion-preload', action='store_true')
     parser.add_argument('--config', type=Path, default=Path(__file__).with_name('config.json'))
+    parser.add_argument('--entry-angle', type=float, help='Override entry angle in radians for controlled comparisons')
     parser.add_argument('--gui', action='store_true')
     parser.add_argument('--start-delay', type=float, default=0.,
                         help='Seconds to arrange the GUI before starting motion')
@@ -69,6 +70,10 @@ def main():
     if args.keep_open and not args.gui:
         parser.error('--keep-open requires --gui')
     cfg = json.loads(args.config.read_text())
+    if args.entry_angle is not None:
+        if not math.isfinite(args.entry_angle):
+            parser.error('--entry-angle must be finite')
+        cfg['test']['forward_tilt'] = args.entry_angle
     material = cfg.get('interaction', {}).get('mode', 'channels') == 'material'
     if args.case == 'B':
         cfg['test']['insertion_fraction'] = .2
@@ -77,7 +82,7 @@ def main():
     run = ROOT/'runs'/('spear_'+time.strftime('%Y%m%d_%H%M%S')+'_'+args.case+'_'+uuid.uuid4().hex[:6])
     run.mkdir(parents=True)
     (run/'config.json').write_text(json.dumps(cfg, indent=2))
-    generate(cfg, run/'world.sdf')
+    generate(cfg, run/'world.sdf', sensors=args.gui)
     sources = [*Path(__file__).parent.glob('*.py'), *Path(__file__).parent.glob('src/*'),
                Path(__file__).parent/'CMakeLists.txt', ROOT/'worlds/simple_tractor.sdf',
                ROOT/'src/LoaderHydraulics.cc', ROOT/'src/HydraulicModel.hh']
@@ -129,6 +134,7 @@ def main():
                                      max_tilt_deg=8., max_tail_height_range_m=.03,
                                      min_overlap_m=.10, max_insertion_push_m=.15))
     states, poses, now = {}, {}, 0.
+    drive_command, drive_stamp = 0., None
     entry_angle = cfg['test']['forward_tilt']
     carry_angle = cfg['test'].get('carry_angle', .015)
     target = cfg['bale']['width']*cfg['test']['insertion_fraction']
@@ -176,6 +182,7 @@ def main():
 
     with (run/'server.log').open('w') as log, (run/'trajectory.jsonl').open('w', buffering=1) as trace:
         def phase(name, duration, lift=0., angle=None, speed=0., until=None, required=False, check=None):
+            nonlocal drive_command, drive_stamp
             report['last_phase'] = name
             refresh()
             start, deadline = now, time.monotonic()+max(30, duration*6)
@@ -208,7 +215,8 @@ def main():
                     error = goal-q
                     u = clip(kp*error-kd*qdot, limit)
                     if n=='tilt':
-                        u=clip(tilt_tracking_command(error,qdot,states['lift'][1]),limit)
+                        u=clip(tilt_tracking_command(error,qdot,states['lift'][1],
+                            45.*cfg.get('hydraulics',{}).get('speed_scale',1.)),limit)
                     if n=='lift' and name=='lift_both':
                         u=clip(u,.22)
                     if (abs(error) < .003 and abs(qdot) < .02 and
@@ -217,18 +225,25 @@ def main():
                     elif abs(u) < .06:
                         u = math.copysign(.06, u) if abs(u) > .01 else 0.
                     pubs[n].publish(Double(data=u))
-                velocity = speed() if callable(speed) else speed
+                requested_velocity = speed() if callable(speed) else speed
+                command_dt=.05 if drive_stamp is None else max(0.,min(now-drive_stamp,.1))
+                velocity=drive_command+clip(requested_velocity-drive_command,.3*command_dt)
+                drive_command,drive_stamp=velocity,now
                 msg = Twist()
                 msg.linear.x = velocity
                 drive.publish(msg)
                 row = dict(phase=name, time=now, pose_frame='world', states=states,
                            poses=poses, target_bale=selected, engagement=geometry(selected), command_speed=velocity,
+                           requested_speed=requested_velocity,
                            bale_attitude=bale_attitude(cfg, poses[selected]))
                 trace.write(json.dumps(row)+'\n')
                 samples.append(row)
                 time.sleep(.025)
-            # Never leave a latched driving command active across stages/errors.
-            drive.publish(Twist())
+            # Preserve the ramp across adjacent transport stages. Global error/
+            # exit cleanup still stops immediately; approach stages stop here.
+            if name not in ('forward','brake','reverse'):
+                drive.publish(Twist())
+                drive_command,drive_stamp=0.,now
             result = dict(time=now, poses=poses, states=states, depth=depth(selected),
                           target_bale=selected, engagement=geometry(selected), condition_reached=achieved)
             if samples:
@@ -319,7 +334,14 @@ def main():
                 phase('align_stack', 45., lift=.56, angle=0.,
                       speed=lambda: clip((poses['bale_2'][0]-poses['bale_1'][0])*.6, .2),
                       until=lambda: abs(poses['bale_2'][0]-poses['bale_1'][0]) < .025, required=True)
-                phase('place', 12., lift=.365, angle=0.)
+                # End lowering on actual load transfer, rather than pressing to
+                # a fixed height regardless of the material's stiffness.
+                if material:
+                    place_force=-cfg['test'].get('release_preload_N',300.) if not args.no_release_preload else 0.
+                    phase('place', 12., lift=.365, angle=0.,
+                          until=lambda: force_z()<place_force, required=True)
+                else:
+                    phase('place', 12., lift=.365, angle=0.)
                 if material and not args.no_release_preload:
                     phase('release_preload', 8., lift=.33, angle=0.,
                           until=lambda: force_z() < -cfg['test'].get('release_preload_N',300.), required=True)

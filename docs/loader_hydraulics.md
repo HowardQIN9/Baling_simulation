@@ -1,5 +1,12 @@
 # L115-inspired loader and hydraulic-equivalent actuation
 
+**2026-10-27 geometry revision:** original field A/C/D/E/F coordinates are now
+mapped through a rear-axle ground reference. Measured-length cylinder barrels
+and pin-following rod visuals were added without closed-loop constraints or
+changes to the hydraulic law. See [measured geometry, approximations and
+validation](l115_geometry_calibration.md). Hydraulic parameters and travel limits
+below remain provisional. Historical handling results predate this calibration.
+
 ## Scope and references
 
 The tractor now has a fixed loader mount, a raised twin-arm boom, and a
@@ -13,8 +20,9 @@ This is a sliding-jaw simplification, not a reproduction of Case IH's actual jaw
 linkage or certified capacity.
 
 This is a reduced-order simulation baseline, not a calibrated L115 CAD model or
-a fluid-circuit simulation. Cylinders are represented mathematically, not as
-separate visible moving piston links. This avoids closed kinematic loops in DART.
+a fluid-circuit simulation. Cylinder forces remain mathematical equivalent joint
+actuation; new cylinder visuals follow measured pins without physical piston
+links or closed kinematic loops in DART.
 
 [Case IH's L115 page](https://www.caseih.com/en-us/unitedstates/products/loaders-attachments/l11-series-loaders/l115)
 lists compatibility with Maxxum 150, a maximum height of 3.81 m, lift capacity up
@@ -53,11 +61,11 @@ assumptions**, not verified L115 geometry or cylinder specifications.
 | Valve response time constant | 0.12 s |
 | Command deadband | ±0.05 |
 | Command timeout | 0.5 s, wall-clock time |
-| Boom pivot in tractor model frame | (0.4, 0, 1.55) m |
-| Pivot-to-carrier distance | 2.8 m |
-| Raised-arm bend, initial tractor coordinates | (2.3, ±0.7, 1.70) m |
+| Boom pivot in tractor model frame | Measured A: (0.5992, 0, 1.9202) m |
+| Pivot-to-carrier distance | 2.834020899 m, inferred using retained hinge |
+| Approximate arm bend through E, initial model coordinates | (2.3366, ±0.7, 1.7678) m; Y/outline unmeasured |
 | Carrier hinge, initial tractor coordinates | (2.8572, 0, 0.2076) m |
-| Initial boom angle to horizontal | −0.50 rad |
+| Initial pivot-to-hinge angle to horizontal | −0.648883771 rad, inferred |
 | Lift joint range | 0 to 1.44 rad relative to initial pose |
 | Fork tilt joint range | −0.65 to +0.85 rad relative to boom |
 | Optional test-fork tine length / center spacing | 1.3 / 1.0 m |
@@ -71,10 +79,10 @@ The default 700 kg assembly is added to the existing 5,500 kg tractor, giving
 the link center of mass using the parallel-axis theorem. This mass split, center
 of mass, and rigid geometry require real measurements for validation.
 
-The boom attachment hinge height is approximately
-`1.55 + 2.8 sin(-0.50 + q_lift)` m relative to the tractor model. At the upper
-limit it is about 3.81 m. Matching that one dimension does not reproduce the
-manufacturer's full loader reach envelope or its height measurement convention.
+With the calibrated A and retained approximate hinge, hinge height is
+`1.9202 + 2.834020899 sin(-0.648883771 + q_lift)` m relative to the tractor model.
+The old upper angle limit now implies about 3.936 m. This limit is a retained
+simulation assumption, not a measured or validated maximum reach.
 Carrier orientation changes with both boom and tilt; automatic self-leveling is not
 implemented. An attachment may exceed the hinge height when tilted.
 
@@ -263,8 +271,9 @@ remains disabled, as in the original tractor: tractor/loader links do not collid
 with each other. Ground and bale contact remain enabled. A conservative oriented-box tire-envelope check samples the full lift range
 and steering limits, plus carrier tilt, independently of self-collision. The
 revised arms remain above the tires and drop ahead of their steering envelope.
-The mount/pivot is shifted 0.4 m forward to clear the cab. These are simulation
-clearance corrections, not measured L115 dimensions. Unsampled poses, flexible
+The lower mount leg remains at model X = 0.4 m with an approximate upper bracket
+reaching measured A at model X = 0.5992 m. These support shapes are simulation
+approximations, not measured L115 dimensions. Unsampled poses, flexible
 tires, and actual mounting interference still require validation.
 
 The grip holds using jaw contact and friction; no fixed joint attaches the bale.
@@ -297,7 +306,9 @@ change the production world or select the final project attachment. Gazebo's pre
 allocator error on process shutdown may still occur and is reported separately
 from runtime motion checks.
 
-The corrected raised-arm/grip geometry passes 876,876 tire-envelope/loader box-pair
+### Historical verification before the 2026-10-27 geometry calibration
+
+The previous raised-arm/grip geometry passed 876,876 tire-envelope/loader box-pair
 checks: 73 lift samples, 25 steering samples per front wheel, rear wheel
 envelopes, and 16 carrier tilt samples. The minimum separating-axis gap is about
 0.053 m, exceeding the check's 0.02 m threshold at all sampled positions. These

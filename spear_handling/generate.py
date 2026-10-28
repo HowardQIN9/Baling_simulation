@@ -45,6 +45,9 @@ def validate_config(config):
     if material.get('mode','channels') not in ('channels','material'):
         raise ValueError('interaction.mode must be channels or material')
     if material.get('mode')=='material':
+        withdrawal=material.get('withdrawal_friction',config['friction']['bale_spear'])
+        if isinstance(withdrawal,bool) or not isinstance(withdrawal,(int,float)) or not math.isfinite(withdrawal) or withdrawal<0:
+            raise ValueError('Invalid interaction.withdrawal_friction')
         for key in ('samples','transverse_stiffness','transverse_damping','bearing_limit_per_m',
                     'axial_stiffness','axial_damping','confinement_per_m','cutting_force'):
             value=material[key]
@@ -62,6 +65,12 @@ def validate_config(config):
         for key in ('entry_lift','insertion_lift'):
             if not 0<=config['test'].get(key,0)<=1.44:
                 raise ValueError(f'test.{key} exceeds lift limits')
+    hyd=config.get('hydraulics',{})
+    for key,value in hyd.items():
+        if key not in ('speed_scale','spool_time_constant') or isinstance(value,bool) or not isinstance(value,(int,float)) or not math.isfinite(value) or value<=0:
+            raise ValueError(f'Invalid hydraulics.{key}')
+    if hyd.get('speed_scale',1)>1:
+        raise ValueError('hydraulics.speed_scale must not exceed 1')
 
 def el(parent, tag, value=None, **attrs):
     n = E.SubElement(parent, tag, attrs)
@@ -96,7 +105,7 @@ def collision_mask(collision, category, mask):
     el(contact,'category_bitmask',category)
     el(contact,'collide_bitmask',mask)
 
-def generate(config, output):
+def generate(config, output, *, sensors=False):
     validate_config(config)
     b,a,ch=config['bale'],config['attachment'],config['channel']
     material=config.get('interaction',{}).get('mode','channels')=='material'
@@ -105,9 +114,16 @@ def generate(config, output):
     centers=[(i-(a['count']-1)/2)*spacing for i in range(a['count'])]
     tree=E.parse(ROOT/'worlds/simple_tractor.sdf'); world=tree.getroot().find('world')
     for p in list(world.findall('plugin')):
-        if 'Sensors' in p.get('name',''): world.remove(p)
+        if not sensors and 'Sensors' in p.get('name',''): world.remove(p)
     for link in world.findall('model/link'):
-        for s in list(link.findall('sensor')): link.remove(s)
+        for sensor in list(link.findall('sensor')):
+            # Visual housings are attached to the sensor parent frame, with no
+            # collision or mass. Keep registered RGB/depth viewpoints coincident.
+            pose=list(map(float,sensor.findtext('pose','0 0 0 0 0 0').split()))
+            pose[0]-=.08  # Behind the optical center, outside the forward view.
+            pose[1]+=.06 if sensor.get('name')=='front_rgb' else -.06
+            box(link,sensor.get('name')+'_mount_marker',[.08,.10,.07],pose[:3],True,'1 0.85 0 1')
+            if not sensors: link.remove(sensor)
     for model in list(world.findall('model')):
         if model.get('name','').startswith('bale_'): world.remove(model)
     tractor=world.find("model[@name='simple_tractor']")
@@ -116,8 +132,18 @@ def generate(config, output):
         if n.tag in ('joint','link') and n.get('name','').startswith('grip_'): tractor.remove(n)
     hyd=tractor.find("plugin[@name='bale_sim::LoaderHydraulics']")
     hyd.set('filename',str(ROOT/'spear_handling/build/libBaleLoaderHydraulics.so'))
+    cylinder_visuals=tractor.find("plugin[@name='bale_sim::LoaderCylinderVisuals']")
+    if cylinder_visuals is not None:
+        cylinder_visuals.set('filename',str(ROOT/'spear_handling/build/libLoaderCylinderVisuals.so'))
     for n in list(hyd):
         if n.tag.startswith('grip_'): hyd.remove(n)
+    hydraulic=config.get('hydraulics',{})
+    scale=hydraulic.get('speed_scale',1.)
+    for axis_name in ('lift','tilt'):
+        for field in ('flow_lpm','max_speed'):
+            node=hyd.find(f'{axis_name}/{field}')
+            node.text=str(float(node.text)*scale)
+    el(hyd,'spool_time_constant',hydraulic.get('spool_time_constant',.12))
     pub=tractor.find("plugin[@name='gz::sim::systems::JointStatePublisher']")
     for n in list(pub):
         if n.tag=='joint_name' and n.text.startswith('grip_'): pub.remove(n)
@@ -172,5 +198,5 @@ def generate(config, output):
     E.indent(tree); output=Path(output); output.parent.mkdir(parents=True,exist_ok=True); tree.write(output,encoding='unicode')
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser(); p.add_argument('--config',type=Path,default=Path(__file__).with_name('config.json')); p.add_argument('--output',type=Path,default=ROOT/'runs/spear/world.sdf'); args=p.parse_args()
-    generate(json.loads(args.config.read_text()),args.output); print(args.output)
+    p=argparse.ArgumentParser(); p.add_argument('--config',type=Path,default=Path(__file__).with_name('config.json')); p.add_argument('--output',type=Path,default=ROOT/'runs/spear/world.sdf'); p.add_argument('--sensors',action='store_true',help='Enable RGB/depth cameras for manual operation'); args=p.parse_args()
+    generate(json.loads(args.config.read_text()),args.output,sensors=args.sensors); print(args.output)

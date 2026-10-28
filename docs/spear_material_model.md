@@ -41,20 +41,29 @@ uses a configurable set of material cells distributed through the bale along
 the initial entry ray (32 by default).
 
 A cell becomes active as the finite shaft covers its interval. Virgin material
-starts with no transverse spring strain at the shaft's actual location. The
-cell remembers that passage in bale coordinates. Subsequent transverse motion
-produces spring/damping bearing forces, supporting the load or transmitting a
-downward push. The force is proportional to covered shaft length and bounded
-by a bearing capacity per meter. A plastic return step limits stored strain and
-allows the passage to yield under excessive displacement.
+starts with no transverse spring strain at the shaft's actual location. Each
+cell remembers a fixed passage anchor in bale coordinates and 16 unilateral
+wall directions around the shaft. Walls transmit compressive spring/damping
+forces only; their nonnegative clearances grow outward under plastic crushing.
+They cannot pull across an open gap. Wall quadrature preserves the configured
+small-displacement transverse stiffness and bounds the resultant bearing force
+by the configured capacity times actual covered length.
 
 Axial resistance uses a bristle spring/damper with a Coulomb cap based on
-configured confinement and local transverse bearing load. Cutting resistance
-is added only while the tip advances into previously unentered material. This
-separates relatively easy axial entry from transverse load support. Static
-resistance can retain an embedded payload, while sliding and withdrawal are
-allowed when the cap is exceeded. No universal penetration-percentage success
-threshold or fixed attachment is used in the material law.
+configured confinement plus the **sum of compressive wall loads**. Insertion
+and withdrawal use their configured directional friction factors. Cutting
+resistance is added only during virgin tip advancement. Static shaft friction
+remains; uncovering cells progressively removes their support. There is no
+universal penetration-percentage success threshold or fixed attachment.
+
+The 2026-10-26 withdrawal fix replaces the former translated-center plastic
+spring, which could create false reverse bearing after crushing. Material slabs
+now cover the entire box projection; finite shaft/slab intersections are
+integrated for either projection sign and perpendicular alignment without an
+angle-triggered history reset. Forces are applied at covered shaft points.
+The transported wall cross-sections remain a slender-foundation approximation,
+not a full spatial damage/compaction field. See the
+[withdrawal investigation](spear_withdrawal_fix.md) for regression evidence.
 
 As the shaft withdraws, covered material length and available support decrease.
 Full withdrawal removes all forces and resets the passage. Passage damage and
@@ -117,15 +126,33 @@ Default material values in `spear_handling/config.json`:
 
 | Parameter | Default | Meaning |
 | --- | ---: | --- |
-| Transverse stiffness | 100,000 N/m² | Force per shaft displacement per embedded length |
-| Transverse damping | 3,000 N·s/m² | Damping per embedded length |
+| Transverse stiffness | 200,000 N/m² | Force per shaft displacement per embedded length |
+| Transverse damping | 4,200 N·s/m² | Damping per embedded length |
 | Bearing limit | 5,000 N/m | Bounded transverse force per embedded length |
 | Axial stiffness | 10,000 N/m² | Bristle stiffness per embedded length |
 | Axial damping | 200 N·s/m² | Bristle damping per embedded length |
 | Confinement | 100 N/m | Unresolved radial load per embedded length |
-| Cutting resistance | 20 N/shaft | Resistance during virgin advancement |
-| Spear friction | 0.3 | Axial Coulomb factor |
-| Ground / bale friction | 0.4 / 0.4 | Native contact pair overrides |
+| Cutting resistance | 60 N/shaft | Resistance during virgin advancement |
+| Spear insertion friction | 0.4 | Axial Coulomb factor |
+| Spear withdrawal friction | 0.3 | Independent reverse-slip Coulomb factor |
+| Ground / bale friction | 0.2 / 0.2 | Native contact pair overrides |
+
+Updated on 2026-10-22 at the operator's request: the spear friction coefficient
+is now 0.4 and ground/bale-to-bale coefficients are both 0.2. All four vertical
+faces (±X and ±Y) share the same material law; a regression compares equal
+embedded length for entry, bearing and withdrawal on the rectangular bale.
+Different face dimensions still change available penetration and contact geometry.
+Coefficient ordering does not guarantee force ordering: surface friction depends
+on support normal load, and spear resistance depends on confinement, bearing load,
+embedded length and cutting resistance. These remain provisional values.
+
+On 2026-10-23 the operator requested stronger penetration resistance. The tip
+cutting term was increased from 20 to 60 N per shaft (up to 240 N across four
+shafts, in addition to axial sliding resistance). The existing 0.02 m entry
+ramp remains. This term acts only during advancement into virgin material;
+withdrawal friction, bearing parameters and the shared four-face law are
+unchanged. Bale/ground remains 0.2. This is a provisional tuning step, without
+a new full-sequence validation or measured force calibration.
 
 The first weaker setting (50,000 N/m² and 2,400 N/m) supported one bale but
 failed the subsequent two-bale load/moment. That failed run is preserved. The
@@ -138,10 +165,18 @@ support remain finite.
 
 `[sim_time, link_entity_id, summed_overlap_m, Fx, Fy, Fz, Tx, Ty, Tz,
 active_cells, yielded_cells_this_step, summed_absolute_axial_force_N,
-uncapped_viscous_power_proxy_W]`.
+uncapped_viscous_power_proxy_W,
+signed_axial_force_N, compressive_wall_normal_load_N, active_wall_contacts,
+virgin_cutting_force_N]`.
+
+The last four fields were appended by the withdrawal fix; existing field indices
+are preserved. Signed axial force is along each shaft's forward axis and summed
+over shafts. Positive compressive load sums local wall pressure magnitudes, so
+it need not equal the net lateral force. The viscous proxy now includes active
+compressive contacts only.
 
 Forces and torques are on the bale in world coordinates; moments are about the
-bale link origin. Overlap is summed over all shafts. The final power field is
+bale link origin. Overlap is summed over all shafts. The viscous power field is
 a damping diagnostic, not a complete dissipated-energy or conservation score.
 The existing `/spear/contact/state` format is preserved. Its shaft-contact
 counter is normally zero in material mode because that native pair is filtered;
@@ -153,9 +188,78 @@ unique `runs/spear_*` folders. Small reviewed results are in
 The existing Gazebo allocator/teardown problem is recorded separately from task
 outcome; successful motion does not establish clean process shutdown.
 
+## Support, directional resistance and control revision — 2026-10-23
+
+Transverse stiffness is now 200,000 N/m² and damping 4,200 N·s/m². At 0.72 m
+engagement of four shafts, pure-translation stiffness is about 576,000 N/m.
+The 400 kg translational elastic-deflection estimate is approximately 6.8 mm,
+versus 13.6 mm before this revision. This is not a full bale sag prediction:
+eccentric loading, pitch, plasticity and slipping also matter. A material bench
+check supports 400 kg in translation at 7 mm deflection without yielding.
+
+The existing 5,000 N/m bearing cap is retained. It allows about 14.4 kN of total
+transverse force at that overlap; the distribution and available moment can
+still limit lifting. Doubling the cap merely to make a demo pass would hide
+these limits. No rigid attachment or new success condition was introduced.
+
+Insertion and withdrawal now have separate axial friction factors (0.4/0.3).
+The bristle trial-force direction selects the factor, including static loading
+at rest. Virgin advancement also adds 60 N/shaft cutting resistance; withdrawal
+does not. Confinement plus current transverse bearing load provides a simple
+compressed-material contribution in both directions. Persistent compaction,
+fiber anisotropy and measured direction-dependent forces remain uncalibrated.
+Older configs without `withdrawal_friction` retain the configured insertion
+factor in both directions.
+
+The spear-generated hydraulic branches use 75% of original flow and speed limits:
+lift 45 L/min and 0.15 rad/s, tilt 33.75 L/min and 0.2625 rad/s. Spool time constant
+is 0.22 s, previously 0.12 s; pressure limits remain unchanged. These are adjustable
+under `hydraulics` in config. The shared hydraulic plugin defaults remain 0.12 s,
+so the original grip scene's hydraulic settings are preserved.
+
+Manual keyboard commands now use smaller targets and rate limits: speed increments
+0.05 m/s, steering-angle increments 0.04 rad, valve increments 0.10; slew limits
+0.3 m/s², 0.2 rad/s steering and 0.5 valve units/s. Steering is converted to yaw
+rate using Ackermann curvature, avoiding a fixed yaw rate divided by near-zero
+speed. Steering is applied while rolling. N immediately neutralizes loader
+commands; Space immediately clears all commands/targets; hydraulic spool dynamics
+still govern physical stopping. Buffered keys are drained to prevent stale repeats
+from delaying Space/Q.
+
+Manual worlds and GUI validation retain RGB/depth cameras and the Sensors system;
+headless physics trials omit rendering sensors. Adjacent yellow visual-only
+housings identify the co-located ideal RGB/depth viewpoints without changing
+optical poses, mass or contact. The manual GUI includes an RGB ImageDisplay at
+`/tractor/camera/rgb`. Depth is at `/tractor/camera/depth`; viewers must use the
+same `GZ_PARTITION`. Topic selection follows the
+[Gazebo ImageDisplay configuration](https://gazebosim.org/api/gui/8/classplugins_1_1ImageDisplay.html).
+
+The automatic runner now also ramps drive-speed requests at 0.3 m/s² through
+forward/brake/reverse/hold transitions instead of sending speed steps. This
+mirrors the smoother manual input and avoids testing low-friction stacks with
+unnecessarily abrupt command changes. Immediate stop-on-error remains.
+
+Current validation also exposed sensitivity of the scripted trajectory. The old
+600 N insertion preload caused pushing with ground mu 0.2, shaft mu 0.4 and the
+stronger cutting term; extra bearing load increases shaft friction too. A level
+entry without extra preload passed pickup. Fixed-height placement then applied
+about 6.5 kN downward and failed withdrawal. Placement now stops on measured load
+transfer/preload, rather than fixed height alone. A repeat pickup/stack/release
+passed with about 383 N downward at withdrawal start and zero measured bale
+following. This comparison changes controller motion, not material parameters or
+acceptance limits. See [current results](handling_revision_results.json).
+
+The final full comparison passed with level entry and no added insertion preload:
+pickup, stacking, force-guided release, lower-bale entry, two-bale lift and ramped
+forward/brake/reverse/hold. Maximum logged travel tilt was 3.49°; upper bale had
+zero direct material force. This single success and all preceding failures are
+recorded in the current results. It is not a reliability or calibration claim.
+
 ## Recorded behavior
 
-The final parameter set was exercised in the following controlled cases. These
+The earlier parameter set (ground/bale-to-bale 0.4, spear 0.3) was exercised
+in the following controlled cases. These outcomes have not been revalidated
+with the 2026-10-22 friction settings. These
 are selected experiments, not a statistical reliability study. Raw run IDs and
 all preserved development failures are in `material_results.json`.
 

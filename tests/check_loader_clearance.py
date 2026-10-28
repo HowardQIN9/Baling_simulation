@@ -10,6 +10,9 @@ from pathlib import Path
 import math
 import xml.etree.ElementTree as ET
 import numpy as np
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from loader_model.geometry import resolve_frames
 
 
 def ry(a):
@@ -66,25 +69,30 @@ def main():
     model = ET.parse(root / "worlds/simple_tractor.sdf").getroot().find(
         "world/model[@name='simple_tractor']")
     links = {l.get("name"): l for l in model.findall("link")}
-    boom0 = transform(links["loader_boom"].findtext("pose"))
-    carrier0 = transform(links["attachment_carrier"].findtext("pose"))
+    frames=resolve_frames(model)
+    boom0 = frames['loader_boom']
+    carrier0 = frames['attachment_carrier']
     carrier_relative = np.linalg.inv(boom0) @ carrier0
     wheels = []
     for name in ["front_left_wheel", "front_right_wheel", "rear_left_wheel", "rear_right_wheel"]:
         link = links[name]
-        initial = transform(link.findtext("pose"))
+        initial = frames[name]
         for steering in (np.linspace(-.6, .6, 25) if name.startswith("front") else [0]):
             t = initial.copy()
             t[:3, :3] = rz(steering) @ initial[:3, :3]
             wheels.append((name, steering, box(link.find("collision"), t)))
     smallest = math.inf
+    body_smallest=math.inf
     worst = None
     checked = 0
+    body_checked=0
+    body=[(name,box(c,frames[name])) for name in ('chassis','hood','cab')
+          for c in links[name].findall('collision')]
     for lift in np.linspace(0, 1.44, 73):
         boom = boom0.copy()
         boom[:3, :3] = ry(-lift) @ boom0[:3, :3]
         loader = []
-        for name, t in [("loader_mount", transform(links["loader_mount"].findtext("pose"))),
+        for name, t in [("loader_mount", frames['loader_mount']),
                         ("loader_boom", boom)]:
             loader += [(name+"/"+c.get("name"), box(c, t)) for c in links[name].findall("collision")]
         for tilt in np.linspace(-.65, .85, 16):
@@ -102,6 +110,14 @@ def main():
                     loader += [(f"{side} jaw@{tilt:.2f},{travel:.2f}/"+c.get("name"),
                                 box(c, t @ local)) for c in jaw.findall("collision")]
         for loader_name, a in loader:
+            # Fixed mast/chassis mounting overlap is intentional. Moving arms,
+            # carrier and jaws must remain clear of the retained body envelopes.
+            if not loader_name.startswith('loader_mount/'):
+                for body_name,b in body:
+                    sep=separation(a,b)
+                    body_smallest=min(body_smallest,sep)
+                    body_checked+=1
+                    assert sep>.02,f'Moving loader/body interference: {loader_name}, {body_name}, lift={lift}, gap={sep}'
             for wheel_name, steering, b in wheels:
                 # AABB rejection is also a valid separating-axis lower bound.
                 gap = np.abs(a[0]-b[0])-np.abs(a[1])@a[2]-np.abs(b[1])@b[2]
@@ -115,6 +131,7 @@ def main():
                 assert sep > .02, f"Wheel/loader clearance below 2 cm: {sep}, {worst}"
     print(f"PASS: {checked} conservative wheel-envelope pairs; "
           f"minimum separating-axis gap {smallest:.3f} m; limiting pose {worst}")
+    print(f'PASS: {body_checked} moving-loader/body box pairs; minimum gap {body_smallest:.3f} m')
 
 
 if __name__ == "__main__":

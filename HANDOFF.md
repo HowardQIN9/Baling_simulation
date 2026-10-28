@@ -1,4 +1,575 @@
-# Project handoff — updated 2026-10-21
+# Project handoff — updated 2026-10-27
+
+## GitHub publication update — 2026-10-27
+
+The user requested committing and publishing the accumulated session work.
+This publication includes measured L115 geometry, ROS 2 ground-truth
+visualization, manual spear controls, and the withdrawal material correction.
+The root README now documents fresh-checkout builds, optional ROS runtime
+installation, retained grip controls, current verification and deferred work.
+Builds, local ROS binaries and raw run artifacts remain excluded from Git;
+reviewed result summaries and selected images are included under `docs/`.
+Earlier statements below about work remaining uncommitted describe the state
+at those earlier checkpoints; use Git history for the publication commit.
+
+## L115 field geometry calibration — latest work
+
+User supplied original A/C/D/E/F X/Z coordinates and barrel/direct cylinder
+lengths, then confirmed the reference: rear axle ground projection, +X forward,
++Y left, +Z up. User explicitly required preserving chassis inertia, wheel joints,
+Ackermann and ROS interfaces; using uncorrected measured coordinates; retaining
+independent simplified tilt; avoiding inconsistent closed-loop constraints; and
+leaving bale contact physics unchanged. This geometry calibration superseded the
+earlier broad hydraulic review: pressure, flow, bore, rod size, stroke, MSL and
+hydraulic response remain unmeasured/unvalidated and were not tuned.
+
+### Implementation / decisions
+
+- Added `loader_model/field_measurements.json` as the original measurement record,
+  with separate direct and coordinate-derived lengths and explicit approximations.
+  C's old photo annotation is rejected; E/F are operator-confirmed. No field
+  photographs are present in the workspace for independent overlay validation.
+- Added massless SDF `vehicle_reference`, fixed to chassis at
+  `(-1.321,0,-1.05)` m, so model pose is `(-1.321,0,0)` at nominal flat ground.
+  Measured A becomes model `(0.5992,0,1.9202)` m. Main boom pose explicitly uses
+  that reference; generated pin frames attach A/C to fixed mount, D/E to boom,
+  and F to carrier. Original measured X/Z values are unchanged.
+- Retained the old attachment hinge at model `(2.8572311733,0,0.2076084919)` m
+  as an explicit approximation. F is a cylinder rod pin, not a measured hinge.
+  New pivot-to-hinge distance 2.834020899 m and initial angle -0.648883771 rad
+  are inferred from measured A and retained hinge, not new measurements.
+- Revised approximate arm boxes and support brackets. Lower mast leg stays at
+  legacy X=.4 m and an upper bracket reaches A. A straight leg directly under A
+  failed the steered tire-envelope check; only the unmeasured support shape was
+  revised, not any measured pin. Approximate lugs/supports connect C and D to
+  their respective bodies. Existing 300/140 kg boom/mount masses retained;
+  approximate inertias/centers recomputed from their revised box geometry.
+- Measured coordinate lengths: C–D .918966599 m vs direct .9754 m;
+  E–F 1.381009504 m vs direct 1.3411 m. Both records preserved. Barrels fixed at
+  measured .7163 / .6858 m. No stroke or force inferred from either length.
+- New `src/LoaderCylinderVisuals.cc` plugin, built in both root and spear builds,
+  creates only visuals and follows actual moving link-local pin anchors. No new
+  physical links, collisions, joints, mass or forces. Barrel shapes stay fixed;
+  small overlapping rod visual sections show variable exposed length without
+  Harmonic runtime shape scaling or a rigid closed chain. Unused sections are
+  hidden inside the barrel. Tube radii and lateral positions ±.7 m are explicitly
+  approximate display geometry, not measured bores or rod diameters.
+- Existing tilt joint stays independently actuated; no full MSL mechanism added.
+  Existing hydraulic source/config, attachment carrier, all tractor body/wheel
+  definitions and Ackermann plugin unchanged in this task. `SpearContact.cc`,
+  `EmbeddedSpear.hh`, spear config and root bale models are unchanged.
+- ROS observer tracks the new dynamic visual entity poses in its private
+  transform input. Semantic node renders those measured poses in world without
+  adding hundreds of TF axes. `tractor/vehicle_reference` is a fixed TF child of
+  existing `tractor/base_link` on calibrated scenes; old interfaces retained.
+  This extension has unit coverage. A camera-enabled calibrated scene separately
+  passed all seven ROS interface checks; no complete moving-bale mission or
+  visual GUI synchronization claim is made for this geometry revision.
+
+### Files changed / added in this task
+
+- `loader_model/`: measurement JSON, frame/geometry helpers, targeted SDF generator,
+  profile plot exporter, isolated live geometry check. Source SDF regenerated
+  without rewriting unrelated tractor/world blocks.
+- `worlds/simple_tractor.sdf`: mount/boom geometry/inertias, canonical reference and
+  pin frames, visual-only cylinder plugin configuration.
+- `src/LoaderCylinderVisuals.cc`, root and spear CMakeLists: new visual plugin.
+- `spear_handling/generate.py`: resolve visual plugin to spear build path;
+  `scripts/run_sim.sh`, `scripts/run_spear.sh`: require its built library.
+- `tests/test_loader_calibration.py`: six coordinate, invariance, regeneration,
+  barrel and independent-articulation checks. `tests/check_loader_clearance.py`:
+  resolve SDF frames properly and check moving loader against chassis/hood/cab.
+- `ros2_viz/gazebo_observer.py`, `semantic_node.py`, observer unit tests: dynamic
+  cylinder visual poses and added fixed vehicle reference.
+- `docs/l115_geometry_calibration.md`, `docs/loader_geometry_calibration.json`,
+  `docs/loader_geometry_results.json`, `docs/assets/l115_geometry_calibration.png`;
+  root README, spear README, loader hydraulics doc and this handoff updated.
+
+### Tests and observed limits
+
+- Both plugin builds passed. Source SDF validates with `gz sdf -k`.
+- Six new calibration tests; fifteen existing spear geometry tests; ten ROS
+  visualization unit tests; root hydraulic CTest (1/1) and spear material CTests
+  (2/2) passed. Existing actuator source and contact/config hashes verified
+  unchanged; root chassis, wheels, steering joints, Ackermann, hydraulics config,
+  carrier and all three bale model XML blocks compared unchanged against a
+  pre-calibration snapshot.
+- Final clearance sweep: **899,652** wheel-envelope pairs, minimum **.100 m**;
+  **50,589** moving-loader/body box pairs, minimum **.040 m**. Fixed mount/chassis
+  attachment overlap is intentional and excluded from moving-body rejection.
+  These are sampled approximate envelope tests, not field CAD clearance proof.
+- Final isolated DART run `runs/loader_calibration_076v4r5q/` passed all nine
+  checks: raise/lower, independent tilt, barrel base pins, rod end pins, axis
+  alignment, measured pivot A and visual envelope. 982 coherent pose packets;
+  max barrel-base error 6.6e-14 m, max rod-end discrepancy .000244854 m,
+  max axis error .000243255 rad, pivot error 7.3e-7 m. PreUpdate/PostUpdate
+  sampling accounts for the sub-millimeter motion discrepancy.
+- Earlier successful run `loader_calibration_nh_yyva8` predates final pin-lug
+  boxes. Failed development runs retained: duplicate generated frames (fixed
+  generator/idempotence test) and intermittent cold valve discovery (checker
+  now advertises commands after server telemetry is live). No force/check
+  thresholds were relaxed to obtain success.
+- Gazebo allocator/teardown fault remains; successful live runs required SIGKILL
+  (`server_exit=-9`). Separate from geometry/runtime pass.
+- Calibrated camera-enabled ROS check `runs/loader_ros_check_vwht8rta/` passed
+  all seven pose/image/calibration/cloud/TF/dimension/clock checks. 342 exact-time
+  pose matches per object, max position error 1.61e-15 m. New cylinder visual
+  poses reached the semantic node and old interfaces remained active. An earlier
+  cloud check had no retained timestamp pair: verifier now stores small actual
+  sampled pixels longer to match delayed clouds, rather than keeping short
+  queues of full images. No numerical tolerance was relaxed. A second setup
+  attempt hit the previous test server's retained lock; final retry used a
+  unique partition. These attempts are retained in the reviewed result JSON.
+- Existing hydraulic servo remains provisional and shows settling/hold drift;
+  no hydraulic calibration claim. Existing upper angle now implies ~3.936 m
+  hinge height, not a validated L115 maximum lift. All travel limits remain legacy.
+- Prior automatic pickup/stack controller has old geometry constants (e.g. 2.8 m,
+  -.5 rad, fixed placement lift). Its full mission is **not validated for this
+  calibration**. Do not transfer archived old-geometry successes to the new one.
+  Geometry calibration did not alter bale-contact physics to make tasks pass.
+
+### Run / next work
+
+Build root and spear plugins, then restart a scene to load the new world:
+
+```bash
+cmake --build build -j 2
+cmake --build spear_handling/build -j 2
+bash scripts/run_spear.sh
+GZ_PARTITION=spear_manual python3 scripts/teleop_loader.py --spear
+bash ros2_viz/run.sh
+```
+
+Commands after the build run in separate terminals. Reuse/close the old partition
+before starting another; existing open demos use their older generated worlds.
+New geometry check: `python3 -m loader_model.check_live` (unique partition).
+Regenerate source blocks: `python3 -m loader_model.calibrate --in-place`.
+
+Next: obtain photographs for overlay and actual carrier hinge/MSL topology;
+measure lateral pin placement, travel/stroke, bore/rod dimensions and hydraulic
+pressure/flow/response. Recompute handling-controller geometry assumptions and
+revalidate full bale handling without changing contact coefficients to force a
+pass. Visually verify moving calibrated cylinders in a fresh Gazebo/RViz session;
+the numerical moving-pin test and camera-enabled ROS interface check passed.
+All changes remain local; no commit or push performed for this task.
+
+## ROS 2 / RViz ground-truth visualization — latest work
+
+### Goal and outcome
+
+User requested a separate ROS 2 visualization layer for the existing Gazebo
+tractor/bale simulation, with live cameras, measured moving links, bale IDs and
+bounding boxes, TF, targets/paths where available, and an actual trajectory.
+This phase uses **Gazebo ground truth**, not perception, SLAM or autonomous
+planning. The infrastructure is implemented and verified locally. No new commit
+or GitHub push was requested or made in this task.
+
+The existing simulation implementation was **not edited** during this integration.
+SHA-256 comparison against the last withdrawal trial's source manifest found
+zero differences in its recorded simulation sources/binaries. Spear config SHA:
+`db82046f4f361ef10c591d73922ea4c24b54608c7b7a66e41bfdb9ef2c4646af`.
+All earlier dirty physics/control changes below remain from prior authorized
+tasks; do not mistake `git diff HEAD` for changes introduced by this ROS task.
+
+### Environment and dependencies
+
+- Ubuntu 22.04.5; Gazebo Harmonic 8.15.0; gz-physics 7.8.0 with DART selected by
+  the existing spear launcher. Source SDF/world, loader plugin and control topics
+  were inspected before implementation.
+- ROS was initially absent (`/opt/ros` missing). Sudo requires the user's password.
+  Instead, downloaded official signed Ubuntu/ROS/OSRF apt packages and extracted
+  them locally under ignored `runs/ros2_runtime/rootfs/`. No system packages or
+  drivers were installed or modified. Runtime including downloads/cache ~708 MB.
+- Working ROS 2 Humble, ros_gz_bridge 0.244.12 (OSRF Harmonic package),
+  RViz2 11.2.29. Do not install the default Humble/Fortress bridge alongside it.
+- `ros2_viz/environment.bash` sources system Humble if present, otherwise the
+  relocated local runtime, and defaults to GZ partition `spear_manual`, ROS
+  domain 42. The initial optional system-install question was superseded by the
+  successful authorized local runtime installation; no password is needed now.
+
+### Architecture / technical decisions
+
+1. Read-only native Python observer queries SceneBroadcaster scene geometry and
+   entity IDs, then reads `/world/tractor_world/pose/info`. Model poses are world
+   relative; link poses are model relative. IDs distinguish repeated `bale_link`
+   names. Only complete measured packets produce transforms, with original sim
+   timestamps; no synthetic object positions or motion.
+2. Normalize Gazebo frame headers and bridge with the official `ros_gz_bridge`
+   using reusable YAML. Bridge direction is exclusively Gazebo → ROS. Preserve
+   sensor bytes and stamps. `/clock` uses the explicit world clock topic.
+3. `rclpy` node consumes private measured transform packets, publishes the single
+   dynamic TF authority, fixed camera mounts through static TF, measured world
+   poses, actual geometry markers and a bounded 5,000-pose trajectory.
+4. World → `tractor/base_link` is the real chassis origin, 1.05 m above tractor
+   model origin. Base → boom and boom → attachment carrier are dynamic. Other
+   tractor links are dynamically measured relative to base. Bales are direct
+   world children. Shafts are rigid parts of `attachment_carrier`; no separate
+   articulated spear link was invented.
+5. Physical camera mounts use +X forward. Optical children use +Z forward,
+   +X right, +Y down (quaternion xyzw `[-.5,.5,-.5,.5]`). Gazebo's actual cloud
+   remains in camera body axes; image/CameraInfo headers use optical frames.
+6. SceneBroadcaster omits sensor topics and depth intrinsics here. Discover real
+   camera topics on Transport; route actual CameraInfo packets from the shared
+   native topic by their original RGB/depth sensor frame IDs. Do not infer depth
+   calibration from missing scene metadata or copy RGB calibration.
+7. RViz depth uses fixed 0.1–30 m scaling: Humble's automatic float min/max
+   includes `inf`, which made the image black. This is display configuration;
+   raw depth is unmodified. The RGB, depth, markers and cloud were visually checked.
+8. Existing autonomy plans/goals are Gazebo visual-only models. Optional observer
+   adapter reads actual `autonomy_plan_*`/`autonomy_goal_*` geometry; optional ROS
+   planning-input topics also exist. Manual mode has no planned path/target and
+   displays none. No navigation behavior was added.
+
+### Files introduced / documentation changed
+
+All new implementation is isolated in `ros2_viz/`:
+
+- `gazebo_observer.py`: native scene/pose/sensor adapter, no control publications.
+- `semantic_node.py`, `core.py`: ROS TF/poses/markers/trajectory and rigid transforms.
+- `config/bridge.yaml`, `config/bale_ground_truth.rviz`: live bridge/display config.
+- `launch.py`, `run.sh`, `view.sh`, `environment.bash`: supervised startup, private
+  ROS-domain lock, graceful cleanup restricted to owned visualization processes.
+- `install_local_runtime.sh`, `install_dependencies.sh`: local or optional sudo setup.
+- `verify_live.py`, `verify.sh`: independent native-vs-ROS timestamped comparisons.
+- `test_handling.py`, `test_handling.sh`: isolated existing pickup validator plus
+  visualization verification. Uses a distinct GZ partition / ROS domain and the
+  original GUI camera mode and controller. No saved world/config edits.
+- `probe_gazebo.py`, `tests/test_core.py`, `tests/test_observer.py`: inspection and
+  regression checks for transforms, IDs, missing packets, optical axes, actual
+  calibration routing, and existing path-visual geometry.
+- `ros2_viz/README.md`: complete architecture, topic/frame table, launch/test and
+  troubleshooting instructions. Root `README.md` links the feature.
+- `docs/ros2_visualization_results.json`: reviewed test records, failures, source
+  hashes and scope limits; `docs/assets/ros2_ground_truth.png`: safe RViz-only image.
+- This `HANDOFF.md` updated. No simulation implementation files changed in this task.
+
+### Verified results and acceptance evidence
+
+- Nine new visualization unit tests passed. Python compilation, shell syntax,
+  `git diff --check`, and the three existing teleop-control tests passed.
+- Initial live stationary test passed all seven checks (native/ROS pose match,
+  sensor streams, TF connectivity, one authority per TF/clock topic, true bale
+  dimensions, sim clock, cloud axis convention).
+- Isolated physical pickup: `runs/spear_20261026_222900_A_f9f5a1/`.
+  Existing `--case A --entry-angle 0 --no-insertion-preload --gui` controller
+  passed pickup and retention. Final bale lift **0.496423 m**. No material,
+  friction, collision or hydraulic parameters changed.
+- Motion + ROS check: `runs/ros2_viz_handling_h09ja58v/verification.json`.
+  All ten checks passed; 2,349 exact-timestamp comparisons per measured object
+  retained in the final comparison window, max position error **1.99e-15 m**,
+  max angular error **5.17e-8 rad**. Tractor travel 0.92549 m, boom rotation
+  0.20168 rad, maximum bale rise about 0.503 m. Bale_2 correctly stayed still.
+- Final completed calibration-routing pipeline separately passed all seven
+  live stationary checks: `runs/ros2_viz_final_calibration_check.json`.
+  Both genuine CameraInfo streams, rgb8 and 32FC1 images (640×480), cloud, full
+  TF and actual box dimensions verified; 344 timestamp matches per object.
+- RViz GUI shows Global Status OK, both camera panels, tractor/loader primitives,
+  actual depth cloud, and measured bale boxes/IDs. No raw desktop/terminal capture
+  was added to the repository.
+- Known failures retained: headless EGL initialization failed; server-only X11
+  trial failed the validator's 25 s initial telemetry gate; overlapping test
+  domains triggered duplicate-launch refusal. The successful trial used the
+  existing GUI rendering path on free domain 44. Test harness now fails before
+  starting a scene on an occupied domain.
+- Gazebo's existing teardown problem remains: successful physical trial needed
+  SIGKILL (`server_exit=-9`). The old test harness initially wrote null in its
+  summary shutdown field; the actual physics report is authoritative and the
+  harness field is now corrected to `server_exit`. Do not report a clean shutdown.
+
+### Current use / next steps
+
+Manual Gazebo scene was preserved; the final visualization is attached to its
+`spear_manual` partition on ROS domain 42. RViz was left open. No test controller
+was attached to the manual scene. For a fresh session:
+
+```bash
+bash scripts/run_spear.sh             # reuse if already running
+bash ros2_viz/run.sh                  # separate terminal
+GZ_PARTITION=spear_manual python3 scripts/teleop_loader.py --spear
+```
+
+For ROS CLI, `source ros2_viz/environment.bash`. Read-only verification:
+`bash ros2_viz/verify.sh --duration 20`. Isolated moving-bale test:
+`bash ros2_viz/test_handling.sh --domain 43` (working desktop required).
+Do not run competing teleop/autonomy controllers on one partition. Do not start
+multiple observers on one GZ partition, even with different ROS domains.
+
+Next: optional live autonomy-path integration trial; separate grip-scene lift
+verification; more general sensor naming/nested models/runtime spawn/delete
+support. Restart visualization after Gazebo restart/topology changes. Future
+perception should publish separate estimated-object topics and compare against
+these truth topics. Planning, SLAM, semantic-map persistence and recovery remain
+future work; no claim of perception implementation or calibrated bale physics.
+
+## Withdrawal binding correction — 2026-10-26
+
+User requested investigating artificial withdrawal sticking without a hardcoded
+release condition or friction reduction. The current dirty tree includes all
+prior manual/realism changes; these were retained. No new commit or push.
+
+### Verified root cause
+
+`EmbeddedSpear.hh` used a bilateral elastic/plastic transverse spring. Yielding
+translated its anchor toward the displaced shaft. Returning to the original
+clear passage could then produce reverse bearing force and inflate axial
+friction. A failing pre-fix regression measured 3,048 N/shaft after returning
+from 0.10 m lateral crushing, using the existing material parameters. This is
+an isolated reproduced defect; no historical force recording identifies the
+sole cause of every manual incident.
+
+Point velocities and wrench offsets were reviewed against installed Gazebo
+headers and official Link.cc; their existing reference frames were correct.
+Actual oblique withdrawal and excessive preload can still cause real resistance.
+The fix addresses false contact adhesion, not all physical binding.
+
+### Implementation and technical decisions
+
+- Fixed original passage anchors with 16 unilateral compressive wall directions
+  and per-wall permanent outward clearance. Open gaps carry no normal spring
+  tension or adhesive damping. Crushing widens the passage instead of moving its
+  center. Angular quadrature retains the configured elastic stiffness and bounds
+  resultant bearing by the existing capacity times actual covered length.
+- Axial bristle friction still acts, with unchanged coefficients; Coulomb load
+  now uses confinement plus the sum of compressive wall forces. It can exceed
+  the net transverse resultant when wall forces partly cancel. This avoids
+  treating a false adhesive spring as compression and preserves genuine contact
+  resistance. Virgin cutting remains restricted to forward tip advancement.
+- Material slabs cover the full box projection. Integrate finite shaft/slab
+  intersections for either axis-projection sign and the perpendicular case;
+  constrain force points to covered material. Removed the old dot<0.1 history
+  reset. Geometric exit and simulation reset remain the history-clear events.
+- Appended material telemetry fields at indices 13–16: signed axial force,
+  compressive wall load, active wall-contact count and cutting force. Existing
+  indices unchanged. Uncapped viscous proxy counts active compression only and
+  is not a complete energy diagnostic.
+- No config or controller changes in this correction. Config SHA before/after:
+  `db82046f4f361ef10c591d73922ea4c24b54608c7b7a66e41bfdb9ef2c4646af`.
+  Ground/bale mu 0.2, insertion/withdrawal mu 0.4/0.3, transverse stiffness
+  200,000 N/m², bearing cap 5,000 N/m and cutting 60 N/shaft are retained.
+
+### Files, tests and live outcomes
+
+Changed `spear_handling/src/EmbeddedSpear.hh`, `src/SpearContact.cc` and
+`CMakeLists.txt`; added `tests/test_spear_withdrawal.cc`,
+`docs/spear_withdrawal_fix.md` and `docs/withdrawal_results.json`. Updated current
+model documentation, spear/root READMEs and this handoff. Earlier uncommitted
+files remain; use `git status --short` to see the full session's work.
+
+- Build passed. Spear CTest now 2/2; hydraulic CTest 1/1; geometry Python 15,
+  teleop 3, existing autonomy 25 tests passed; diff whitespace passed.
+- New regression: false unloading force 0 N at 16/32/64 samples; no normal
+  adhesion inside an opened gap; confinement-only friction after unloading;
+  shrinking-support and geometric-exit checks; no cutting on withdrawal;
+  finite misaligned/reversed/perpendicular integration and genuine bearing.
+- Tilted axial withdrawal work at 0.5/1/2 ms: 5.54887/5.54749/5.54455 J, under
+  0.1% spread for this history. Closed lateral crushing/unloading absorbs
+  220.287 J. These are limited checks, not a general rotating-contact energy or
+  full convergence proof. Horizontal pulls at 0.04/0.08/0.12 rad retain real
+  resistance and reach geometric exit in prescribed-motion tests.
+- `runs/spear_20261026_210827_release_fc12a2`: live release passed, zero measured
+  bale following, no cutting during withdrawal; separate shutdown -9.
+- `runs/spear_20261026_211043_sequence_f9aec4`: insertion pushed >0.15 m and
+  stopped before lift/withdrawal. Low support friction and small approach/load
+  differences still matter. Preserved this failure rather than tuning it away.
+- `runs/spear_20261026_211223_sequence_ee9c53`: unchanged repeat passed the full
+  mission through final hold (137.5 sim s), including full withdrawal and
+  two-bale transport. Max travel tilt 3.23°, neighbor gap 0.121 m, lower-bale
+  bottom >=0.376 m; upper-bale direct material force 0 N. Separate shutdown -9.
+
+Versioned results include configs, source hashes, diagnostic ranges and regression
+output. Raw runs remain ignored. The allocator/teardown issue still exists.
+Few trials do not establish reliability. This remains a slender sampled
+foundation with transported wall cross-sections, without a full spatial straw
+compaction field or calibrated taper. Next work: measured force/deflection,
+angular/longitudinal/timestep convergence, large-rotation energy tests, persistent
+passage damage, and broader manual alignment/preload coverage. Manual restart
+uses `bash scripts/run_spear.sh`, then `python3 scripts/teleop_loader.py --spear`.
+
+## Six-part realism revision — 2026-10-23
+
+User requested review/improvements to transverse support, directional penetration
+friction, gradual steering, camera Image Display, yellow camera markers, and
+slower/smoother hydraulics and keyboard control. Existing uncommitted manual
+launcher/friction changes were preserved. No commits/pushes for this revision.
+
+### Changes and reasoning
+
+- `config.json`: transverse stiffness 100,000→200,000 N/m²; damping 3,000→4,200
+  N·s/m². Kept bearing cap 5,000 N/m: four shafts embedded 0.72 m have about
+  14.4 kN total transverse capacity, versus 3.9 kN weight for two bales. Pure
+  translational deflection estimate drops from 13.6 to 6.8 mm for 400 kg; this
+  excludes pitch/eccentric moments. No attachment joint or unlimited support.
+- `EmbeddedSpear.hh`/`SpearContact.cc`: independent `withdrawal_friction` (0.3)
+  versus insertion mu 0.4. Bristle trial direction selects the cap at rest and
+  while sliding. Compression contribution remains confinement plus transverse
+  bearing load; insertion also has 60 N/shaft virgin cutting, withdrawal does
+  not. Legacy configs without the new field retain equal directional friction.
+  Material coefficients remain provisional, without permanent compaction/twine.
+- `scripts/teleop_controls.py` separates input targets/rate limiting from
+  transport. Speed keys step 0.05 m/s, steering 0.04 rad, loader valves 0.10.
+  Command slew: 0.3 m/s², steering 0.2 rad/s, valves 0.5/s. Convert steering
+  angle to yaw with Ackermann curvature (wheelbase 2.642 m); no singular turn
+  command near rest. Steering applies while rolling. N/Space clear commands
+  immediately; actual spool/tractor dynamics still govern physical response.
+  `teleop_loader.py` drains input with os.read, avoiding buffered repeat queues.
+  Shared teleop gets these smoother controls in grip mode too.
+- `LoaderHydraulics.cc` accepts a validated optional spool time constant, default
+  0.12 s for backward compatibility. Spear generator selects 0.22 s and scales
+  branch flow/speed bounds to 75%: lift 45 L/min, 0.15 rad/s; tilt 33.75 L/min,
+  0.2625 rad/s. Pump/pressure/force limits stay unchanged. Original grip world's
+  hydraulic settings are preserved. Tilt feedforward in validation accounts
+  for the configured flow scale.
+- Camera root cause: spear generation intentionally removed sensors and their
+  Sensors system. `generate(..., sensors=True)`/CLI `--sensors` now retain both
+  original cameras and their original optical poses/topics. Manual launcher and
+  GUI validation enable sensors; headless tests omit them. Two adjacent yellow
+  visual-only housings mark the co-located ideal RGB/depth mount; no collision
+  geometry or mass is added. Manual GUI includes RGB ImageDisplay fixed
+  to `/tractor/camera/rgb`. Depth viewer uses `/tractor/camera/depth` and the same
+  partition; existing `worlds/depth_camera.config` remains usable.
+- Fixed-position placement over-compressed the stiffer material. Validation now
+  stops lowering on measured downward load transfer/preload before withdrawal,
+  rather than reaching the old fixed height regardless of force. Acceptance
+  guards remain unchanged and are distinct from material dynamics.
+
+### Verification and evidence
+
+Built both root and spear plugins. Material CTest, hydraulic CTest, 15 geometry
+checks, 3 teleop rate/stop checks, and 25 existing autonomy tests passed. C++
+regressions cover finite support at 7 mm deflection for 400 kg pure translation,
+independent directional friction under equal bearing load, entry-only cutting,
+and the existing four-face/cap/release checks. Generated-world tests verify the
+sensor system/topics, markers, hydraulic scaling and unchanged pressure.
+
+Live manual world `runs/spear_manual_mXaUAt/world.sdf` produced RGB and depth
+640×480 streams at advancing identical timestamps (five frames spanning 0.264 s).
+RGB had 132 distinct byte values; depth had 163,840 valid positive pixels spanning
+2.37–13.14 m. Reviewed actual RGB image saved as `docs/assets/spear_live_rgb.png`.
+Results/remaining trial outcomes are in `docs/handling_revision_results.json`.
+
+A default scripted sequence (`005707_sequence_739013`) pushed the bale during
+insertion and stopped before lifting. With low ground mu 0.2 and stronger entry
+resistance, its old 600 N preload overshot to about 1.3 kN; axial force (~760 N)
+exceeded estimated static ground capacity (~660 N). More downforce also raises
+shaft resistance, so it need not help when shaft mu exceeds support mu. Do not
+raise ground friction or weaken guards just to make this script pass.
+
+A level-entry comparison with unchanged material/friction and no added insertion
+preload (`005903_sequence_b656c6`) passed pickup/retention (~0.49 m rise), then
+failed withdrawal. Fixed-height placement produced -6.5 kN downward force. This
+motivated the force-guided placement change. A preceding attempt
+`005817_sequence_56a251` failed before complete telemetry with allocator errors;
+retain it as a runtime failure, not a physical outcome. Full latest-coefficient
+mission success is not established. The old Gazebo shutdown allocator issue
+continues and is separate from the task reports.
+
+The force-guided level-entry release test (`010103_release_56a9b0`) passed:
+0.4915 m rise, -383.3 N at withdrawal start, 0 m measured bale following,
+stack retained after full withdrawal. A full continuation
+(`010247_sequence_b9c3c2`) lifted both and traversed forward/brake/reverse, but
+stopped during final hold when upper/lower XY gap reached 0.156 m. At the stop,
+both tilts were ~3.6°, overlap ~0.744 m and material cells were not yielding;
+this was stack sliding rather than loss of spear support. Automatic travel
+still used speed steps, so its drive requests were subsequently ramped at
+0.3 m/s² across transport phases. The accepted stack-alignment limit was kept.
+CLI `--entry-angle` now makes the level-entry comparison reproducible without
+a temporary config. All comparisons retain current material/friction values.
+
+The final ramped-travel level-entry sequence
+`010603_sequence_b51fef` passed all stages through final hold (137.6 sim s),
+with 0.4997 m initial pickup rise, -305.2 N at withdrawal start, and 0 m
+measured bale following. Travel max tilt 3.49°, max neighbor gap 0.1147 m,
+minimum lower-bale bottom height 0.3856 m. Upper bale had zero direct material
+force throughout travel. Separate shutdown status remained -9. Six reviewed
+trial reports, configs, source hashes and selected metrics are versioned in
+`docs/handling_revision_results.json`. This is one full successful current-model
+comparison, not repeatability validation. Quickstart commands now explicitly
+select `--entry-angle 0 --no-insertion-preload` rather than implying the old
+600 N preload approach passes. Manual scene reopened with cameras enabled; a direct Gazebo window capture
+confirmed the RGB ImageDisplay shows the camera image (capture kept in /tmp).
+
+### Next work
+
+Calibrate force/deflection and directional friction from measurements; test
+sample/timestep convergence, passage compaction and the available support moment.
+The old insertion controller needs force/trajectory planning appropriate to the
+new support/shaft friction balance. Manual control has no automatic preload or
+attachment. Broaden masses/angles/support conditions, and retain genuine failures.
+See spear README for restart, camera viewing and keyboard commands. Camera images
+come from sensors; experimental validation still uses truth/force telemetry.
+
+## Stronger penetration resistance — 2026-10-23
+
+User requested more resistance during spear penetration and bale/ground mu 0.2.
+Verified bale/ground was already 0.2, and kept it explicit in config. Increased
+`interaction.cutting_force` in `spear_handling/config.json` from 20 to 60 N per
+shaft. This is the virgin-advancement tip term (with existing 0.02 m ramp), not
+an increase to withdrawal friction. Other material coefficients remain unchanged:
+spear mu 0.4 and bale/bale mu 0.2, with the same law on all four vertical faces.
+Updated material-model docs and spear README. This remains provisional tuning;
+existing raw success/failure records do not validate this new setting. Restart
+manual Gazebo to regenerate the world and load the changed value. No running
+user scene was interrupted, and these changes are not yet committed/pushed.
+Verified generated SDF values (mu 0.2/0.4, cutting 60 N/shaft), 13 Python
+geometry tests, the C++ material suite (1/1), and diff whitespace.
+
+## Manual GUI diagnosis and launcher fixes — 2026-10-22
+
+User reported EGL permission warnings and no visible scene from `run_spear.sh`.
+Desktop `DISPLAY=:10.0` reports Mesa llvmpipe, OpenGL 4.5, no acceleration.
+Two manual spear server/GUI pairs were on the same `spear_manual` partition;
+neither had a visible main window at diagnosis. Stopped only those sessions.
+A clean launch with `LIBGL_ALWAYS_SOFTWARE=1` and Mesa's EGL vendor file created
+a visible 1280×850 Gazebo scene. This experiment changed both concurrency and
+render selection, so neither alone is proven to be the original cause.
+
+Updated `scripts/run_spear.sh`: auto-detect software OpenGL with bounded glxinfo
+probe; provide `SPEAR_RENDER_MODE=auto|software|native`; select Mesa for software
+mode unless user already chose an EGL vendor; acquire a lifetime partition lock
+to reject duplicate manual launches; fix the renamed viewport anchor target so
+WorldControl references `Manual spear handling` rather than `3D View`.
+No GPU permissions, system drivers, grip implementation or physics changed.
+
+Verified `bash -n`, a live launch with automatic software selection, a visible
+Gazebo window and rendered bale scene, duplicate-launch rejection, generated GUI
+anchor resolution, and diff whitespace. Latest live raw world:
+`runs/spear_manual_GUskJp/world.sdf`; plugin log confirms friction 0.2/0.4/0.2.
+Some EGL probes still warn about inaccessible GPU nodes even in working software
+mode. The old allocator/teardown errors also recurred when closing the diagnostic
+scene; these fixes do not resolve that runtime issue. Raw GUI captures stayed in
+`/tmp`, not repository assets. Instructions updated in `spear_handling/README.md`.
+
+## Friction and four-face adjustment — 2026-10-22
+
+At the user's request, updated `spear_handling/config.json`: bale/ground 0.4→0.2,
+bale/bale 0.4→0.2, spear 0.3→0.4. The existing material law is shared by all four
+vertical faces, without face-specific properties. Added a C++ regression using
+±X/±Y entry on the actual rectangular dimensions: equal 0.6 m overlap gives equal
+entry resistance, transverse bearing and withdrawal friction. This verifies
+material symmetry; face geometry and support loads can still change behavior.
+No changes to the grip scene or historical channel config.
+
+Build, C++ material suite (1/1), Python geometry suite (13), generated-SDF
+coefficient/solid-body check and `git diff --check` passed. Full-sequence live
+successes below used the earlier coefficients; no success claim is made for
+the new friction settings yet. Existing running scenes must be restarted to
+load the changed config. Launch manual mode with `bash scripts/run_spear.sh`,
+then `python3 scripts/teleop_loader.py --spear` in a second terminal. These edits
+are local and have not been committed/pushed to GitHub.
+
+## Manual spear teleop — 2026-10-22
+
+Added `scripts/run_spear.sh` to generate and launch the existing solid-bale spear
+scene without autonomy commands, using DART and a manual-view GUI config. Added
+`--spear` to the existing `scripts/teleop_loader.py`: reuse driving/lift/tilt keys,
+require those subscribers, omit grip commands, and default to the matching
+`spear_manual` partition. Grip mode remains the default. Documented the two
+commands and latched controls in `spear_handling/README.md`.
+
+Verified Python compilation, shell syntax and diff whitespace. A live PTY
+connection check found all three required controllers and displayed CONNECTED;
+exiting with Ctrl-C sent stop/neutral commands. Manual Gazebo was opened for the
+user. The material model and handling parameters were not changed.
 
 ## Current material-model development — 2026-10-21
 

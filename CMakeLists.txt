@@ -9,6 +9,10 @@ add_library(BaleLoaderHydraulics SHARED src/LoaderHydraulics.cc)
 target_link_libraries(BaleLoaderHydraulics PRIVATE
   gz-sim8::gz-sim8 gz-plugin2::register gz-transport13::gz-transport13)
 target_compile_options(BaleLoaderHydraulics PRIVATE -Wall -Wextra -Wpedantic)
+add_library(LoaderCylinderVisuals SHARED src/LoaderCylinderVisuals.cc)
+target_link_libraries(LoaderCylinderVisuals PRIVATE
+  gz-sim8::gz-sim8 gz-plugin2::register gz-transport13::gz-transport13)
+target_compile_options(LoaderCylinderVisuals PRIVATE -Wall -Wextra -Wpedantic)
 include(CTest)
 if(BUILD_TESTING)
   add_executable(hydraulic_model_test tests/hydraulic_model_test.cc)

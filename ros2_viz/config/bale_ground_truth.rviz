@@ -1,0 +1,111 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+  - Class: rviz_common/Views
+    Name: Views
+Visualization Manager:
+  Class: ""
+  Global Options:
+    Background Color: 35; 38; 45
+    Fixed Frame: world
+    Frame Rate: 30
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Ground Grid
+      Enabled: true
+      Cell Size: 1
+      Plane: XY
+      Color: 100; 100; 100
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Gazebo Ground Truth (not perception)
+      Enabled: true
+      Topic:
+        Value: /ground_truth/markers
+        Reliability Policy: Reliable
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Depth: 5
+    - Class: rviz_default_plugins/TF
+      Name: Live Coordinate Frames
+      Enabled: true
+      Frame Timeout: 2
+      Marker Scale: 0.4
+      Show Axes: true
+      Show Arrows: false
+      Show Names: false
+    - Class: rviz_default_plugins/Path
+      Name: Actual Tractor Trajectory
+      Enabled: true
+      Topic:
+        Value: /ground_truth/tractor/trajectory
+      Color: 30; 240; 70
+      Line Style: Lines
+      Line Width: 0.06
+    - Class: rviz_default_plugins/Path
+      Name: Planned Path (when available)
+      Enabled: true
+      Topic:
+        Value: /ground_truth/planned_path
+      Color: 50; 120; 255
+      Line Style: Lines
+    - Class: rviz_default_plugins/Pose
+      Name: Current Target (when available)
+      Enabled: true
+      Topic:
+        Value: /ground_truth/target
+      Color: 255; 50; 50
+      Shape: Arrow
+    - Class: rviz_default_plugins/Image
+      Name: Tractor RGB
+      Enabled: true
+      Topic:
+        Value: /tractor/camera/rgb/image_raw
+        Reliability Policy: Best Effort
+        Durability Policy: Volatile
+        Depth: 2
+      Transport Hint: raw
+    - Class: rviz_default_plugins/Image
+      Name: Tractor Depth (meters)
+      Enabled: true
+      Topic:
+        Value: /tractor/camera/depth/image_raw
+        Reliability Policy: Best Effort
+        Durability Policy: Volatile
+        Depth: 2
+      Normalize Range: false
+      Min Value: 0.1
+      Max Value: 30
+      Transport Hint: raw
+    - Class: rviz_default_plugins/PointCloud2
+      Name: Actual Depth Point Cloud
+      Enabled: true
+      Topic:
+        Value: /tractor/camera/depth/points
+        Reliability Policy: Best Effort
+        Durability Policy: Volatile
+        Depth: 2
+      Style: Points
+      Size (Pixels): 1
+      Color Transformer: FlatColor
+      Color: 100; 200; 255
+      Alpha: 0.35
+      Position Transformer: XYZ
+      Axis: Z
+      Decay Time: 0
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/Select
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 18
+      Pitch: 0.55
+      Yaw: 0.8
+      Focal Point:
+        X: 4
+        Y: 0
+        Z: 1
+Window Geometry:
+  Width: 1500
+  Height: 950

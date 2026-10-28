@@ -1,0 +1,28 @@
+{
+  "pivot_model_m": [
+    0.5992,
+    0.0,
+    1.9202
+  ],
+  "initial_boom_pitch_rad": 0.6488837706395059,
+  "carrier_hinge_model_m": [
+    2.8572311733,
+    0.0,
+    0.2076084919
+  ],
+  "pin_lengths": {
+    "lift": {
+      "coordinate_length_m": 0.9189665989577642,
+      "direct_length_m": 0.9754,
+      "coordinate_minus_direct_m": -0.05643340104223582,
+      "barrel_length_m": 0.7163
+    },
+    "tilt": {
+      "coordinate_length_m": 1.3810095039499184,
+      "direct_length_m": 1.3411,
+      "coordinate_minus_direct_m": 0.039909503949918435,
+      "barrel_length_m": 0.6858
+    }
+  },
+  "field_coordinates_adjusted": false
+}

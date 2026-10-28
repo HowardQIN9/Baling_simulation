@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 project_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-if [[ ! -f "$project_root/build/libBaleLoaderHydraulics.so" ]]; then
+if [[ ! -f "$project_root/build/libBaleLoaderHydraulics.so" || ! -f "$project_root/build/libLoaderCylinderVisuals.so" ]]; then
   echo "Build the hydraulic plugin first:"
   echo "  cmake -S \"$project_root\" -B \"$project_root/build\""
   echo "  cmake --build \"$project_root/build\" -j 2"

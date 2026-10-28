@@ -116,11 +116,36 @@ class SpearGeometryTests(unittest.TestCase):
 
     def test_invalid_material_parameters(self):
         for key,value in [('samples',3),('samples',32.5),('transverse_stiffness',-1),
-                          ('bearing_limit_per_m',float('inf')),('cutting_force',True)]:
+                          ('bearing_limit_per_m',float('inf')),('cutting_force',True),
+                          ('withdrawal_friction',-1)]:
             cfg=copy.deepcopy(self.cfg)
             cfg['interaction'][key]=value
             with self.subTest(key=key),self.assertRaises(ValueError):
                 validate_config(cfg)
+
+    def test_manual_cameras_and_markers(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'manual.sdf'
+            generate(self.cfg,path,sensors=True)
+            world=ET.parse(path).getroot().find('world')
+            self.assertIsNotNone(world.find("plugin[@name='gz::sim::systems::Sensors']"))
+            sensors=world.findall('model/link/sensor')
+            self.assertEqual({s.findtext('topic') for s in sensors},
+                             {'/tractor/camera/rgb','/tractor/camera/depth'})
+            markers=[v for v in world.findall('model/link/visual') if v.get('name','').endswith('_mount_marker')]
+            self.assertEqual(len(markers),2)
+            self.assertTrue(all(v.findtext('material/diffuse')=='1 0.85 0 1' for v in markers))
+            generate(self.cfg,path)
+            self.assertEqual(ET.parse(path).getroot().findall('world/model/link/sensor'),[])
+
+    def test_spear_hydraulics_are_slower_without_reducing_pressure(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'world.sdf';generate(self.cfg,path)
+            hyd=ET.parse(path).getroot().find("world/model/plugin[@name='bale_sim::LoaderHydraulics']")
+            self.assertAlmostEqual(float(hyd.findtext('lift/flow_lpm')),45.)
+            self.assertAlmostEqual(float(hyd.findtext('tilt/flow_lpm')),33.75)
+            self.assertAlmostEqual(float(hyd.findtext('spool_time_constant')),.22)
+            self.assertAlmostEqual(float(hyd.findtext('relief_pressure_bar')),200.)
 
     def test_tilt_compensation_tracks_moving_boom_without_position_lag(self):
         # With zero position error and tilt already moving correctly, the valve

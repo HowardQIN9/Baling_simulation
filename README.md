@@ -1,6 +1,109 @@
 # Autonomous Bale Handling with a Tractor
 
-## Current development status — 2026-10-21
+## Measured loader geometry — 2026-10-27
+
+The L115 loader now uses the operator's original A/C/D/E/F coordinates through
+a fixed rear-axle ground reference, with pin-following cylinder visuals and the
+measured barrel lengths. The existing chassis, steering, hydraulic settings,
+attachment geometry and bale-contact law are preserved. The simplified tilt
+joint remains independent; full MSL and hydraulic dynamics are not validated.
+See [calibration, build/run commands and limits](docs/l115_geometry_calibration.md).
+Archived pickup/stack successes below used the prior loader geometry; the full
+handling controller has not yet been recalibrated for the measured pivot.
+
+## Build and run the manual spear scene
+
+Requirements: Ubuntu 22.04 with Gazebo Harmonic (`gz sim` 8), Ogre2,
+Gazebo development libraries (`gz-sim8`, `gz-plugin2`, `gz-transport13`,
+`gz-physics7`), CMake, a C++17 compiler, and system Python with NumPy and
+the Gazebo transport/message bindings. Run these commands from the repository
+directory after cloning. Build products and ROS runtime packages are not included
+in Git.
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo
+cmake --build build -j 2
+cmake -S spear_handling -B spear_handling/build -DCMAKE_BUILD_TYPE=RelWithDebInfo
+cmake --build spear_handling/build -j 2
+bash scripts/run_spear.sh
+```
+
+In a second terminal, start the keyboard controller:
+
+```bash
+GZ_PARTITION=spear_manual python3 scripts/teleop_loader.py --spear
+```
+
+W/S change speed, A/D change steering, C centers steering, U/J control lift,
+I/K control tilt, N neutralizes loader valves, and Space stops driving and
+neutralizes the loader. Commands latch; use small inputs. Reuse an existing
+scene on `spear_manual` rather than starting a second server on that partition.
+The original jaw-grip scene remains available through `scripts/run_sim.sh` and
+the controller without `--spear`; both scenes share the calibrated loader.
+
+## Live ROS 2 and RViz visualization
+
+The existing spear simulation can now be viewed in RViz2 using measured Gazebo
+poses, TF, tractor/loader geometry, bale boxes and IDs, RGB, depth and the actual
+depth point cloud. This is **ground-truth visualization, not perception**;
+the simulation physics and controls are unchanged by this integration.
+
+```bash
+# Terminal 1: existing simulation (reuse it if already running)
+bash scripts/run_spear.sh
+# Terminal 2: bridge + TF / semantic markers + RViz
+bash ros2_viz/run.sh
+# Terminal 3: existing controls
+GZ_PARTITION=spear_manual python3 scripts/teleop_loader.py --spear
+```
+
+On a fresh checkout, first create the optional project-local ROS 2 Humble,
+RViz2 and Harmonic bridge runtime:
+
+```bash
+bash ros2_viz/install_local_runtime.sh
+```
+
+The downloaded runtime lives under ignored `runs/ros2_runtime/`; it is not
+bundled with this repository. A system-install alternative is documented in
+[setup, architecture, topics, frames and verification](ros2_viz/README.md).
+See also the [recorded live results](docs/ros2_visualization_results.json).
+
+## Current validation and limitations — 2026-10-27
+
+The calibrated geometry passed six unit tests, a nine-check live raise/lower and
+independent-tilt test, and sampled wheel/body clearance sweeps. The calibrated
+camera-enabled scene passed seven ROS interface checks covering poses, TF,
+clock, camera calibration, images, point cloud and bale dimensions. Root and
+spear CTests, 15 spear geometry tests and 10 ROS visualization unit tests passed.
+See [geometry results and retained failed attempts](docs/loader_geometry_results.json).
+
+The hydraulic actuator is still an approximate force-limited model. Cylinder
+visuals follow measured attachment pins without imposing closed-loop constraints;
+barrel lengths do not establish actuator strokes. Full MSL topology, hydraulic
+parameters and maximum travel need further measurements. The automatic handling
+controller still contains assumptions from the earlier geometry and needs
+recalibration before a new full-sequence demonstration.
+
+Gazebo's intermittent stale GUI and allocator/teardown fault remain unresolved.
+RViz displays actual simulator poses independently of the Gazebo GUI; a working
+RViz view does not prove the Gazebo window is refreshing. See
+[visualization troubleshooting](ros2_viz/README.md) and [project handoff](HANDOFF.md).
+
+## Earlier handling results — before measured geometry calibration
+
+The 2026-10-26 [withdrawal correction](docs/spear_withdrawal_fix.md) removes a
+reproduced artificial spring force after straw crushing, without changing
+friction coefficients. Current [withdrawal results](docs/withdrawal_results.json)
+include a passing release and full mission, plus a retained insertion failure.
+
+The latest manual spear revision restores RGB/depth cameras and a live RGB panel,
+adds yellow camera-mount markers, ramps keyboard driving/steering/valve commands,
+and slows spear hydraulics. The material model has stronger transverse stiffness
+and independently configurable insertion/withdrawal friction. See the
+[current settings and manual controls](spear_handling/README.md#current-handling-and-camera-settings).
+Historical full-sequence successes below predate this revision; current validation
+and limitations are recorded separately in [handling revision results](docs/handling_revision_results.json).
 
 The latest work is a separate [four-spear handling prototype](spear_handling/README.md)
 that reuses the tractor and L115-inspired loader. Its default bales have solid
@@ -14,6 +117,12 @@ preload. Laterally offset, modestly angled entry also passes; shallow engagement
 fails the pickup checks. These are provisional physics experiments, not a
 calibrated straw model or camera-guided spear autonomy.
 
+Current ground and bale-to-bale friction coefficients are 0.2; insertion shaft
+friction is 0.4 and withdrawal shaft friction is 0.3. Insertion also includes
+cutting resistance. All four vertical faces use the same material properties.
+Later withdrawal tests recorded passing handling with the revised material
+model, but all such mission results predate the measured loader geometry.
+
 See the [material model and limitations](docs/spear_material_model.md),
 [recorded material results](docs/material_results.json), and
 [validation plot](docs/assets/spear_material_validation.png). Historical channel
@@ -21,12 +130,14 @@ trials remain archived separately. Gazebo's allocator/teardown fault remains
 unresolved; task results and shutdown status are recorded separately. The
 existing jaw-grip simulation and autonomy runner remain available.
 
-Build and run the experimental first test from this directory:
+The legacy handling experiments can be invoked as follows. Their controller
+geometry has not yet been updated for the measured loader; these commands are
+not a currently validated pickup/stack demonstration:
 
 ```bash
 cmake -S spear_handling -B spear_handling/build -DCMAKE_BUILD_TYPE=RelWithDebInfo
 cmake --build spear_handling/build -j 2
-python3 spear_handling/validate.py --case A
+python3 spear_handling/validate.py --case A --entry-angle 0 --no-insertion-preload
 ```
 
 Use system Python with the Gazebo transport/message bindings. The test creates
@@ -35,7 +146,7 @@ Parameters are in `spear_handling/config.json`. Use `--case sequence` for
 the two-bale mission, or `python3 spear_handling/check_friction.py` for the
 independent contact-pair fixtures.
 
-## Running the Current Scene
+## Running the retained jaw-grip scene
 
 Requirements: Gazebo Harmonic (`gz sim` 8), including the Ogre2 rendering engine,
 Gazebo development libraries, CMake, and a C++17 compiler.

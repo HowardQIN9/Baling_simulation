@@ -1,0 +1,39 @@
+{
+  "measurement_date": "2026-10-27",
+  "platform": "Case IH Maxxum 150 / L115 MSL",
+  "condition": "Loader lowered; tractor stationary",
+  "reference": {
+    "name": "vehicle_reference",
+    "origin": "Ground projection of rear axle center",
+    "axes": "+X forward, +Y left, +Z up",
+    "pose_in_chassis": [-1.321, 0.0, -1.05, 0.0, 0.0, 0.0],
+    "transform_basis": "Existing simulator rear axle x=-1.321, chassis z=1.05, nominal flat ground z=0; tractor frames preserved"
+  },
+  "measured_points_xz_m": {
+    "A": [1.9202, 1.9202],
+    "C": [2.1031, 1.5545],
+    "D": [3.0175, 1.4630],
+    "E": [3.6576, 1.7678],
+    "F": [4.1758, 0.4877]
+  },
+  "direct_pin_lengths_m": {"lift": 0.9754, "tilt": 1.3411},
+  "measured_barrel_lengths_m": {"lift": 0.7163, "tilt": 0.6858},
+  "approximation": {
+    "arm_half_spacing_m": 0.7,
+    "mount_leg_x_in_model_m": 0.4,
+    "carrier_hinge_in_model": [2.8572311733, 0.0, 0.2076084919],
+    "carrier_hinge_basis": "Retained simulation hinge, not inferred from F",
+    "arm_cross_section_m": [0.12, 0.16],
+    "barrel_visual_radii_m": {"lift": 0.05, "tilt": 0.045},
+    "rod_visual_radius_m": 0.022,
+    "rod_section_length_m": 0.05,
+    "rod_section_count": 48,
+    "note": "Lateral positions, tube diameters, arm outline, mass distribution, old joint limits and retained hinge are unmeasured; no stroke or hydraulic specifications inferred"
+  },
+  "notes": [
+    "Original coordinates retained without manual correction; earlier photo annotation of C was wrong",
+    "E and F visually confirmed by operator; no photographs supplied to this workspace",
+    "Direct and coordinate-derived pin lengths are independent inconsistent measurements",
+    "MSL topology unmeasured: independent simplified attachment tilt joint retained"
+  ]
+}

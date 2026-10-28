@@ -1,0 +1,837 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-27",
+  "scope": "Measured loader geometry only; hydraulics/MSL not calibrated",
+  "calibration": {
+    "pivot_model_m": [
+      0.5992,
+      0.0,
+      1.9202
+    ],
+    "initial_boom_pitch_rad": 0.6488837706395059,
+    "carrier_hinge_model_m": [
+      2.8572311733,
+      0.0,
+      0.2076084919
+    ],
+    "pin_lengths": {
+      "lift": {
+        "coordinate_length_m": 0.9189665989577642,
+        "direct_length_m": 0.9754,
+        "coordinate_minus_direct_m": -0.05643340104223582,
+        "barrel_length_m": 0.7163
+      },
+      "tilt": {
+        "coordinate_length_m": 1.3810095039499184,
+        "direct_length_m": 1.3411,
+        "coordinate_minus_direct_m": 0.039909503949918435,
+        "barrel_length_m": 0.6858
+      }
+    },
+    "field_coordinates_adjusted": false
+  },
+  "preserved_tractor_and_bale_xml": {
+    "plugin:gz::sim::systems::AckermannSteering": true,
+    "link:chassis": true,
+    "link:hood": true,
+    "link:cab": true,
+    "link:front_left_wheel": true,
+    "link:front_right_wheel": true,
+    "link:rear_left_wheel": true,
+    "link:rear_right_wheel": true,
+    "link:front_left_steering_hub": true,
+    "link:front_right_steering_hub": true,
+    "joint:rear_left_wheel_joint": true,
+    "joint:rear_right_wheel_joint": true,
+    "joint:front_left_steering_joint": true,
+    "joint:front_right_steering_joint": true,
+    "joint:front_left_wheel_joint": true,
+    "joint:front_right_wheel_joint": true,
+    "joint:hood_fixed_joint": true,
+    "joint:cab_fixed_joint": true,
+    "link:attachment_carrier": true,
+    "link:grip_left": true,
+    "joint:grip_left_joint": true,
+    "link:grip_right": true,
+    "joint:grip_right_joint": true,
+    "joint:loader_mount_fixed": true,
+    "joint:loader_lift_joint": true,
+    "joint:attachment_tilt_joint": true,
+    "plugin:bale_sim::LoaderHydraulics": true,
+    "plugin:gz::sim::systems::JointStatePublisher": true,
+    "bale_1": true,
+    "bale_2": true,
+    "bale_3": true
+  },
+  "preserved_source_and_config": {
+    "src/LoaderHydraulics.cc": true,
+    "src/HydraulicModel.hh": true,
+    "spear_handling/config.json": true,
+    "spear_handling/src/SpearContact.cc": true,
+    "spear_handling/src/EmbeddedSpear.hh": true
+  },
+  "before_sha256": {
+    "worlds/simple_tractor.sdf": "d782d06ab32dc92027c9897989ea9bf937bc004ebb2d1badb3e8bf4e1cb6ee2b",
+    "src/LoaderHydraulics.cc": "aa31a38df3dd4f341e859b85c2071a5191b8f5f6de1107a39db199a7172939ae",
+    "src/HydraulicModel.hh": "8568b43f9bc4e068c59df83ca4216fa8d6b8f4f8a4545a52b82387bc3c694629",
+    "spear_handling/config.json": "db82046f4f361ef10c591d73922ea4c24b54608c7b7a66e41bfdb9ef2c4646af",
+    "spear_handling/src/SpearContact.cc": "b37246bc3261ce66d453725a10bbeda8ae8e9bdd7080c4a39a6b64f80bca4d55",
+    "spear_handling/src/EmbeddedSpear.hh": "9c2b9f91e23550ca51aca132b08789899c6201c56e0e1e6e87449c2b4b9070f0"
+  },
+  "source_sha256": {
+    "loader_model/__init__.py": "bcc55fdff1ca7b37d70a40f8a52389006eaa57f9f84ca6bdf49b359ccadd3d5d",
+    "loader_model/geometry.py": "032997071cf41e03d69747e81e024cfed2e9839cab014b99e2d425b8ad962712",
+    "loader_model/calibrate.py": "80c9e58b32f9c12577cffc12c2941470d469318091d9eec2ae40d8139b15dcf4",
+    "loader_model/plot.py": "901a3f4a3d19d06f1bcd13c2fc9add11d07f2a0b6024803735690ee2afffc429",
+    "loader_model/check_live.py": "af03c2f2a0500f8c2b7b3dd3ded1f041fa50b576a2e268a60ffed61f930ead20",
+    "loader_model/field_measurements.json": "f8ba6776ab655407a4490677302a4472b229ac32b7fce8b793626fd5087426f7",
+    "src/LoaderCylinderVisuals.cc": "3b13e8680d691ce0ffcdcb9cf034796297ec135dfbdd6a5c2eef805cd98783c0",
+    "worlds/simple_tractor.sdf": "59aac86ce81f4b6e57d516d2bb29a6304a52fbd34e7d8981deccf8555fe57b4b",
+    "tests/test_loader_calibration.py": "b2a67b0340d73493d81a99d43d2be5135b3704a4b57f705457e4a07a52c763f2",
+    "tests/check_loader_clearance.py": "10ef82e9ca30079910380dee8ac9c346689ebea138cc648f5e6abfbcd17c4ccb",
+    "ros2_viz/gazebo_observer.py": "02e18ee9dc24d95c584b49ac5a2418da7b1320399dc9528932649fdb183860f9",
+    "ros2_viz/semantic_node.py": "533ee9378b473af0f517f9aaa26ac6073937ebb83a1b4cbf43a91f3eca2578f0",
+    "ros2_viz/verify_live.py": "e735f7158e7196175817984ba400be9bde67979bf94fad8a9f75f89fcc27cc0a"
+  },
+  "unit_tests": {
+    "loader_geometry": 6,
+    "existing_spear_geometry": 15,
+    "ros_visualization": 10,
+    "hydraulic_ctest": 1,
+    "material_ctest": 2,
+    "passed": true
+  },
+  "clearance": {
+    "wheel_pairs": 899652,
+    "min_wheel_gap_m": 0.1,
+    "moving_loader_body_pairs": 50589,
+    "min_body_gap_m": 0.04,
+    "sampled": true,
+    "excluded": "Fixed mount/chassis attachment interface",
+    "first_rejected_support_shape_min_gap_m": -0.03671169843492461,
+    "correction": "Changed approximate mount support shape only; measured pin coordinates unchanged"
+  },
+  "live_runs": [
+    {
+      "run": "/home/zhihao/bale_sim/runs/loader_calibration_ba27q149",
+      "partition": "loader_geometry_100eb84c6f564bd7a4f829d3e96612f4",
+      "passed": false,
+      "phases": {},
+      "error": "Missing geometry/actuator telemetry; see server.log",
+      "server_exit": 0,
+      "pose_packets": 0,
+      "max_errors": {
+        "barrel_pin_m": 0.0,
+        "rod_pin_m": 0.0,
+        "axis_rad": 0.0,
+        "pivot_m": 0.0
+      },
+      "cylinder_length_ranges_m": {},
+      "callback_errors": []
+    },
+    {
+      "run": "/home/zhihao/bale_sim/runs/loader_calibration_nh_yyva8",
+      "partition": "loader_geometry_526444409def49d7a35dafa9ba4c0e3d",
+      "passed": true,
+      "phases": {
+        "lowered": {
+          "lift": [
+            -5.751473651722032e-15,
+            8.131516293641283e-18,
+            0.0,
+            0.00012165846018093717,
+            4.93942482314915e-07,
+            0.0,
+            1.65
+          ],
+          "tilt": [
+            -0.03633345573869415,
+            0.007870395692366996,
+            -9.689531036296947e-07,
+            1427.4148618732838,
+            20.193789431997164,
+            0.0,
+            1.65
+          ]
+        },
+        "raise": {
+          "lift": [
+            0.5105198818629427,
+            0.20000000000344104,
+            0.5730185663160651,
+            19282.05638709176,
+            78.28659660669148,
+            29.55610368497278,
+            4.65
+          ],
+          "tilt": [
+            0.0020168061079378495,
+            0.01255383190500969,
+            -9.689531036296947e-07,
+            600.8320959649884,
+            8.500035381430393,
+            0.0,
+            4.65
+          ]
+        },
+        "hold": {
+          "lift": [
+            0.5665380196101588,
+            -0.0102787523949949,
+            0.5385708775248661,
+            13025.223573676525,
+            52.88338562825767,
+            0.008378084658204577,
+            5.65
+          ],
+          "tilt": [
+            0.006786510878141954,
+            -0.007329548565653752,
+            -9.689531036296947e-07,
+            501.671889433592,
+            7.0972054234317286,
+            0.0,
+            5.65
+          ]
+        },
+        "tilt_independent": {
+          "lift": [
+            0.5622511092745274,
+            -0.001749847365683549,
+            0.5385776035530422,
+            11573.992783910753,
+            46.99127966503375,
+            0.0,
+            7.65
+          ],
+          "tilt": [
+            0.6577224726705264,
+            0.35000000000574916,
+            0.6614708334638257,
+            819.7819639176192,
+            11.597542383561857,
+            14.844025288211771,
+            7.65
+          ]
+        },
+        "hold_tilt": {
+          "lift": [
+            0.5586980546983924,
+            -0.004299444847569654,
+            0.5385776035530422,
+            11442.905029673628,
+            46.45905354090992,
+            0.0,
+            8.7
+          ],
+          "tilt": [
+            0.7735760557100924,
+            -0.012036336054217276,
+            0.7226826618621538,
+            -910.3356590758276,
+            20.122836113157824,
+            0.004047611614610093,
+            8.7
+          ]
+        },
+        "dump": {
+          "lift": [
+            0.547200318373956,
+            -0.005232831509186636,
+            0.5385776035530422,
+            12618.737717006463,
+            51.23302253167644,
+            0.0,
+            10.7
+          ],
+          "tilt": [
+            0.10217359014486752,
+            -0.3500000000098695,
+            0.04017216569652633,
+            -2043.2496765067394,
+            45.16573416485605,
+            9.500176184455537,
+            10.7
+          ]
+        },
+        "lower": {
+          "lift": [
+            0.1649659287973208,
+            -0.20088553387834354,
+            0.14982091222586644,
+            9774.77575066225,
+            39.6863234268543,
+            19.905131053144938,
+            12.7
+          ],
+          "tilt": [
+            -0.04955600810325744,
+            0.004511428212284196,
+            0.0321082834771741,
+            1260.87054223231,
+            17.837669279576048,
+            0.0,
+            12.7
+          ]
+        },
+        "final_hold": {
+          "lift": [
+            0.11622040461050448,
+            0.004233954751714548,
+            0.12636894678278204,
+            12223.701476750412,
+            49.62914573736042,
+            0.008734545804771817,
+            13.7
+          ],
+          "tilt": [
+            -0.03532260092923297,
+            0.017679691056824598,
+            0.0321082834771741,
+            1242.1028084631694,
+            17.572160159576807,
+            0.0,
+            13.7
+          ]
+        }
+      },
+      "checks": {
+        "lift_moved": true,
+        "tilt_independent": true,
+        "lowered_again": true,
+        "barrels_fixed_to_base_pins": true,
+        "rods_follow_end_pins": true,
+        "cylinder_axis_alignment": true,
+        "boom_pivot_at_A": true,
+        "visuals_not_below_barrel_length": true,
+        "no_callback_errors": true
+      },
+      "server_exit": -9,
+      "pose_packets": 972,
+      "max_errors": {
+        "barrel_pin_m": 6.061827881322343e-14,
+        "rod_pin_m": 0.0002448317362546283,
+        "axis_rad": 0.0002432606310205221,
+        "pivot_m": 7.275329171283566e-07
+      },
+      "cylinder_length_ranges_m": {
+        "lift": [
+          0.9189665989346703,
+          1.1440520147047062
+        ],
+        "tilt": [
+          1.3646638475665451,
+          1.4001610216222826
+        ]
+      },
+      "callback_errors": []
+    },
+    {
+      "run": "/home/zhihao/bale_sim/runs/loader_calibration_ub23g7ay",
+      "partition": "loader_geometry_8bc4b86d70ac48ad9e8465c945d20fa2",
+      "passed": false,
+      "phases": {},
+      "error": "Missing geometry/actuator telemetry; see server.log",
+      "server_exit": -9,
+      "pose_packets": 3279,
+      "max_errors": {
+        "barrel_pin_m": 6.661338147750939e-16,
+        "rod_pin_m": 5.433407384982141e-05,
+        "axis_rad": 3.634285074962434e-05,
+        "pivot_m": 7.228974547134615e-09
+      },
+      "cylinder_length_ranges_m": {
+        "lift": [
+          0.9189665989349552,
+          0.9189665989359874
+        ],
+        "tilt": [
+          1.3810095220703729,
+          1.386048831025153
+        ]
+      },
+      "callback_errors": []
+    },
+    {
+      "run": "/home/zhihao/bale_sim/runs/loader_calibration_076v4r5q",
+      "partition": "loader_geometry_09a7d502ea0442a2bd7cb0780a31b84f",
+      "passed": true,
+      "phases": {
+        "lowered": {
+          "lift": [
+            -5.762676712770323e-15,
+            2.6020852139652106e-18,
+            0.0,
+            0.00012201797442497682,
+            4.954021371376409e-07,
+            0.0,
+            1.1
+          ],
+          "tilt": [
+            -0.04093416303575348,
+            0.008911718528946278,
+            -9.567986819500443e-07,
+            1432.910849151267,
+            20.271541746882605,
+            0.0,
+            1.1
+          ]
+        },
+        "raise": {
+          "lift": [
+            0.5103223984457826,
+            0.2000000000034456,
+            0.5726185663160651,
+            19215.892039776914,
+            78.01796438904844,
+            29.55610368497278,
+            4.1
+          ],
+          "tilt": [
+            -0.00042451742688690345,
+            0.01307953368464358,
+            -9.567986819500443e-07,
+            605.5351204760946,
+            8.56656956795705,
+            0.0,
+            4.1
+          ]
+        },
+        "hold": {
+          "lift": [
+            0.5667146163496196,
+            -0.010279244866705901,
+            0.5387732802477906,
+            12973.800638666988,
+            52.67460465134285,
+            0.008518889516974425,
+            5.1
+          ],
+          "tilt": [
+            0.004855058650339082,
+            -0.00695084558342198,
+            -9.567986819500443e-07,
+            504.87397940713464,
+            7.142505729877444,
+            0.0,
+            5.1
+          ]
+        },
+        "tilt_independent": {
+          "lift": [
+            0.5623285567943456,
+            -0.001741298328687516,
+            0.5387801201358894,
+            11498.633334471044,
+            46.68531464240586,
+            0.0,
+            7.15
+          ],
+          "tilt": [
+            0.6709333341016681,
+            0.3500000000059303,
+            0.6765208456182458,
+            845.4925377496247,
+            11.961272598236771,
+            14.844025288211771,
+            7.15
+          ]
+        },
+        "hold_tilt": {
+          "lift": [
+            0.5589723082653488,
+            -0.004277605927573273,
+            0.5387801201358894,
+            11374.077070784446,
+            46.17960686029413,
+            0.0,
+            8.15
+          ],
+          "tilt": [
+            0.7824387336830403,
+            -0.012532271625036551,
+            0.7299399137856281,
+            -925.1067599543085,
+            20.4493491297855,
+            0.005328804907162587,
+            8.15
+          ]
+        },
+        "dump": {
+          "lift": [
+            0.5475214737299703,
+            -0.0052622543475342514,
+            0.5387801201358894,
+            12532.805689448349,
+            50.88413204811055,
+            0.0,
+            10.15
+          ],
+          "tilt": [
+            0.1197691132317725,
+            -0.35000000000976006,
+            0.05653291782890932,
+            -2062.66665518086,
+            45.59494362817496,
+            9.500176184455537,
+            10.15
+          ]
+        },
+        "lower": {
+          "lift": [
+            0.16317568397556143,
+            -0.2026158955436458,
+            0.14822342880871361,
+            9804.117513817304,
+            39.805453188210386,
+            19.905131053144938,
+            12.2
+          ],
+          "tilt": [
+            -0.04703911522674796,
+            0.007248321345757991,
+            0.0353538062583686,
+            1246.9615537681082,
+            17.640897344688412,
+            0.0,
+            12.2
+          ]
+        },
+        "final_hold": {
+          "lift": [
+            0.11796188405365153,
+            0.0035372946826569326,
+            0.12842560336496514,
+            12208.924011650624,
+            49.569148119579836,
+            0.007455504416919986,
+            13.2
+          ],
+          "tilt": [
+            -0.032494269618092105,
+            0.016882995511132485,
+            0.0353538062583686,
+            1239.5952688426355,
+            17.536685730633984,
+            0.0,
+            13.2
+          ]
+        }
+      },
+      "checks": {
+        "lift_moved": true,
+        "tilt_independent": true,
+        "lowered_again": true,
+        "barrels_fixed_to_base_pins": true,
+        "rods_follow_end_pins": true,
+        "cylinder_axis_alignment": true,
+        "boom_pivot_at_A": true,
+        "visuals_not_below_barrel_length": true,
+        "no_callback_errors": true
+      },
+      "server_exit": -9,
+      "pose_packets": 982,
+      "max_errors": {
+        "barrel_pin_m": 6.594734111578463e-14,
+        "rod_pin_m": 0.0002448535399664302,
+        "axis_rad": 0.00024325533954946952,
+        "pivot_m": 7.275367308469149e-07
+      },
+      "cylinder_length_ranges_m": {
+        "lift": [
+          0.9189655445149847,
+          1.144088059595987
+        ],
+        "tilt": [
+          1.364664488735315,
+          1.4014254844695961
+        ]
+      },
+      "callback_errors": []
+    }
+  ],
+  "final_live_passed": true,
+  "limits": [
+    "No field photographs supplied; E/F visual confirmation is operator-provided.",
+    "Legacy carrier hinge, lateral spacing, arm outline, supports, visual radii and masses are approximate.",
+    "Legacy actuator law/parameters/joint limits unchanged and unvalidated.",
+    "Independent simplified tilt; no closed-chain MSL model.",
+    "Original full handling controller needs geometry recalibration; old mission successes do not validate this model.",
+    "Legacy neutral controller shows initial tilt settling/hold drift; geometry definition is the joint-zero pose.",
+    "Gazebo allocator teardown failure (-9) separated from runtime checks."
+  ],
+  "preservation_comparison_note": "Ignore outer XML indentation tails; unchanged element content and parameters compared exactly.",
+  "ros_checks": [
+    {
+      "passed": false,
+      "checks": {
+        "poses_match": true,
+        "sensors_live": true,
+        "tf_connected": true,
+        "single_authorities": true,
+        "boxes_match": true,
+        "simulation_time": true,
+        "cloud_axes": false
+      },
+      "counts": {
+        "tractor/base_link": 332,
+        "tractor/loader_boom": 332,
+        "tractor/attachment_carrier": 332,
+        "bale_1": 332,
+        "bale_2": 332,
+        "depth": 41,
+        "markers": 51,
+        "rgb_info": 87,
+        "depth_info": 87,
+        "cloud": 3,
+        "rgb": 53
+      },
+      "exact_timestamp_matches": {
+        "tractor/base_link": 332,
+        "tractor/loader_boom": 332,
+        "tractor/attachment_carrier": 332,
+        "bale_1": 332,
+        "bale_2": 332
+      },
+      "max_position_error_m": 1.4895204919483639e-15,
+      "max_orientation_error_rad": 5.16191365590357e-08,
+      "movement": {
+        "tractor/base_link": {
+          "position_span_m": 0.0,
+          "height_rise_m": 0.0,
+          "orientation_span_rad": 0.0
+        },
+        "tractor/loader_boom": {
+          "position_span_m": 0.0,
+          "height_rise_m": 0.0,
+          "orientation_span_rad": 2.9802322387695312e-08
+        },
+        "tractor/attachment_carrier": {
+          "position_span_m": 3.3387027272390105e-13,
+          "height_rise_m": 4.8183679268731794e-14,
+          "orientation_span_rad": 0.0018669175535199918
+        },
+        "bale_1": {
+          "position_span_m": 0.0,
+          "height_rise_m": 0.0,
+          "orientation_span_rad": 0.0
+        },
+        "bale_2": {
+          "position_span_m": 0.0,
+          "height_rise_m": 0.0,
+          "orientation_span_rad": 0.0
+        }
+      },
+      "tf_connected": {
+        "tractor/base_link": 1,
+        "tractor/loader_boom": 1,
+        "tractor/attachment_carrier": 1,
+        "bale_1": 1,
+        "bale_2": 1,
+        "tractor/rgb_camera_optical_frame": 1,
+        "tractor/depth_camera_optical_frame": 1
+      },
+      "authorities": {
+        "/tf": 1,
+        "/tf_static": 1,
+        "/clock": 1
+      },
+      "sensors": {
+        "depth": {
+          "width": 640,
+          "height": 480,
+          "frame": "tractor/depth_camera_optical_frame",
+          "encoding": "32FC1",
+          "bytes": 1228800
+        },
+        "rgb_info": {
+          "width": 640,
+          "height": 480,
+          "frame": "tractor/rgb_camera_optical_frame"
+        },
+        "depth_info": {
+          "width": 640,
+          "height": 480,
+          "frame": "tractor/depth_camera_optical_frame"
+        },
+        "cloud": {
+          "width": 640,
+          "height": 480,
+          "frame": "tractor/depth_camera_link"
+        },
+        "rgb": {
+          "width": 640,
+          "height": 480,
+          "frame": "tractor/rgb_camera_optical_frame",
+          "encoding": "rgb8",
+          "bytes": 921600
+        }
+      },
+      "actual_bale_dimensions": {
+        "bale_1": [
+          1.2192,
+          2.4384,
+          0.9144
+        ],
+        "bale_2": [
+          1.2192,
+          2.4384,
+          0.9144
+        ]
+      },
+      "marker_dimensions": {
+        "bale_1": [
+          1.2192,
+          2.4384,
+          0.9144
+        ],
+        "bale_2": [
+          1.2192,
+          2.4384,
+          0.9144
+        ]
+      },
+      "cloud_axis_max_error_m": null,
+      "duration_wall_s": 15.0,
+      "read_only": true
+    },
+    {
+      "passed": true,
+      "checks": {
+        "poses_match": true,
+        "sensors_live": true,
+        "tf_connected": true,
+        "single_authorities": true,
+        "boxes_match": true,
+        "simulation_time": true,
+        "cloud_axes": true
+      },
+      "counts": {
+        "depth": 38,
+        "rgb_info": 92,
+        "depth_info": 92,
+        "tractor/base_link": 342,
+        "tractor/loader_boom": 342,
+        "tractor/attachment_carrier": 342,
+        "bale_1": 342,
+        "bale_2": 342,
+        "markers": 53,
+        "rgb": 41,
+        "cloud": 6
+      },
+      "exact_timestamp_matches": {
+        "tractor/base_link": 342,
+        "tractor/loader_boom": 342,
+        "tractor/attachment_carrier": 342,
+        "bale_1": 342,
+        "bale_2": 342
+      },
+      "max_position_error_m": 1.6011864169946884e-15,
+      "max_orientation_error_rad": 5.16191365590357e-08,
+      "movement": {
+        "tractor/base_link": {
+          "position_span_m": 0.0,
+          "height_rise_m": 0.0,
+          "orientation_span_rad": 0.0
+        },
+        "tractor/loader_boom": {
+          "position_span_m": 0.0,
+          "height_rise_m": 0.0,
+          "orientation_span_rad": 2.9802322387695312e-08
+        },
+        "tractor/attachment_carrier": {
+          "position_span_m": 1.3094803065061156e-13,
+          "height_rise_m": 1.9095836023552692e-14,
+          "orientation_span_rad": 0.0007334912814115743
+        },
+        "bale_1": {
+          "position_span_m": 0.0,
+          "height_rise_m": 0.0,
+          "orientation_span_rad": 0.0
+        },
+        "bale_2": {
+          "position_span_m": 0.0,
+          "height_rise_m": 0.0,
+          "orientation_span_rad": 0.0
+        }
+      },
+      "tf_connected": {
+        "tractor/base_link": 1,
+        "tractor/loader_boom": 1,
+        "tractor/attachment_carrier": 1,
+        "bale_1": 1,
+        "bale_2": 1,
+        "tractor/rgb_camera_optical_frame": 1,
+        "tractor/depth_camera_optical_frame": 1
+      },
+      "authorities": {
+        "/tf": 1,
+        "/tf_static": 1,
+        "/clock": 1
+      },
+      "sensors": {
+        "depth": {
+          "width": 640,
+          "height": 480,
+          "frame": "tractor/depth_camera_optical_frame",
+          "encoding": "32FC1",
+          "bytes": 1228800
+        },
+        "rgb_info": {
+          "width": 640,
+          "height": 480,
+          "frame": "tractor/rgb_camera_optical_frame"
+        },
+        "depth_info": {
+          "width": 640,
+          "height": 480,
+          "frame": "tractor/depth_camera_optical_frame"
+        },
+        "rgb": {
+          "width": 640,
+          "height": 480,
+          "frame": "tractor/rgb_camera_optical_frame",
+          "encoding": "rgb8",
+          "bytes": 921600
+        },
+        "cloud": {
+          "width": 640,
+          "height": 480,
+          "frame": "tractor/depth_camera_link"
+        }
+      },
+      "actual_bale_dimensions": {
+        "bale_1": [
+          1.2192,
+          2.4384,
+          0.9144
+        ],
+        "bale_2": [
+          1.2192,
+          2.4384,
+          0.9144
+        ]
+      },
+      "marker_dimensions": {
+        "bale_1": [
+          1.2192,
+          2.4384,
+          0.9144
+        ],
+        "bale_2": [
+          1.2192,
+          2.4384,
+          0.9144
+        ]
+      },
+      "cloud_axis_max_error_m": 0.009391488432548549,
+      "duration_wall_s": 15.0,
+      "read_only": true
+    }
+  ],
+  "ros_check_setup_failure": {
+    "run": "runs/loader_ros_check_tue6432v",
+    "reason": "Previous test server retained the partition lock; final retry used a unique partition."
+  },
+  "ros_checker_change": "Retain up to 1000 small actual depth/cloud pixel samples by timestamp instead of short caches of full images, avoiding loss of delayed exact-time pairs; numerical tolerance unchanged."
+}

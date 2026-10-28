@@ -1,0 +1,1683 @@
+{
+  "date": "2026-10-23",
+  "status": "reviewed",
+  "configuration": {
+    "bale": {
+      "length": 2.4384,
+      "width": 1.2192,
+      "height": 0.9144,
+      "mass": 200.0
+    },
+    "attachment": {
+      "frame_width": 1.9,
+      "side_margin": 0.1,
+      "count": 4,
+      "spear_length": 1.0,
+      "diameter": 0.04,
+      "root_x": 0.1,
+      "root_z": 0.15,
+      "frame_mass": 95.0,
+      "steel_density": 7850.0
+    },
+    "channel": {
+      "height_from_bottom": 0.36,
+      "height": 0.14,
+      "width": 0.1
+    },
+    "friction": {
+      "bale_ground": 0.2,
+      "bale_spear": 0.4,
+      "bale_bale": 0.2
+    },
+    "resistance": {
+      "enabled": false,
+      "force_per_meter_per_spear": 100.0,
+      "viscous_per_spear": 30.0,
+      "max_force_per_spear": 200.0
+    },
+    "physics": {
+      "step": 0.001
+    },
+    "test": {
+      "entry_x": 4.2,
+      "insertion_fraction": 0.6,
+      "forward_tilt": -0.03,
+      "bale_y": 0.0,
+      "bale_yaw": 0.0,
+      "transport_speed": 0.15,
+      "entry_lift": 0.03,
+      "insertion_lift": 0.015,
+      "release_preload_N": 300.0,
+      "insertion_preload_N": 600.0,
+      "carry_angle": 0.06
+    },
+    "interaction": {
+      "mode": "material",
+      "samples": 32,
+      "transverse_stiffness": 200000.0,
+      "transverse_damping": 4200.0,
+      "bearing_limit_per_m": 5000.0,
+      "axial_stiffness": 10000.0,
+      "axial_damping": 200.0,
+      "confinement_per_m": 100.0,
+      "cutting_force": 60.0,
+      "withdrawal_friction": 0.3
+    },
+    "hydraulics": {
+      "speed_scale": 0.75,
+      "spool_time_constant": 0.22
+    }
+  },
+  "cameras": {
+    "rgb": {
+      "frames": 5,
+      "width": 640,
+      "height": 480,
+      "step": 1920,
+      "format": 3,
+      "bytes": 921600,
+      "first_stamp": 261.955,
+      "last_stamp": 262.219,
+      "distinct_byte_values": 132
+    },
+    "depth": {
+      "frames": 5,
+      "width": 640,
+      "height": 480,
+      "step": 2560,
+      "format": 13,
+      "bytes": 1228800,
+      "first_stamp": 261.955,
+      "last_stamp": 262.219,
+      "finite_depth_pixels": 163840,
+      "min_depth_m": 2.3718390464782715,
+      "max_depth_m": 13.137838363647461
+    },
+    "passed": true
+  },
+  "automated_checks": {
+    "material_ctest": "1/1 passed",
+    "hydraulic_ctest": "1/1 passed",
+    "geometry_tests": 15,
+    "teleop_tests": 3,
+    "autonomy_tests": 25
+  },
+  "runs": [
+    {
+      "schema_version": 2,
+      "case": "sequence",
+      "passed": false,
+      "interaction_mode": "material",
+      "insertion_preload": true,
+      "release_preload": true,
+      "pose_frame": "world",
+      "pickup_limits": {
+        "min_lift_m": 0.25,
+        "min_bottom_height_m": 0.1,
+        "max_tilt_deg": 8.0,
+        "max_tail_height_range_m": 0.03,
+        "min_overlap_m": 0.1,
+        "max_insertion_push_m": 0.15
+      },
+      "target_depth_m": 0.7315200000000001,
+      "last_phase": "insert",
+      "settled_height_m": 0.45719921642080563,
+      "error": "RuntimeError: Insertion pushed the bale >0.15 m; lift blocked",
+      "server_exit": -9,
+      "artifacts": "runs/spear_20261023_005707_sequence_739013",
+      "parameters": {
+        "bale": {
+          "length": 2.4384,
+          "width": 1.2192,
+          "height": 0.9144,
+          "mass": 200.0
+        },
+        "attachment": {
+          "frame_width": 1.9,
+          "side_margin": 0.1,
+          "count": 4,
+          "spear_length": 1.0,
+          "diameter": 0.04,
+          "root_x": 0.1,
+          "root_z": 0.15,
+          "frame_mass": 95.0,
+          "steel_density": 7850.0
+        },
+        "channel": {
+          "height_from_bottom": 0.36,
+          "height": 0.14,
+          "width": 0.1
+        },
+        "friction": {
+          "bale_ground": 0.2,
+          "bale_spear": 0.4,
+          "bale_bale": 0.2
+        },
+        "resistance": {
+          "enabled": false,
+          "force_per_meter_per_spear": 100.0,
+          "viscous_per_spear": 30.0,
+          "max_force_per_spear": 200.0
+        },
+        "physics": {
+          "step": 0.001
+        },
+        "test": {
+          "entry_x": 4.2,
+          "insertion_fraction": 0.6,
+          "forward_tilt": -0.03,
+          "bale_y": 0.0,
+          "bale_yaw": 0.0,
+          "transport_speed": 0.15,
+          "entry_lift": 0.03,
+          "insertion_lift": 0.015,
+          "release_preload_N": 300.0,
+          "insertion_preload_N": 600.0,
+          "carry_angle": 0.06
+        },
+        "interaction": {
+          "mode": "material",
+          "samples": 32,
+          "transverse_stiffness": 200000.0,
+          "transverse_damping": 4200.0,
+          "bearing_limit_per_m": 5000.0,
+          "axial_stiffness": 10000.0,
+          "axial_damping": 200.0,
+          "confinement_per_m": 100.0,
+          "cutting_force": 60.0,
+          "withdrawal_friction": 0.3
+        },
+        "hydraulics": {
+          "speed_scale": 0.75,
+          "spool_time_constant": 0.22
+        }
+      },
+      "source_sha256": {
+        "spear_handling/validate.py": "a89e1769a09ff6ce8d7559ed055aa1b10f573c80aa87df134c223d8753ce0ce0",
+        "spear_handling/geometry.py": "2bd677c3c7aa6c77d69a8096bcd81190201b0a2ba1f5cc1c376ba298575dee7f",
+        "spear_handling/generate.py": "c227568218ecf3c1e0eed239380660648b3359a936786d31a832a3149c35b7f8",
+        "spear_handling/check_friction.py": "0d2b85172f443e82b19fa093d1d9e7bacffd22432b7639fa431aef1708f00d94",
+        "spear_handling/src/EmbeddedSpear.hh": "cd707f2b66c64adab2483382caf2c9f0b5bdb48dce0f87b8976badacf432a48b",
+        "spear_handling/src/SpearContact.cc": "73b886e2f40ab94e9bcc04beb1ca0610c84c5896e3aad4474dda83ce40f0bea0",
+        "spear_handling/CMakeLists.txt": "151d6614b8afc5c3bcb26ea6b86dbc86cd9afaf3023826f777b56a210c2b73cb",
+        "worlds/simple_tractor.sdf": "d782d06ab32dc92027c9897989ea9bf937bc004ebb2d1badb3e8bf4e1cb6ee2b",
+        "src/LoaderHydraulics.cc": "aa31a38df3dd4f341e859b85c2071a5191b8f5f6de1107a39db199a7172939ae",
+        "src/HydraulicModel.hh": "8568b43f9bc4e068c59df83ca4216fa8d6b8f4f8a4545a52b82387bc3c694629",
+        "spear_handling/build/libSpearContact.so": "f530680c35d7241315c5db6f6f9862d2582571ae27809df13389b1b3e4a4cfac",
+        "spear_handling/build/libBaleLoaderHydraulics.so": "a384f398f387e57dad289409bd63bdc2f6ded72720cbef0b8d3db4bb8e20a4a7"
+      },
+      "stages": {
+        "settle": {
+          "time": 3.05,
+          "depth": -0.20221517939389455,
+          "target_bale": "bale_1",
+          "condition_reached": false,
+          "tail_height_range_m": 0.0,
+          "tail_min_bottom_height_m": -7.835791943633375e-07,
+          "tail_max_tilt_deg": 0.0,
+          "tail_min_overlap_m": 0.0,
+          "spear_force_z_range_N": [
+            0.0,
+            0.0
+          ],
+          "final_spear_force_z_N": 0.0
+        },
+        "engage": {
+          "time": 6.1,
+          "depth": 0.1544092015084747,
+          "target_bale": "bale_1",
+          "condition_reached": true,
+          "tail_height_range_m": 0.0,
+          "tail_min_bottom_height_m": -7.835791943633375e-07,
+          "tail_max_tilt_deg": 0.0,
+          "tail_min_overlap_m": 0.03323828127787874,
+          "spear_force_z_range_N": [
+            -24.19073380652691,
+            121.83763002551713
+          ],
+          "final_spear_force_z_N": 124.42432926839051
+        },
+        "insertion_preload": {
+          "time": 6.95,
+          "depth": 0.15426627884705246,
+          "target_bale": "bale_1",
+          "condition_reached": true,
+          "tail_height_range_m": 0.0,
+          "tail_min_bottom_height_m": -7.835791943633375e-07,
+          "tail_max_tilt_deg": 0.0,
+          "tail_min_overlap_m": 0.15448712310070103,
+          "spear_force_z_range_N": [
+            -525.4942875647924,
+            124.42432926839051
+          ],
+          "final_spear_force_z_N": -669.3420940492052
+        }
+      },
+      "final_bale_tilt_deg": {
+        "bale_1": 0.0,
+        "bale_2": 0.0
+      }
+    },
+    {
+      "schema_version": 2,
+      "case": "sequence",
+      "passed": false,
+      "interaction_mode": "material",
+      "insertion_preload": false,
+      "release_preload": true,
+      "pose_frame": "world",
+      "pickup_limits": {
+        "min_lift_m": 0.25,
+        "min_bottom_height_m": 0.1,
+        "max_tilt_deg": 8.0,
+        "max_tail_height_range_m": 0.03,
+        "min_overlap_m": 0.1,
+        "max_insertion_push_m": 0.15
+      },
+      "target_depth_m": 0.7315200000000001,
+      "error": "RuntimeError: No complete Gazebo telemetry; inspect server.log",
+      "server_exit": -9,
+      "artifacts": "runs/spear_20261023_005817_sequence_56a251",
+      "parameters": {
+        "bale": {
+          "length": 2.4384,
+          "width": 1.2192,
+          "height": 0.9144,
+          "mass": 200.0
+        },
+        "attachment": {
+          "frame_width": 1.9,
+          "side_margin": 0.1,
+          "count": 4,
+          "spear_length": 1.0,
+          "diameter": 0.04,
+          "root_x": 0.1,
+          "root_z": 0.15,
+          "frame_mass": 95.0,
+          "steel_density": 7850.0
+        },
+        "channel": {
+          "height_from_bottom": 0.36,
+          "height": 0.14,
+          "width": 0.1
+        },
+        "friction": {
+          "bale_ground": 0.2,
+          "bale_spear": 0.4,
+          "bale_bale": 0.2
+        },
+        "resistance": {
+          "enabled": false,
+          "force_per_meter_per_spear": 100.0,
+          "viscous_per_spear": 30.0,
+          "max_force_per_spear": 200.0
+        },
+        "physics": {
+          "step": 0.001
+        },
+        "test": {
+          "entry_x": 4.2,
+          "insertion_fraction": 0.6,
+          "forward_tilt": 0.0,
+          "bale_y": 0.0,
+          "bale_yaw": 0.0,
+          "transport_speed": 0.15,
+          "entry_lift": 0.03,
+          "insertion_lift": 0.015,
+          "release_preload_N": 300.0,
+          "insertion_preload_N": 600.0,
+          "carry_angle": 0.06
+        },
+        "interaction": {
+          "mode": "material",
+          "samples": 32,
+          "transverse_stiffness": 200000.0,
+          "transverse_damping": 4200.0,
+          "bearing_limit_per_m": 5000.0,
+          "axial_stiffness": 10000.0,
+          "axial_damping": 200.0,
+          "confinement_per_m": 100.0,
+          "cutting_force": 60.0,
+          "withdrawal_friction": 0.3
+        },
+        "hydraulics": {
+          "speed_scale": 0.75,
+          "spool_time_constant": 0.22
+        }
+      },
+      "source_sha256": {
+        "spear_handling/validate.py": "a89e1769a09ff6ce8d7559ed055aa1b10f573c80aa87df134c223d8753ce0ce0",
+        "spear_handling/geometry.py": "2bd677c3c7aa6c77d69a8096bcd81190201b0a2ba1f5cc1c376ba298575dee7f",
+        "spear_handling/generate.py": "c227568218ecf3c1e0eed239380660648b3359a936786d31a832a3149c35b7f8",
+        "spear_handling/check_friction.py": "0d2b85172f443e82b19fa093d1d9e7bacffd22432b7639fa431aef1708f00d94",
+        "spear_handling/src/EmbeddedSpear.hh": "cd707f2b66c64adab2483382caf2c9f0b5bdb48dce0f87b8976badacf432a48b",
+        "spear_handling/src/SpearContact.cc": "73b886e2f40ab94e9bcc04beb1ca0610c84c5896e3aad4474dda83ce40f0bea0",
+        "spear_handling/CMakeLists.txt": "151d6614b8afc5c3bcb26ea6b86dbc86cd9afaf3023826f777b56a210c2b73cb",
+        "worlds/simple_tractor.sdf": "d782d06ab32dc92027c9897989ea9bf937bc004ebb2d1badb3e8bf4e1cb6ee2b",
+        "src/LoaderHydraulics.cc": "aa31a38df3dd4f341e859b85c2071a5191b8f5f6de1107a39db199a7172939ae",
+        "src/HydraulicModel.hh": "8568b43f9bc4e068c59df83ca4216fa8d6b8f4f8a4545a52b82387bc3c694629",
+        "spear_handling/build/libSpearContact.so": "f530680c35d7241315c5db6f6f9862d2582571ae27809df13389b1b3e4a4cfac",
+        "spear_handling/build/libBaleLoaderHydraulics.so": "a384f398f387e57dad289409bd63bdc2f6ded72720cbef0b8d3db4bb8e20a4a7"
+      },
+      "stages": {}
+    },
+    {
+      "schema_version": 2,
+      "case": "sequence",
+      "passed": false,
+      "interaction_mode": "material",
+      "insertion_preload": false,
+      "release_preload": true,
+      "pose_frame": "world",
+      "pickup_limits": {
+        "min_lift_m": 0.25,
+        "min_bottom_height_m": 0.1,
+        "max_tilt_deg": 8.0,
+        "max_tail_height_range_m": 0.03,
+        "min_overlap_m": 0.1,
+        "max_insertion_push_m": 0.15
+      },
+      "target_depth_m": 0.7315200000000001,
+      "last_phase": "withdraw",
+      "settled_height_m": 0.45719921642080563,
+      "insertion_reached": true,
+      "insertion_geometry_clear": true,
+      "bale_raised": true,
+      "spear_contact_during_lift": true,
+      "retained": true,
+      "lift_height_m": 0.48984335281275926,
+      "withdrawal_start_force_z_N": -6504.690627703925,
+      "withdrawal_bale_displacement_m": 0.15466061313062696,
+      "error": "RuntimeError: Bale followed the withdrawing spears >0.15 m; withdrawal stopped",
+      "server_exit": -9,
+      "artifacts": "runs/spear_20261023_005903_sequence_b656c6",
+      "parameters": {
+        "bale": {
+          "length": 2.4384,
+          "width": 1.2192,
+          "height": 0.9144,
+          "mass": 200.0
+        },
+        "attachment": {
+          "frame_width": 1.9,
+          "side_margin": 0.1,
+          "count": 4,
+          "spear_length": 1.0,
+          "diameter": 0.04,
+          "root_x": 0.1,
+          "root_z": 0.15,
+          "frame_mass": 95.0,
+          "steel_density": 7850.0
+        },
+        "channel": {
+          "height_from_bottom": 0.36,
+          "height": 0.14,
+          "width": 0.1
+        },
+        "friction": {
+          "bale_ground": 0.2,
+          "bale_spear": 0.4,
+          "bale_bale": 0.2
+        },
+        "resistance": {
+          "enabled": false,
+          "force_per_meter_per_spear": 100.0,
+          "viscous_per_spear": 30.0,
+          "max_force_per_spear": 200.0
+        },
+        "physics": {
+          "step": 0.001
+        },
+        "test": {
+          "entry_x": 4.2,
+          "insertion_fraction": 0.6,
+          "forward_tilt": 0.0,
+          "bale_y": 0.0,
+          "bale_yaw": 0.0,
+          "transport_speed": 0.15,
+          "entry_lift": 0.03,
+          "insertion_lift": 0.015,
+          "release_preload_N": 300.0,
+          "insertion_preload_N": 600.0,
+          "carry_angle": 0.06
+        },
+        "interaction": {
+          "mode": "material",
+          "samples": 32,
+          "transverse_stiffness": 200000.0,
+          "transverse_damping": 4200.0,
+          "bearing_limit_per_m": 5000.0,
+          "axial_stiffness": 10000.0,
+          "axial_damping": 200.0,
+          "confinement_per_m": 100.0,
+          "cutting_force": 60.0,
+          "withdrawal_friction": 0.3
+        },
+        "hydraulics": {
+          "speed_scale": 0.75,
+          "spool_time_constant": 0.22
+        }
+      },
+      "source_sha256": {
+        "spear_handling/validate.py": "7d32fa4fc623146b5bf8cf4728631c79edab84cbad647ee0ed7c8dec4f7cf97e",
+        "spear_handling/geometry.py": "2bd677c3c7aa6c77d69a8096bcd81190201b0a2ba1f5cc1c376ba298575dee7f",
+        "spear_handling/generate.py": "c227568218ecf3c1e0eed239380660648b3359a936786d31a832a3149c35b7f8",
+        "spear_handling/check_friction.py": "0d2b85172f443e82b19fa093d1d9e7bacffd22432b7639fa431aef1708f00d94",
+        "spear_handling/src/EmbeddedSpear.hh": "cd707f2b66c64adab2483382caf2c9f0b5bdb48dce0f87b8976badacf432a48b",
+        "spear_handling/src/SpearContact.cc": "73b886e2f40ab94e9bcc04beb1ca0610c84c5896e3aad4474dda83ce40f0bea0",
+        "spear_handling/CMakeLists.txt": "151d6614b8afc5c3bcb26ea6b86dbc86cd9afaf3023826f777b56a210c2b73cb",
+        "worlds/simple_tractor.sdf": "d782d06ab32dc92027c9897989ea9bf937bc004ebb2d1badb3e8bf4e1cb6ee2b",
+        "src/LoaderHydraulics.cc": "aa31a38df3dd4f341e859b85c2071a5191b8f5f6de1107a39db199a7172939ae",
+        "src/HydraulicModel.hh": "8568b43f9bc4e068c59df83ca4216fa8d6b8f4f8a4545a52b82387bc3c694629",
+        "spear_handling/build/libSpearContact.so": "f530680c35d7241315c5db6f6f9862d2582571ae27809df13389b1b3e4a4cfac",
+        "spear_handling/build/libBaleLoaderHydraulics.so": "a384f398f387e57dad289409bd63bdc2f6ded72720cbef0b8d3db4bb8e20a4a7"
+      },
+      "stages": {
+        "settle": {
+          "time": 3.05,
+          "depth": -0.20445032426039178,
+          "target_bale": "bale_1",
+          "condition_reached": false,
+          "tail_height_range_m": 0.0,
+          "tail_min_bottom_height_m": -7.835791943633375e-07,
+          "tail_max_tilt_deg": 0.0,
+          "tail_min_overlap_m": 0.0,
+          "spear_force_z_range_N": [
+            0.0,
+            0.0
+          ],
+          "final_spear_force_z_N": 0.0
+        },
+        "insert": {
+          "time": 11.5,
+          "depth": 0.7199048119695132,
+          "target_bale": "bale_1",
+          "condition_reached": true,
+          "tail_height_range_m": 0.0,
+          "tail_min_bottom_height_m": -7.835791943633375e-07,
+          "tail_max_tilt_deg": 0.0,
+          "tail_min_overlap_m": 0.7048762544477258,
+          "spear_force_z_range_N": [
+            -83.15933348940536,
+            0.011857064436704208
+          ],
+          "final_spear_force_z_N": -83.19729748137195
+        },
+        "stop": {
+          "time": 12.5,
+          "depth": 0.7205677732492403,
+          "target_bale": "bale_1",
+          "condition_reached": false,
+          "tail_height_range_m": 0.0,
+          "tail_min_bottom_height_m": -7.835791943633375e-07,
+          "tail_max_tilt_deg": 0.0,
+          "tail_min_overlap_m": 0.719905764540507,
+          "spear_force_z_range_N": [
+            -83.19729748137195,
+            -37.24139951163718
+          ],
+          "final_spear_force_z_N": -34.79396804646028
+        },
+        "lift": {
+          "time": 24.5,
+          "depth": 0.7204654061911617,
+          "target_bale": "bale_1",
+          "condition_reached": false,
+          "tail_height_range_m": 0.00022469415870318699,
+          "tail_min_bottom_height_m": 0.46855384844316444,
+          "tail_max_tilt_deg": 2.091577107812445,
+          "tail_min_overlap_m": 0.7206453209765921,
+          "spear_force_z_range_N": [
+            -34.79396804646028,
+            2286.1643441055826
+          ],
+          "final_spear_force_z_N": 1957.0436706061234
+        },
+        "hold": {
+          "time": 28.5,
+          "depth": 0.7203477717095892,
+          "target_bale": "bale_1",
+          "condition_reached": false,
+          "tail_height_range_m": 9.905541294352727e-05,
+          "tail_min_bottom_height_m": 0.4681335522222916,
+          "tail_max_tilt_deg": 2.0723535666034603,
+          "tail_min_overlap_m": 0.720528319136253,
+          "spear_force_z_range_N": [
+            1948.0448777309605,
+            1976.5595767793454
+          ],
+          "final_spear_force_z_N": 1954.4231653849736
+        },
+        "raise_for_stack": {
+          "time": 43.5,
+          "depth": 0.716168747251795,
+          "target_bale": "bale_1",
+          "condition_reached": false,
+          "tail_height_range_m": 8.269913505776216e-06,
+          "tail_min_bottom_height_m": 1.4089678672800705,
+          "tail_max_tilt_deg": 1.2957899289824815,
+          "tail_min_overlap_m": 0.7163606697215723,
+          "spear_force_z_range_N": [
+            1873.819840984989,
+            2178.34725018775
+          ],
+          "final_spear_force_z_N": 1953.6338390892083
+        },
+        "align_stack": {
+          "time": 63.1,
+          "depth": 0.7161917938068552,
+          "target_bale": "bale_1",
+          "condition_reached": true,
+          "tail_height_range_m": 6.41812121442431e-05,
+          "tail_min_bottom_height_m": 1.4101514696615527,
+          "tail_max_tilt_deg": 1.2573342928793294,
+          "tail_min_overlap_m": 0.7163043801165511,
+          "spear_force_z_range_N": [
+            1891.1555392727748,
+            2008.172370950789
+          ],
+          "final_spear_force_z_N": 1960.3151673805796
+        },
+        "place": {
+          "time": 75.15,
+          "depth": 0.7198057927281929,
+          "target_bale": "bale_1",
+          "condition_reached": false,
+          "tail_height_range_m": 0.0,
+          "tail_min_bottom_height_m": 0.9143991837162745,
+          "tail_max_tilt_deg": 3.688064984835557e-05,
+          "tail_min_overlap_m": 0.7198108440403284,
+          "spear_force_z_range_N": [
+            -6503.10262142125,
+            2203.267665028605
+          ],
+          "final_spear_force_z_N": -6504.690627703925
+        },
+        "release_preload": {
+          "time": 75.15,
+          "depth": 0.7198057927281929,
+          "target_bale": "bale_1",
+          "condition_reached": true
+        }
+      },
+      "final_bale_tilt_deg": {
+        "bale_1": 1.5509568494356516e-05,
+        "bale_2": 0.0
+      }
+    },
+    {
+      "schema_version": 2,
+      "case": "release",
+      "passed": true,
+      "interaction_mode": "material",
+      "insertion_preload": false,
+      "release_preload": true,
+      "pose_frame": "world",
+      "pickup_limits": {
+        "min_lift_m": 0.25,
+        "min_bottom_height_m": 0.1,
+        "max_tilt_deg": 8.0,
+        "max_tail_height_range_m": 0.03,
+        "min_overlap_m": 0.1,
+        "max_insertion_push_m": 0.15
+      },
+      "target_depth_m": 0.7315200000000001,
+      "last_phase": "stack_settle",
+      "settled_height_m": 0.45719921642080563,
+      "insertion_reached": true,
+      "insertion_geometry_clear": true,
+      "bale_raised": true,
+      "spear_contact_during_lift": true,
+      "retained": true,
+      "lift_height_m": 0.49150495317118936,
+      "withdrawal_start_force_z_N": -383.2865985049193,
+      "withdrawal_bale_displacement_m": 0.0,
+      "stacked": true,
+      "server_exit": -9,
+      "artifacts": "runs/spear_20261023_010103_release_56a9b0",
+      "parameters": {
+        "bale": {
+          "length": 2.4384,
+          "width": 1.2192,
+          "height": 0.9144,
+          "mass": 200.0
+        },
+        "attachment": {
+          "frame_width": 1.9,
+          "side_margin": 0.1,
+          "count": 4,
+          "spear_length": 1.0,
+          "diameter": 0.04,
+          "root_x": 0.1,
+          "root_z": 0.15,
+          "frame_mass": 95.0,
+          "steel_density": 7850.0
+        },
+        "channel": {
+          "height_from_bottom": 0.36,
+          "height": 0.14,
+          "width": 0.1
+        },
+        "friction": {
+          "bale_ground": 0.2,
+          "bale_spear": 0.4,
+          "bale_bale": 0.2
+        },
+        "resistance": {
+          "enabled": false,
+          "force_per_meter_per_spear": 100.0,
+          "viscous_per_spear": 30.0,
+          "max_force_per_spear": 200.0
+        },
+        "physics": {
+          "step": 0.001
+        },
+        "test": {
+          "entry_x": 4.2,
+          "insertion_fraction": 0.6,
+          "forward_tilt": 0.0,
+          "bale_y": 0.0,
+          "bale_yaw": 0.0,
+          "transport_speed": 0.15,
+          "entry_lift": 0.03,
+          "insertion_lift": 0.015,
+          "release_preload_N": 300.0,
+          "insertion_preload_N": 600.0,
+          "carry_angle": 0.06
+        },
+        "interaction": {
+          "mode": "material",
+          "samples": 32,
+          "transverse_stiffness": 200000.0,
+          "transverse_damping": 4200.0,
+          "bearing_limit_per_m": 5000.0,
+          "axial_stiffness": 10000.0,
+          "axial_damping": 200.0,
+          "confinement_per_m": 100.0,
+          "cutting_force": 60.0,
+          "withdrawal_friction": 0.3
+        },
+        "hydraulics": {
+          "speed_scale": 0.75,
+          "spool_time_constant": 0.22
+        }
+      },
+      "source_sha256": {
+        "spear_handling/validate.py": "95c67d0338be4c6835ba53026c54ae87c59dd6097ae6e3ed3603d19ccfb6ddc9",
+        "spear_handling/geometry.py": "2bd677c3c7aa6c77d69a8096bcd81190201b0a2ba1f5cc1c376ba298575dee7f",
+        "spear_handling/generate.py": "c227568218ecf3c1e0eed239380660648b3359a936786d31a832a3149c35b7f8",
+        "spear_handling/check_friction.py": "0d2b85172f443e82b19fa093d1d9e7bacffd22432b7639fa431aef1708f00d94",
+        "spear_handling/src/EmbeddedSpear.hh": "cd707f2b66c64adab2483382caf2c9f0b5bdb48dce0f87b8976badacf432a48b",
+        "spear_handling/src/SpearContact.cc": "73b886e2f40ab94e9bcc04beb1ca0610c84c5896e3aad4474dda83ce40f0bea0",
+        "spear_handling/CMakeLists.txt": "151d6614b8afc5c3bcb26ea6b86dbc86cd9afaf3023826f777b56a210c2b73cb",
+        "worlds/simple_tractor.sdf": "d782d06ab32dc92027c9897989ea9bf937bc004ebb2d1badb3e8bf4e1cb6ee2b",
+        "src/LoaderHydraulics.cc": "aa31a38df3dd4f341e859b85c2071a5191b8f5f6de1107a39db199a7172939ae",
+        "src/HydraulicModel.hh": "8568b43f9bc4e068c59df83ca4216fa8d6b8f4f8a4545a52b82387bc3c694629",
+        "spear_handling/build/libSpearContact.so": "f530680c35d7241315c5db6f6f9862d2582571ae27809df13389b1b3e4a4cfac",
+        "spear_handling/build/libBaleLoaderHydraulics.so": "a384f398f387e57dad289409bd63bdc2f6ded72720cbef0b8d3db4bb8e20a4a7"
+      },
+      "stages": {
+        "settle": {
+          "time": 3.05,
+          "depth": -0.20427498935681176,
+          "target_bale": "bale_1",
+          "condition_reached": false,
+          "tail_height_range_m": 0.0,
+          "tail_min_bottom_height_m": -7.835791943633375e-07,
+          "tail_max_tilt_deg": 0.0,
+          "tail_min_overlap_m": 0.0,
+          "spear_force_z_range_N": [
+            0.0,
+            0.0
+          ],
+          "final_spear_force_z_N": 0.0
+        },
+        "insert": {
+          "time": 11.5,
+          "depth": 0.7198302387453653,
+          "target_bale": "bale_1",
+          "condition_reached": true,
+          "tail_height_range_m": 0.0,
+          "tail_min_bottom_height_m": -7.835791943633375e-07,
+          "tail_max_tilt_deg": 0.0,
+          "tail_min_overlap_m": 0.7047527522456565,
+          "spear_force_z_range_N": [
+            -82.441080114282,
+            0.002849282602435578
+          ],
+          "final_spear_force_z_N": -82.4905082131849
+        },
+        "stop": {
+          "time": 12.5,
+          "depth": 0.7205598839682793,
+          "target_bale": "bale_1",
+          "condition_reached": false,
+          "tail_height_range_m": 0.0,
+          "tail_min_bottom_height_m": -7.835791943633375e-07,
+          "tail_max_tilt_deg": 0.0,
+          "tail_min_overlap_m": 0.7198307469670348,
+          "spear_force_z_range_N": [
+            -82.4905082131849,
+            -35.549481099091224
+          ],
+          "final_spear_force_z_N": -34.42595799609428
+        },
+        "lift": {
+          "time": 24.5,
+          "depth": 0.7205333303677088,
+          "target_bale": "bale_1",
+          "condition_reached": false,
+          "tail_height_range_m": 0.00012121338923776204,
+          "tail_min_bottom_height_m": 0.46908617042446255,
+          "tail_max_tilt_deg": 2.1673710895265508,
+          "tail_min_overlap_m": 0.7207051725637877,
+          "spear_force_z_range_N": [
+            -34.42595799609428,
+            2289.945753348209
+          ],
+          "final_spear_force_z_N": 1963.5575309794324
+        },
+        "hold": {
+          "time": 28.5,
+          "depth": 0.7206384761879009,
+          "target_bale": "bale_1",
+          "condition_reached": false,
+          "tail_height_range_m": 5.32648233400046e-05,
+          "tail_min_bottom_height_m": 0.4687476452012724,
+          "tail_max_tilt_deg": 2.1710650176521833,
+          "tail_min_overlap_m": 0.7207765855530792,
+          "spear_force_z_range_N": [
+            1939.0278957286043,
+            1970.8729206599755
+          ],
+          "final_spear_force_z_N": 1949.536486969922
+        },
+        "raise_for_stack": {
+          "time": 43.5,
+          "depth": 0.7166738831500724,
+          "target_bale": "bale_1",
+          "condition_reached": false,
+          "tail_height_range_m": 0.0001849163483638172,
+          "tail_min_bottom_height_m": 1.4141421537382206,
+          "tail_max_tilt_deg": 1.2185834880777695,
+          "tail_min_overlap_m": 0.7168566804794525,
+          "spear_force_z_range_N": [
+            1874.9460441337144,
+            2175.4692445546248
+          ],
+          "final_spear_force_z_N": 1958.1970413733607
+        },
+        "align_stack": {
+          "time": 63.15,
+          "depth": 0.7168237267903222,
+          "target_bale": "bale_1",
+          "condition_reached": true,
+          "tail_height_range_m": 6.91237401853062e-05,
+          "tail_min_bottom_height_m": 1.4174675386859683,
+          "tail_max_tilt_deg": 1.0857628816250782,
+          "tail_min_overlap_m": 0.7169355626783761,
+          "spear_force_z_range_N": [
+            1884.5899252936315,
+            2015.8725569713124
+          ],
+          "final_spear_force_z_N": 1960.3236374778814
+        },
+        "place": {
+          "time": 66.85,
+          "depth": 0.7213449160017064,
+          "target_bale": "bale_1",
+          "condition_reached": true,
+          "tail_height_range_m": 0.0,
+          "tail_min_bottom_height_m": 0.9143993321030603,
+          "tail_max_tilt_deg": 1.3872179782028085e-05,
+          "tail_min_overlap_m": 0.7194451719274693,
+          "spear_force_z_range_N": [
+            -298.24887505165196,
+            2207.0633668162527
+          ],
+          "final_spear_force_z_N": -383.2865985049193
+        },
+        "release_preload": {
+          "time": 66.85,
+          "depth": 0.7213449160017064,
+          "target_bale": "bale_1",
+          "condition_reached": true
+        },
+        "withdraw": {
+          "time": 74.0,
+          "depth": -0.12559118594076435,
+          "target_bale": "bale_1",
+          "condition_reached": true,
+          "tail_height_range_m": 0.0,
+          "tail_min_bottom_height_m": 0.9143993321030603,
+          "tail_max_tilt_deg": 1.3872179782028085e-05,
+          "tail_min_overlap_m": 0.0,
+          "spear_force_z_range_N": [
+            -851.5692674669822,
+            0.0
+          ],
+          "final_spear_force_z_N": 0.0
+        },
+        "stack_settle": {
+          "time": 78.0,
+          "depth": -0.1342578704583951,
+          "target_bale": "bale_1",
+          "condition_reached": false,
+          "tail_height_range_m": 0.0,
+          "tail_min_bottom_height_m": 0.9143993321030603,
+          "tail_max_tilt_deg": 1.3872179782028085e-05,
+          "tail_min_overlap_m": 0.0,
+          "spear_force_z_range_N": [
+            0.0,
+            0.0
+          ],
+          "final_spear_force_z_N": 0.0
+        }
+      },
+      "final_bale_tilt_deg": {
+        "bale_1": 1.3872179782028085e-05,
+        "bale_2": 0.0
+      }
+    },
+    {
+      "schema_version": 2,
+      "case": "sequence",
+      "passed": false,
+      "interaction_mode": "material",
+      "insertion_preload": false,
+      "release_preload": true,
+      "pose_frame": "world",
+      "pickup_limits": {
+        "min_lift_m": 0.25,
+        "min_bottom_height_m": 0.1,
+        "max_tilt_deg": 8.0,
+        "max_tail_height_range_m": 0.03,
+        "min_overlap_m": 0.1,
+        "max_insertion_push_m": 0.15
+      },
+      "target_depth_m": 0.7315200000000001,
+      "last_phase": "final_hold",
+      "settled_height_m": 0.45719921642080563,
+      "insertion_reached": true,
+      "insertion_geometry_clear": true,
+      "bale_raised": true,
+      "spear_contact_during_lift": true,
+      "retained": true,
+      "lift_height_m": 0.4915006171917433,
+      "withdrawal_start_force_z_N": -342.51273761879054,
+      "withdrawal_bale_displacement_m": 0.0,
+      "stacked": true,
+      "both_raised": true,
+      "error": "RuntimeError: final_hold: continuous load/support check failed",
+      "server_exit": -9,
+      "artifacts": "runs/spear_20261023_010247_sequence_b9c3c2",
+      "parameters": {
+        "bale": {
+          "length": 2.4384,
+          "width": 1.2192,
+          "height": 0.9144,
+          "mass": 200.0
+        },
+        "attachment": {
+          "frame_width": 1.9,
+          "side_margin": 0.1,
+          "count": 4,
+          "spear_length": 1.0,
+          "diameter": 0.04,
+          "root_x": 0.1,
+          "root_z": 0.15,
+          "frame_mass": 95.0,
+          "steel_density": 7850.0
+        },
+        "channel": {
+          "height_from_bottom": 0.36,
+          "height": 0.14,
+          "width": 0.1
+        },
+        "friction": {
+          "bale_ground": 0.2,
+          "bale_spear": 0.4,
+          "bale_bale": 0.2
+        },
+        "resistance": {
+          "enabled": false,
+          "force_per_meter_per_spear": 100.0,
+          "viscous_per_spear": 30.0,
+          "max_force_per_spear": 200.0
+        },
+        "physics": {
+          "step": 0.001
+        },
+        "test": {
+          "entry_x": 4.2,
+          "insertion_fraction": 0.6,
+          "forward_tilt": 0.0,
+          "bale_y": 0.0,
+          "bale_yaw": 0.0,
+          "transport_speed": 0.15,
+          "entry_lift": 0.03,
+          "insertion_lift": 0.015,
+          "release_preload_N": 300.0,
+          "insertion_preload_N": 600.0,
+          "carry_angle": 0.06
+        },
+        "interaction": {
+          "mode": "material",
+          "samples": 32,
+          "transverse_stiffness": 200000.0,
+          "transverse_damping": 4200.0,
+          "bearing_limit_per_m": 5000.0,
+          "axial_stiffness": 10000.0,
+          "axial_damping": 200.0,
+          "confinement_per_m": 100.0,
+          "cutting_force": 60.0,
+          "withdrawal_friction": 0.3
+        },
+        "hydraulics": {
+          "speed_scale": 0.75,
+          "spool_time_constant": 0.22
+        }
+      },
+      "source_sha256": {
+        "spear_handling/validate.py": "95c67d0338be4c6835ba53026c54ae87c59dd6097ae6e3ed3603d19ccfb6ddc9",
+        "spear_handling/geometry.py": "2bd677c3c7aa6c77d69a8096bcd81190201b0a2ba1f5cc1c376ba298575dee7f",
+        "spear_handling/generate.py": "c227568218ecf3c1e0eed239380660648b3359a936786d31a832a3149c35b7f8",
+        "spear_handling/check_friction.py": "0d2b85172f443e82b19fa093d1d9e7bacffd22432b7639fa431aef1708f00d94",
+        "spear_handling/src/EmbeddedSpear.hh": "cd707f2b66c64adab2483382caf2c9f0b5bdb48dce0f87b8976badacf432a48b",
+        "spear_handling/src/SpearContact.cc": "73b886e2f40ab94e9bcc04beb1ca0610c84c5896e3aad4474dda83ce40f0bea0",
+        "spear_handling/CMakeLists.txt": "151d6614b8afc5c3bcb26ea6b86dbc86cd9afaf3023826f777b56a210c2b73cb",
+        "worlds/simple_tractor.sdf": "d782d06ab32dc92027c9897989ea9bf937bc004ebb2d1badb3e8bf4e1cb6ee2b",
+        "src/LoaderHydraulics.cc": "aa31a38df3dd4f341e859b85c2071a5191b8f5f6de1107a39db199a7172939ae",
+        "src/HydraulicModel.hh": "8568b43f9bc4e068c59df83ca4216fa8d6b8f4f8a4545a52b82387bc3c694629",
+        "spear_handling/build/libSpearContact.so": "f530680c35d7241315c5db6f6f9862d2582571ae27809df13389b1b3e4a4cfac",
+        "spear_handling/build/libBaleLoaderHydraulics.so": "a384f398f387e57dad289409bd63bdc2f6ded72720cbef0b8d3db4bb8e20a4a7"
+      },
+      "stages": {
+        "settle": {
+          "time": 3.05,
+          "depth": -0.20427768317549633,
+          "target_bale": "bale_1",
+          "condition_reached": false,
+          "tail_height_range_m": 0.0,
+          "tail_min_bottom_height_m": -7.835791943633375e-07,
+          "tail_max_tilt_deg": 0.0,
+          "tail_min_overlap_m": 0.0,
+          "spear_force_z_range_N": [
+            0.0,
+            0.0
+          ],
+          "final_spear_force_z_N": 0.0
+        },
+        "insert": {
+          "time": 11.5,
+          "depth": 0.7198314360757975,
+          "target_bale": "bale_1",
+          "condition_reached": true,
+          "tail_height_range_m": 0.0,
+          "tail_min_bottom_height_m": -7.835791943633375e-07,
+          "tail_max_tilt_deg": 0.0,
+          "tail_min_overlap_m": 0.7047787106850538,
+          "spear_force_z_range_N": [
+            -78.0976418118319,
+            0.0
+          ],
+          "final_spear_force_z_N": -78.13715761030338
+        },
+        "stop": {
+          "time": 12.5,
+          "depth": 0.7205867043958026,
+          "target_bale": "bale_1",
+          "condition_reached": false,
+          "tail_height_range_m": 0.0,
+          "tail_min_bottom_height_m": -7.835791943633375e-07,
+          "tail_max_tilt_deg": 0.0,
+          "tail_min_overlap_m": 0.7198317389367341,
+          "spear_force_z_range_N": [
+            -78.13715761030338,
+            -31.3691656114795
+          ],
+          "final_spear_force_z_N": -31.77782722988315
+        },
+        "lift": {
+          "time": 24.5,
+          "depth": 0.7205084567651784,
+          "target_bale": "bale_1",
+          "condition_reached": false,
+          "tail_height_range_m": 0.0002653573341685478,
+          "tail_min_bottom_height_m": 0.4696267933212694,
+          "tail_max_tilt_deg": 2.159815197353113,
+          "tail_min_overlap_m": 0.7206776549252599,
+          "spear_force_z_range_N": [
+            -31.77782722988315,
+            2284.6623113270807
+          ],
+          "final_spear_force_z_N": 1960.1848732494075
+        },
+        "hold": {
+          "time": 28.5,
+          "depth": 0.7204061177267188,
+          "target_bale": "bale_1",
+          "condition_reached": false,
+          "tail_height_range_m": 0.00011751632754897212,
+          "tail_min_bottom_height_m": 0.4691369070983582,
+          "tail_max_tilt_deg": 2.1361056991683496,
+          "tail_min_overlap_m": 0.7205780922804883,
+          "spear_force_z_range_N": [
+            1951.821002029019,
+            1973.7003401245493
+          ],
+          "final_spear_force_z_N": 1958.6158418747448
+        },
+        "raise_for_stack": {
+          "time": 43.5,
+          "depth": 0.7162891875837863,
+          "target_bale": "bale_1",
+          "condition_reached": false,
+          "tail_height_range_m": 3.662241320223636e-05,
+          "tail_min_bottom_height_m": 1.410541386760945,
+          "tail_max_tilt_deg": 1.2549613677617184,
+          "tail_min_overlap_m": 0.7164688717067774,
+          "spear_force_z_range_N": [
+            1873.6750297428073,
+            2176.830742876583
+          ],
+          "final_spear_force_z_N": 1957.7952856824684
+        },
+        "align_stack": {
+          "time": 63.1,
+          "depth": 0.716143213558899,
+          "target_bale": "bale_1",
+          "condition_reached": true,
+          "tail_height_range_m": 7.196693131272802e-05,
+          "tail_min_bottom_height_m": 1.4072912353598257,
+          "tail_max_tilt_deg": 1.3736615671048018,
+          "tail_min_overlap_m": 0.7162461575096284,
+          "spear_force_z_range_N": [
+            1899.2959246220935,
+            2012.218852677063
+          ],
+          "final_spear_force_z_N": 1960.3698229257327
+        },
+        "place": {
+          "time": 66.75,
+          "depth": 0.7208031840212492,
+          "target_bale": "bale_1",
+          "condition_reached": true,
+          "tail_height_range_m": 2.004694384050154e-06,
+          "tail_min_bottom_height_m": 0.9143963816095675,
+          "tail_max_tilt_deg": 0.00013205921712962707,
+          "tail_min_overlap_m": 0.7188717242375083,
+          "spear_force_z_range_N": [
+            -257.6278678314733,
+            2202.4143518400447
+          ],
+          "final_spear_force_z_N": -342.51273761879054
+        },
+        "release_preload": {
+          "time": 66.75,
+          "depth": 0.7208031840212492,
+          "target_bale": "bale_1",
+          "condition_reached": true
+        },
+        "withdraw": {
+          "time": 73.85,
+          "depth": -0.12277457028992433,
+          "target_bale": "bale_1",
+          "condition_reached": true,
+          "tail_height_range_m": 0.0,
+          "tail_min_bottom_height_m": 0.914399678447246,
+          "tail_max_tilt_deg": 1.0629396175241108e-05,
+          "tail_min_overlap_m": 0.0,
+          "spear_force_z_range_N": [
+            -788.2845676647399,
+            0.0
+          ],
+          "final_spear_force_z_N": 0.0
+        },
+        "stack_settle": {
+          "time": 77.85,
+          "depth": -0.13081769995916537,
+          "target_bale": "bale_1",
+          "condition_reached": false,
+          "tail_height_range_m": 0.0,
+          "tail_min_bottom_height_m": 0.914399678447246,
+          "tail_max_tilt_deg": 1.0629396175241108e-05,
+          "tail_min_overlap_m": 0.0,
+          "spear_force_z_range_N": [
+            0.0,
+            0.0
+          ],
+          "final_spear_force_z_N": 0.0
+        },
+        "lower_for_second": {
+          "time": 92.85,
+          "depth": -0.4092617146465435,
+          "target_bale": "bale_1",
+          "condition_reached": false,
+          "tail_height_range_m": 0.0,
+          "tail_min_bottom_height_m": 0.914399678447246,
+          "tail_max_tilt_deg": 1.0629396175241108e-05,
+          "tail_min_overlap_m": 0.0,
+          "spear_force_z_range_N": [
+            0.0,
+            0.0
+          ],
+          "final_spear_force_z_N": 0.0
+        },
+        "insert_lower": {
+          "time": 104.65,
+          "depth": 0.7196819855102007,
+          "target_bale": "bale_2",
+          "condition_reached": true,
+          "tail_height_range_m": 0.0,
+          "tail_min_bottom_height_m": -7.835791943633375e-07,
+          "tail_max_tilt_deg": 0.0,
+          "tail_min_overlap_m": 0.7043816433600328,
+          "spear_force_z_range_N": [
+            -88.5761766476407,
+            0.03751771645915997
+          ],
+          "final_spear_force_z_N": -88.65465105586641
+        },
+        "lower_stop": {
+          "time": 105.65,
+          "depth": 0.720358123029294,
+          "target_bale": "bale_2",
+          "condition_reached": false,
+          "tail_height_range_m": 0.0,
+          "tail_min_bottom_height_m": -7.835791943633375e-07,
+          "tail_max_tilt_deg": 0.0,
+          "tail_min_overlap_m": 0.7196850102486672,
+          "spear_force_z_range_N": [
+            -88.65465105586641,
+            -42.57693999485657
+          ],
+          "final_spear_force_z_N": -39.032385396310744
+        },
+        "lift_both": {
+          "time": 120.65,
+          "depth": 0.7271106218066088,
+          "target_bale": "bale_2",
+          "condition_reached": false,
+          "tail_height_range_m": 0.09705508703707133,
+          "tail_min_bottom_height_m": 0.39346449263509703,
+          "tail_max_tilt_deg": 3.2808748346658616,
+          "tail_min_overlap_m": 0.7151928010504196,
+          "spear_force_z_range_N": [
+            -39.032385396310744,
+            4303.316421959447
+          ],
+          "final_spear_force_z_N": 3877.5161758857944
+        },
+        "forward": {
+          "time": 125.65,
+          "depth": 0.7162085391958021,
+          "target_bale": "bale_2",
+          "condition_reached": false,
+          "tail_height_range_m": 0.0923547531754284,
+          "tail_min_bottom_height_m": 0.40201080468887734,
+          "tail_max_tilt_deg": 3.3125848827603286,
+          "tail_min_overlap_m": 0.7166805637522533,
+          "spear_force_z_range_N": [
+            3394.6457595667202,
+            4314.910845239197
+          ],
+          "final_spear_force_z_N": 4285.846936759711
+        },
+        "brake": {
+          "time": 127.65,
+          "depth": 0.7385771003100133,
+          "target_bale": "bale_2",
+          "condition_reached": false,
+          "tail_height_range_m": 0.0856061816509075,
+          "tail_min_bottom_height_m": 0.4124169378210262,
+          "tail_max_tilt_deg": 3.2805895106663217,
+          "tail_min_overlap_m": 0.7160195956286461,
+          "spear_force_z_range_N": [
+            3531.823581775768,
+            4285.846936759711
+          ],
+          "final_spear_force_z_N": 3525.4651961130144
+        },
+        "reverse": {
+          "time": 132.65,
+          "depth": 0.7337626092651856,
+          "target_bale": "bale_2",
+          "condition_reached": false,
+          "tail_height_range_m": 0.09556410977302832,
+          "tail_min_bottom_height_m": 0.3928443502585912,
+          "tail_max_tilt_deg": 3.212731011364718,
+          "tail_min_overlap_m": 0.7152770713287334,
+          "spear_force_z_range_N": [
+            3368.0128432586102,
+            4379.32011723281
+          ],
+          "final_spear_force_z_N": 3707.6370941200576
+        }
+      },
+      "final_bale_tilt_deg": {
+        "bale_1": 3.6238341288815574,
+        "bale_2": 3.623781223039078
+      },
+      "max_neighbor_gap_m": 0.14802479223283851,
+      "travel": {
+        "max_bale_tilt_deg": 3.648758093021089,
+        "min_lower_bottom_height_m": 0.38869611482504735,
+        "max_upper_direct_material_force_N": 0.0
+      }
+    },
+    {
+      "schema_version": 2,
+      "case": "sequence",
+      "passed": true,
+      "interaction_mode": "material",
+      "insertion_preload": false,
+      "release_preload": true,
+      "pose_frame": "world",
+      "pickup_limits": {
+        "min_lift_m": 0.25,
+        "min_bottom_height_m": 0.1,
+        "max_tilt_deg": 8.0,
+        "max_tail_height_range_m": 0.03,
+        "min_overlap_m": 0.1,
+        "max_insertion_push_m": 0.15
+      },
+      "target_depth_m": 0.7315200000000001,
+      "last_phase": "final_hold",
+      "settled_height_m": 0.45719921642080563,
+      "insertion_reached": true,
+      "insertion_geometry_clear": true,
+      "bale_raised": true,
+      "spear_contact_during_lift": true,
+      "retained": true,
+      "lift_height_m": 0.49970113212764444,
+      "withdrawal_start_force_z_N": -305.15861093257803,
+      "withdrawal_bale_displacement_m": 0.0,
+      "stacked": true,
+      "both_raised": true,
+      "server_exit": -9,
+      "artifacts": "runs/spear_20261023_010603_sequence_b51fef",
+      "parameters": {
+        "bale": {
+          "length": 2.4384,
+          "width": 1.2192,
+          "height": 0.9144,
+          "mass": 200.0
+        },
+        "attachment": {
+          "frame_width": 1.9,
+          "side_margin": 0.1,
+          "count": 4,
+          "spear_length": 1.0,
+          "diameter": 0.04,
+          "root_x": 0.1,
+          "root_z": 0.15,
+          "frame_mass": 95.0,
+          "steel_density": 7850.0
+        },
+        "channel": {
+          "height_from_bottom": 0.36,
+          "height": 0.14,
+          "width": 0.1
+        },
+        "friction": {
+          "bale_ground": 0.2,
+          "bale_spear": 0.4,
+          "bale_bale": 0.2
+        },
+        "resistance": {
+          "enabled": false,
+          "force_per_meter_per_spear": 100.0,
+          "viscous_per_spear": 30.0,
+          "max_force_per_spear": 200.0
+        },
+        "physics": {
+          "step": 0.001
+        },
+        "test": {
+          "entry_x": 4.2,
+          "insertion_fraction": 0.6,
+          "forward_tilt": 0.0,
+          "bale_y": 0.0,
+          "bale_yaw": 0.0,
+          "transport_speed": 0.15,
+          "entry_lift": 0.03,
+          "insertion_lift": 0.015,
+          "release_preload_N": 300.0,
+          "insertion_preload_N": 600.0,
+          "carry_angle": 0.06
+        },
+        "interaction": {
+          "mode": "material",
+          "samples": 32,
+          "transverse_stiffness": 200000.0,
+          "transverse_damping": 4200.0,
+          "bearing_limit_per_m": 5000.0,
+          "axial_stiffness": 10000.0,
+          "axial_damping": 200.0,
+          "confinement_per_m": 100.0,
+          "cutting_force": 60.0,
+          "withdrawal_friction": 0.3
+        },
+        "hydraulics": {
+          "speed_scale": 0.75,
+          "spool_time_constant": 0.22
+        }
+      },
+      "source_sha256": {
+        "spear_handling/validate.py": "41db0480c677268c0f2ae45b3e837f5979634e5338b6875e260a4952fd4dcdc8",
+        "spear_handling/geometry.py": "2bd677c3c7aa6c77d69a8096bcd81190201b0a2ba1f5cc1c376ba298575dee7f",
+        "spear_handling/generate.py": "c227568218ecf3c1e0eed239380660648b3359a936786d31a832a3149c35b7f8",
+        "spear_handling/check_friction.py": "0d2b85172f443e82b19fa093d1d9e7bacffd22432b7639fa431aef1708f00d94",
+        "spear_handling/src/EmbeddedSpear.hh": "cd707f2b66c64adab2483382caf2c9f0b5bdb48dce0f87b8976badacf432a48b",
+        "spear_handling/src/SpearContact.cc": "73b886e2f40ab94e9bcc04beb1ca0610c84c5896e3aad4474dda83ce40f0bea0",
+        "spear_handling/CMakeLists.txt": "151d6614b8afc5c3bcb26ea6b86dbc86cd9afaf3023826f777b56a210c2b73cb",
+        "worlds/simple_tractor.sdf": "d782d06ab32dc92027c9897989ea9bf937bc004ebb2d1badb3e8bf4e1cb6ee2b",
+        "src/LoaderHydraulics.cc": "aa31a38df3dd4f341e859b85c2071a5191b8f5f6de1107a39db199a7172939ae",
+        "src/HydraulicModel.hh": "8568b43f9bc4e068c59df83ca4216fa8d6b8f4f8a4545a52b82387bc3c694629",
+        "spear_handling/build/libSpearContact.so": "f530680c35d7241315c5db6f6f9862d2582571ae27809df13389b1b3e4a4cfac",
+        "spear_handling/build/libBaleLoaderHydraulics.so": "a384f398f387e57dad289409bd63bdc2f6ded72720cbef0b8d3db4bb8e20a4a7"
+      },
+      "stages": {
+        "settle": {
+          "time": 3.05,
+          "depth": -0.20429527920683144,
+          "target_bale": "bale_1",
+          "condition_reached": false,
+          "tail_height_range_m": 0.0,
+          "tail_min_bottom_height_m": -7.835791943633375e-07,
+          "tail_max_tilt_deg": 0.0,
+          "tail_min_overlap_m": 0.0,
+          "spear_force_z_range_N": [
+            0.0,
+            0.0
+          ],
+          "final_spear_force_z_N": 0.0
+        },
+        "insert": {
+          "time": 11.7,
+          "depth": 0.7197777222597465,
+          "target_bale": "bale_1",
+          "condition_reached": true,
+          "tail_height_range_m": 0.0,
+          "tail_min_bottom_height_m": -7.835791943633375e-07,
+          "tail_max_tilt_deg": 0.0,
+          "tail_min_overlap_m": 0.7046422491713377,
+          "spear_force_z_range_N": [
+            -33.61396043000315,
+            0.0
+          ],
+          "final_spear_force_z_N": -9.034385580092112
+        },
+        "stop": {
+          "time": 12.7,
+          "depth": 0.7205344681527142,
+          "target_bale": "bale_1",
+          "condition_reached": false,
+          "tail_height_range_m": 7.702515654184339e-07,
+          "tail_min_bottom_height_m": -7.835791943633375e-07,
+          "tail_max_tilt_deg": 0.0,
+          "tail_min_overlap_m": 0.7197824661009361,
+          "spear_force_z_range_N": [
+            -9.034385580092112,
+            41.09150154441119
+          ],
+          "final_spear_force_z_N": 42.521198657524614
+        },
+        "lift": {
+          "time": 24.7,
+          "depth": 0.720352112132201,
+          "target_bale": "bale_1",
+          "condition_reached": false,
+          "tail_height_range_m": 0.00034397093865012884,
+          "tail_min_bottom_height_m": 0.47513334004448143,
+          "tail_max_tilt_deg": 2.4426142006081086,
+          "tail_min_overlap_m": 0.7204650860187269,
+          "spear_force_z_range_N": [
+            42.521198657524614,
+            2285.330636611091
+          ],
+          "final_spear_force_z_N": 1959.4020272616235
+        },
+        "hold": {
+          "time": 28.7,
+          "depth": 0.7202789375347315,
+          "target_bale": "bale_1",
+          "condition_reached": false,
+          "tail_height_range_m": 0.00015018674887390393,
+          "tail_min_bottom_height_m": 0.47449872477248245,
+          "tail_max_tilt_deg": 2.412097864251337,
+          "tail_min_overlap_m": 0.7203924386549643,
+          "spear_force_z_range_N": [
+            1951.3657382725487,
+            1972.52459112028
+          ],
+          "final_spear_force_z_N": 1958.257071152375
+        },
+        "raise_for_stack": {
+          "time": 43.7,
+          "depth": 0.7160810096203876,
+          "target_bale": "bale_1",
+          "condition_reached": false,
+          "tail_height_range_m": 2.879336523453624e-05,
+          "tail_min_bottom_height_m": 1.4162081845177916,
+          "tail_max_tilt_deg": 1.1122967483483075,
+          "tail_min_overlap_m": 0.7162014996026193,
+          "spear_force_z_range_N": [
+            1873.7945206809202,
+            2176.3652768516013
+          ],
+          "final_spear_force_z_N": 1968.0319167580064
+        },
+        "align_stack": {
+          "time": 63.6,
+          "depth": 0.7160232389335552,
+          "target_bale": "bale_1",
+          "condition_reached": true,
+          "tail_height_range_m": 6.998263358481971e-05,
+          "tail_min_bottom_height_m": 1.4161005764422954,
+          "tail_max_tilt_deg": 1.1179090251062105,
+          "tail_min_overlap_m": 0.7160630767306203,
+          "spear_force_z_range_N": [
+            1940.2303353265097,
+            1971.3160479914945
+          ],
+          "final_spear_force_z_N": 1960.2871669874078
+        },
+        "place": {
+          "time": 67.4,
+          "depth": 0.7196067099957857,
+          "target_bale": "bale_1",
+          "condition_reached": true,
+          "tail_height_range_m": 1.005984325175291e-06,
+          "tail_min_bottom_height_m": 0.9143968339246886,
+          "tail_max_tilt_deg": 0.0001331010934826759,
+          "tail_min_overlap_m": 0.718661873145404,
+          "spear_force_z_range_N": [
+            -224.24232234587024,
+            2211.683895936241
+          ],
+          "final_spear_force_z_N": -305.15861093257803
+        },
+        "release_preload": {
+          "time": 67.4,
+          "depth": 0.7196067099957857,
+          "target_bale": "bale_1",
+          "condition_reached": true
+        },
+        "withdraw": {
+          "time": 74.65,
+          "depth": -0.12032457647668271,
+          "target_bale": "bale_1",
+          "condition_reached": true,
+          "tail_height_range_m": 0.0,
+          "tail_min_bottom_height_m": 0.9143986669652457,
+          "tail_max_tilt_deg": 5.536378140207841e-05,
+          "tail_min_overlap_m": 0.0,
+          "spear_force_z_range_N": [
+            -749.4192672256089,
+            0.0
+          ],
+          "final_spear_force_z_N": 0.0
+        },
+        "stack_settle": {
+          "time": 78.65,
+          "depth": -0.12806373116186875,
+          "target_bale": "bale_1",
+          "condition_reached": false,
+          "tail_height_range_m": 0.0,
+          "tail_min_bottom_height_m": 0.9143986669652457,
+          "tail_max_tilt_deg": 5.536378140207841e-05,
+          "tail_min_overlap_m": 0.0,
+          "spear_force_z_range_N": [
+            0.0,
+            0.0
+          ],
+          "final_spear_force_z_N": 0.0
+        },
+        "lower_for_second": {
+          "time": 93.65,
+          "depth": -0.40632404308188874,
+          "target_bale": "bale_1",
+          "condition_reached": false,
+          "tail_height_range_m": 0.0,
+          "tail_min_bottom_height_m": 0.9143986669652457,
+          "tail_max_tilt_deg": 5.536378140207841e-05,
+          "tail_min_overlap_m": 0.0,
+          "spear_force_z_range_N": [
+            0.0,
+            0.0
+          ],
+          "final_spear_force_z_N": 0.0
+        },
+        "insert_lower": {
+          "time": 105.6,
+          "depth": 0.7197635231732878,
+          "target_bale": "bale_2",
+          "condition_reached": true,
+          "tail_height_range_m": 0.0,
+          "tail_min_bottom_height_m": -7.835791943633375e-07,
+          "tail_max_tilt_deg": 0.0,
+          "tail_min_overlap_m": 0.704588704706827,
+          "spear_force_z_range_N": [
+            -180.1940183527731,
+            0.09034636074980502
+          ],
+          "final_spear_force_z_N": -180.50578557927682
+        },
+        "lower_stop": {
+          "time": 106.6,
+          "depth": 0.720599487403495,
+          "target_bale": "bale_2",
+          "condition_reached": false,
+          "tail_height_range_m": 0.0,
+          "tail_min_bottom_height_m": -7.835791943633375e-07,
+          "tail_max_tilt_deg": 0.0,
+          "tail_min_overlap_m": 0.7197666484904418,
+          "spear_force_z_range_N": [
+            -180.50578557927682,
+            -134.11420639968685
+          ],
+          "final_spear_force_z_N": -133.78090458601457
+        },
+        "lift_both": {
+          "time": 121.6,
+          "depth": 0.7317390865143754,
+          "target_bale": "bale_2",
+          "condition_reached": false,
+          "tail_height_range_m": 0.0844386467449576,
+          "tail_min_bottom_height_m": 0.40394098316009813,
+          "tail_max_tilt_deg": 2.8289292237654946,
+          "tail_min_overlap_m": 0.7167146439274609,
+          "spear_force_z_range_N": [
+            -133.78090458601457,
+            4322.232699181655
+          ],
+          "final_spear_force_z_N": 3742.222008841575
+        },
+        "forward": {
+          "time": 126.6,
+          "depth": 0.7168704000120101,
+          "target_bale": "bale_2",
+          "condition_reached": false,
+          "tail_height_range_m": 0.09069156273290557,
+          "tail_min_bottom_height_m": 0.4014902791133605,
+          "tail_max_tilt_deg": 3.2682488821826174,
+          "tail_min_overlap_m": 0.7160127483168853,
+          "spear_force_z_range_N": [
+            3388.4851582318115,
+            4302.523841297745
+          ],
+          "final_spear_force_z_N": 4241.846028769137
+        },
+        "brake": {
+          "time": 128.6,
+          "depth": 0.7356045417649897,
+          "target_bale": "bale_2",
+          "condition_reached": false,
+          "tail_height_range_m": 0.07766373769408774,
+          "tail_min_bottom_height_m": 0.41843998301552715,
+          "tail_max_tilt_deg": 2.9966438185577373,
+          "tail_min_overlap_m": 0.718059423000181,
+          "spear_force_z_range_N": [
+            3424.8848065969755,
+            4241.846028769137
+          ],
+          "final_spear_force_z_N": 3632.872551529555
+        },
+        "reverse": {
+          "time": 133.6,
+          "depth": 0.7343658567855826,
+          "target_bale": "bale_2",
+          "condition_reached": false,
+          "tail_height_range_m": 0.0866915561161069,
+          "tail_min_bottom_height_m": 0.3880631394131438,
+          "tail_max_tilt_deg": 2.419663300618113,
+          "tail_min_overlap_m": 0.7156180352276745,
+          "spear_force_z_range_N": [
+            3451.2788016747,
+            4345.6904732671555
+          ],
+          "final_spear_force_z_N": 3654.5022093379494
+        },
+        "final_hold": {
+          "time": 137.6,
+          "depth": 0.7360574347703606,
+          "target_bale": "bale_2",
+          "condition_reached": false,
+          "tail_height_range_m": 0.08361832488178123,
+          "tail_min_bottom_height_m": 0.3892934935238847,
+          "tail_max_tilt_deg": 2.77386064999198,
+          "tail_min_overlap_m": 0.7141631658855593,
+          "spear_force_z_range_N": [
+            3344.170569541592,
+            4343.429757355699
+          ],
+          "final_spear_force_z_N": 3650.2570120879273
+        }
+      },
+      "final_bale_tilt_deg": {
+        "bale_1": 2.761734426537186,
+        "bale_2": 2.7613822307759626
+      },
+      "max_neighbor_gap_m": 0.11470786784568142,
+      "travel": {
+        "max_bale_tilt_deg": 3.48683331744482,
+        "min_lower_bottom_height_m": 0.3856487987050805,
+        "max_upper_direct_material_force_N": 0.0
+      }
+    }
+  ],
+  "limitations": [
+    "Parameters remain provisional and not field-calibrated",
+    "Translational bench support excludes eccentric moment and full-body dynamics",
+    "Gazebo allocator failures remain unresolved"
+  ],
+  "notes": [
+    "Default 600 N preload/downward-entry trajectory failed insertion under the requested friction balance; do not treat it as a full-mission success.",
+    "Level-entry comparisons use the same material and hydraulics, with entry angle 0 and no added insertion preload.",
+    "Fixed-height placement failure motivated force-guided placement; retain both trials.",
+    "GUI camera data verified separately from the sensor-free physical trials."
+  ],
+  "gui_verified": "Gazebo RGB ImageDisplay visibly showed the live camera image after manual relaunch."
+}

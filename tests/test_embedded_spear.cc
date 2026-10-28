@@ -6,6 +6,7 @@ void Check(bool value,const char *message) { if(!value) throw std::runtime_error
 Vec Sum(const MaterialResult &r) { Vec f=Vec::Zero; for(auto &p:r.forces) f+=p.force; return f; }
 int main() {
   MaterialParameters p;
+  p.friction=.4; p.withdrawalFriction=.3;
   const Vec half(.6096,1.2192,.4572), axis=Vec::UnitX;
   auto still=[](const Vec &){return Vec::Zero;};
   EmbeddedSpear m;
@@ -32,6 +33,52 @@ int main() {
   auto forward=drag.Step(p,Vec(-1,0,0),axis,1,half,.001,[](const Vec &){return Vec(.12,0,0);});
   auto reverse=drag.Step(p,Vec(-1,0,0),axis,1,half,.001,[](const Vec &){return Vec(-.12,0,0);});
   Check(Sum(forward).X()>0 && Sum(reverse).X()<0,"Axial resistance reacts to insertion and withdrawal");
+  // Compare equal embedded length on all four vertical faces of the actual
+  // rectangular bale. Geometry changes chord length, not material properties.
+  double referenceEntry=-1, referenceBearing=-1, referenceWithdrawal=-1;
+  for (const Vec faceAxis : {Vec::UnitX, -Vec::UnitX, Vec::UnitY, -Vec::UnitY}) {
+    EmbeddedSpear face;
+    const double extent=std::abs(faceAxis.X())*half.X()+std::abs(faceAxis.Y())*half.Y();
+    const Vec root=-faceAxis*(extent+1.-.6);
+    auto entry=face.Step(p,root,faceAxis,1,half,.1,
+                        [&](const Vec &){return faceAxis;});
+    Check(std::abs(entry.overlap-.6)<1e-9,"Equal penetration on each vertical face");
+    auto loaded=face.Step(p,root+Vec(0,0,.005),faceAxis,1,half,.001,still);
+    auto withdrawal=face.Step(p,root+Vec(0,0,.005),faceAxis,1,half,.1,
+                             [&](const Vec &){return -faceAxis;});
+    const double entryDrag=Sum(entry).Dot(faceAxis);
+    const double bearing=Sum(loaded).Z();
+    const double withdrawalDrag=Sum(withdrawal).Dot(faceAxis);
+    Check(entryDrag>0 && withdrawalDrag<0,"Both axial force directions on every face");
+    if(referenceEntry<0) {
+      referenceEntry=entryDrag; referenceBearing=bearing; referenceWithdrawal=withdrawalDrag;
+    } else {
+      Check(std::abs(entryDrag-referenceEntry)<1e-6,"Same penetration resistance on four faces");
+      Check(std::abs(bearing-referenceBearing)<1e-6,"Same bearing stiffness on four faces");
+      Check(std::abs(withdrawalDrag-referenceWithdrawal)<1e-6,"Same withdrawal friction on four faces");
+    }
+  }
+  MaterialParameters tuned=p;
+  tuned.transverseStiffness=200000.; tuned.transverseDamping=4200.;
+  tuned.friction=.4; tuned.withdrawalFriction=.3; tuned.cuttingForce=60.;
+  EmbeddedSpear support;
+  const Vec supportRoot(-.8896,0,0); // 0.72 m embedding.
+  support.Step(tuned,supportRoot,axis,1,half,.001,still);
+  auto deflected=support.Step(tuned,supportRoot+Vec(0,0,.007),axis,1,half,.001,still);
+  Check(4*Sum(deflected).Z()>400*9.81,"Four embedded shafts support 400 kg in pure translation within 7 mm elastic deflection");
+  Check(deflected.yielded==0,"Nominal translational load is below the yielding limit");
+  EmbeddedSpear entering, withdrawing;
+  entering.Step(tuned,Vec(-1,0,0),axis,1,half,.001,still);
+  withdrawing.Step(tuned,Vec(-1,0,0),axis,1,half,.001,still);
+  auto in=entering.Step(tuned,Vec(-1,0,.005),axis,1,half,.1,[](const Vec &){return Vec(10,0,0);});
+  auto back=withdrawing.Step(tuned,Vec(-1,0,.005),axis,1,half,.1,[](const Vec &){return Vec(-10,0,0);});
+  Check(Sum(in).X()>std::abs(Sum(back).X()),"Independent withdrawal friction under the same bearing load");
+  Check(std::abs(Sum(back).X()/Sum(in).X()+.75)<1e-6,"Configured asymmetry survives bristle saturation");
+  EmbeddedSpear fresh;
+  auto cut=fresh.Step(tuned,Vec(-1,0,0),axis,1,half,.1,[](const Vec &){return Vec(10,0,0);});
+  Check(Sum(cut).X()>60,"Fresh insertion includes cutting plus shaft friction");
+  auto exit=fresh.Step(tuned,Vec(-1,0,0),axis,1,half,.1,[](const Vec &){return Vec(-10,0,0);});
+  Check(std::abs(Sum(exit).X())<60,"Withdrawal has shaft friction without cutting");
   // Same force acts with opposite signs at a common world point.
   Vec world(5,2,1), toolOrigin(3,0,.2), baleOrigin(6,1,.5);
   Vec f=Sum(up), toolTorque=(world-toolOrigin).Cross(-f), baleTorque=(world-baleOrigin).Cross(f);

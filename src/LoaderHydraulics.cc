@@ -37,6 +37,7 @@ class LoaderHydraulics : public gz::sim::System,
   std::array<double, 4> commands{};
   std::array<Clock::time_point, 4> received{};
   double pump = 86.0 / 60000.0, relief = 200e5, timeout = 0.5;
+  double spoolTimeConstant = 0.12;
   double publishElapsed = 0;
   bool ready = false;
   // Destroy subscriptions before the callback-owned command state and mutex.
@@ -58,8 +59,9 @@ class LoaderHydraulics : public gz::sim::System,
       pump = sdf->Get<double>("pump_flow_lpm", 86).first / 60000.0;
       relief = sdf->Get<double>("relief_pressure_bar", 200).first * 1e5;
       timeout = sdf->Get<double>("command_timeout", 0.5).first;
-      if (!(pump > 0 && relief > 0 && timeout > 0) ||
-          !std::isfinite(pump + relief + timeout))
+      spoolTimeConstant = sdf->Get<double>("spool_time_constant", 0.12).first;
+      if (!(pump > 0 && relief > 0 && timeout > 0 && spoolTimeConstant > 0) ||
+          !std::isfinite(pump + relief + timeout + spoolTimeConstant))
         throw std::runtime_error("Invalid pump, pressure, or timeout");
       gz::sim::Model model(entity);
       const std::array<std::string, 4> names{"lift", "tilt", "grip_left", "grip_right"};
@@ -140,7 +142,7 @@ class LoaderHydraulics : public gz::sim::System,
     {
       auto &a = axes[i];
       // First-order valve response. Missing commands return gradually to neutral.
-      a.spool += (valve[i] - a.spool) * (1 - std::exp(-dt / 0.12));
+      a.spool += (valve[i] - a.spool) * (1 - std::exp(-dt / spoolTimeConstant));
       if (std::abs(a.spool) < 1e-6) a.spool = 0;
       demand += a.cylinder.Demand(a.spool);
     }
