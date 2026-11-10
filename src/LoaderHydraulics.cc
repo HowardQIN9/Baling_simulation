@@ -26,6 +26,7 @@ class LoaderHydraulics : public gz::sim::System,
     gz::sim::Joint joint;
     Cylinder cylinder;
     double lower, upper, kp, ki, kd;
+    double holdKp = 0, holdKd = 0;
     double target = 0, integral = 0, spool = 0, lastEffort = 0;
     bool initialized = false, commanded = false, linear = false;
     double pressureLimit = 200e5, previousValve = 0;
@@ -85,6 +86,10 @@ class LoaderHydraulics : public gz::sim::System,
         a.kp = cfg->Get<double>("p_gain");
         a.ki = cfg->Get<double>("i_gain");
         a.kd = cfg->Get<double>("d_gain");
+        a.holdKp = cfg->Get<double>("neutral_p_gain", 0.).first;
+        a.holdKd = cfg->Get<double>("neutral_d_gain", a.kd).first;
+        if (!std::isfinite(a.holdKp+a.holdKd) || a.holdKp < 0 || a.holdKd <= 0)
+          throw std::runtime_error("Invalid neutral holding gains");
         const auto &c = a.cylinder;
         if (!(c.bore > c.rod && c.rod > 0 && c.count > 0 && c.arm > 0 &&
               c.maxSpeed > 0 && c.branchFlow > 0 && a.lower < a.upper &&
@@ -143,6 +148,9 @@ class LoaderHydraulics : public gz::sim::System,
       auto &a = axes[i];
       // First-order valve response. Missing commands return gradually to neutral.
       a.spool += (valve[i] - a.spool) * (1 - std::exp(-dt / spoolTimeConstant));
+      // Optional closed-port hold captures the position on command closure.
+      // Opening still has spool lag; neutral immediately stops reference flow.
+      if (a.holdKp > 0 && valve[i] == 0) a.spool = 0;
       if (std::abs(a.spool) < 1e-6) a.spool = 0;
       demand += a.cylinder.Demand(a.spool);
     }
@@ -182,7 +190,9 @@ class LoaderHydraulics : public gz::sim::System,
         std::max(a.lower, q - 0.12), std::min(a.upper, q + 0.12));
       const double error = a.target - q;
       const double proposedIntegral = a.integral + a.ki * error * dt;
-      const double raw = a.kp * error + proposedIntegral + a.kd * (speed - v);
+      const bool holding = a.holdKp > 0 && valve[i] == 0;
+      const double raw = holding ? HoldingEffort(error, v, proposedIntegral, a.holdKp, a.holdKd)
+                                 : a.kp * error + proposedIntegral + a.kd * (speed - v);
       const double limit = a.cylinder.EffortLimit(raw, a.pressureLimit);
       const double effort = std::clamp(raw, -limit, limit);
       // Freeze integral when it would drive further into pressure saturation.

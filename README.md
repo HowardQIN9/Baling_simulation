@@ -1,5 +1,19 @@
 # Autonomous Bale Handling with a Tractor
 
+## Current work and TODO — 2026-11-10
+
+Start with [the maintained TODO README](todo/README.md) before changing or running
+experiments. It records priorities, known failures, validation evidence, and the
+future heuristic / LLM / RL control interfaces.
+
+The earlier conservative four-bale mission completed full physical trials.
+The **current shorter-route version is still experimental**: recent runs stop
+while planning delivery of the second pair. Stacking tolerance is now 0.10 m;
+this does not solve the remaining lateral-alignment problem. See
+[mission notes](docs/four_bale_mission.md), [latest failure summaries](docs/four_bale_latest_failures.json),
+and [historical successful results](docs/four_bale_mission_results.json).
+
+
 ## Measured loader geometry — 2026-10-27
 
 The L115 loader now uses the operator's original A/C/D/E/F coordinates through
@@ -8,8 +22,9 @@ measured barrel lengths. The existing chassis, steering, hydraulic settings,
 attachment geometry and bale-contact law are preserved. The simplified tilt
 joint remains independent; full MSL and hydraulic dynamics are not validated.
 See [calibration, build/run commands and limits](docs/l115_geometry_calibration.md).
-Archived pickup/stack successes below used the prior loader geometry; the full
-handling controller has not yet been recalibrated for the measured pivot.
+The archived autonomy results below used the prior loader geometry. Later
+spear-handling trials and their current limitations are documented in the TODO
+README above; do not treat the archived controllers as the current mission.
 
 ## Build and run the manual spear scene
 

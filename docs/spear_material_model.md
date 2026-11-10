@@ -19,7 +19,9 @@ properties or a quantitative fit to the videos.
 - Each bale has one full-box collision: there are no pre-existing entry channels.
 - Native collisions remain for bale/ground, bale/bale, attachment frame/bale and
   spear/ground. Only native spear/bale contact is filtered in material mode.
-- Shaft and bale categories are 4 and 2, with collision masks 5 and 3. Both sides
+- Shaft and bale categories are 4 and 2, with collision masks 4 and 2.
+  Identical category/mask values preserve exclusion when mesh loading falls
+  back to the collide mask as its category (Harmonic mesh attachment path). Both sides
   exclude the native shaft/bale pair under DART's category/mask filtering.
 - All shaft/material forces use actual finite overlap with the bale volume.
   Each shaft creates its own passage where it enters, including laterally

@@ -201,3 +201,15 @@ collision filtering, legacy generation, parameter validation and tilt tracking.
 The friction fixtures verify native contact overrides independently of material
 force calibration. Broader force measurements and timestep/sample convergence
 remain future work.
+
+## Interactive reactive experiments
+
+See [D handling experiments](../docs/reactive_handling_experiments.md) for single-bale insertion, lower-bale insertion into a stack, ground/stack withdrawal, matched baselines and bounded slip recovery. These cases are separate from the historical `validate.py` cases.
+
+For the revised partial-retreat → preload → insertion → pickup sequence, see [recovery pickup demo](../docs/recovery_pickup_demo.md). Run `.venv/bin/python scripts/recovery_pickup_demo.py` from the repository root.
+
+For the fixed-route two-bale stacking, lower-bale pickup and field-edge unload sequence, see [two-bale cycle](../docs/two_bale_cycle.md). Run `.venv/bin/python -B spear_handling/two_bale_cycle.py` from the repository root.
+
+For the [four-bale reference scene](../docs/four_bale_scene.md), run `.venv/bin/python -B spear_handling/four_bale_scene.py`. This is a layout/manual preview; the autonomous four-bale mission is not yet connected.
+
+For candidate RGB-D camera placement, live image panels and recorded occlusion comparisons, see [sensor placement](../docs/sensor_placement.md).

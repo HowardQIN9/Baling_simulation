@@ -34,6 +34,14 @@ struct Cylinder
   }
 };
 
+// Closed-port equivalent spring/damper. Effort is capped by the caller using
+// cylinder area and relief pressure; this does not lock the joint kinematically.
+inline double HoldingEffort(double error, double velocity, double retainedLoad,
+                            double stiffness, double damping)
+{
+  return retainedLoad + stiffness * error - damping * velocity;
+}
+
 inline double FlowScale(double pump, double demand)
 {
   return demand > pump ? pump / demand : 1.0;

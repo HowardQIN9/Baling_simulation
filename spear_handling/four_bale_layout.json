@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "coordinate_convention": "top view: +X right, +Y up; dimensions in metres",
+  "field_size": [
+    60.0,
+    60.0
+  ],
+  "tractor": [
+    -13.0,
+    -15.0,
+    1.5707963267948966
+  ],
+  "bales": [
+    {
+      "name": "bale_1",
+      "label": "B1",
+      "position": [
+        -6.0,
+        -5.0
+      ],
+      "yaw": 1.5707963267948966
+    },
+    {
+      "name": "bale_2",
+      "label": "B2",
+      "position": [
+        6.0,
+        -2.0
+      ],
+      "yaw": 1.5707963267948966
+    },
+    {
+      "name": "bale_3",
+      "label": "B3",
+      "position": [
+        -6.0,
+        7.0
+      ],
+      "yaw": 1.5707963267948966
+    },
+    {
+      "name": "bale_4",
+      "label": "B4",
+      "position": [
+        6.0,
+        10.0
+      ],
+      "yaw": 1.5707963267948966
+    }
+  ],
+  "target_area": {
+    "center": [
+      19.0,
+      4.0
+    ],
+    "size": [
+      6.0,
+      3.0
+    ],
+    "slots": [
+      [
+        17.7308,
+        4.0
+      ],
+      [
+        20.2692,
+        4.0
+      ]
+    ],
+    "edge_gap_m": 0.1
+  },
+  "planned_pairs": [
+    [
+      "bale_1",
+      "bale_3"
+    ],
+    [
+      "bale_2",
+      "bale_4"
+    ]
+  ],
+  "pair_order": "pick up first member, stack onto second, insert lower member, carry pair to corresponding slot",
+  "reference": "bale_distribution_top_view.png; schematic proportions, not a surveyed metric map"
+}

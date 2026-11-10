@@ -1,3 +1,24 @@
+# Current entry point — 2026-11-10
+
+Read [todo/README.md](todo/README.md) first and update it after future work.
+The entries below are historical. The newer short-route mission currently fails
+planning the second pair delivery; the earlier 1020 s success does not validate
+that newer controller. Current four-bale stack-offset tolerance is 0.10 m.
+
+## Active work — 2026-11-09
+
+User prioritizes the complete four-bale pickup / pair-stack / delivery mission.
+Known coordinates from a baler are acceptable; do not require a survey or SLAM.
+Use the scene-2 recovery when insertion pushes a bale: detect slip, brake,
+partially withdraw, apply downward preload, retry insertion, then lift.
+Keep material parameters fixed within a run. Navigation overruns must be fixed
+separately, not masked by insertion recovery. Four-bale mission completed one full headless physical trial:
+`runs/four_bale_mission_20261109_194346_5525fc`, 1020 simulated seconds,
+server exit 0. Both final stacks verified (offset ~2.4 cm), drop errors
+12.7/12.4 cm, inter-pair gap 12.5 cm; 100 Python tests passed.
+This full run did not trigger slip recovery. Earlier failed navigation runs
+are retained separately. See docs/four_bale_mission.md and results JSON.
+
 # Project handoff — updated 2026-10-27
 
 ## GitHub publication update — 2026-10-27

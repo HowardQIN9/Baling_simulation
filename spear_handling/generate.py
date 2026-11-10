@@ -5,12 +5,17 @@ import json
 import math
 from pathlib import Path
 import xml.etree.ElementTree as E
+from shaft_shape import radii, mass_properties, write_mesh
 ROOT = Path(__file__).resolve().parents[1]
 
 def validate_config(config):
     """Reject nonphysical geometry/parameters before writing or starting Gazebo."""
     for section in ('bale', 'attachment', 'channel', 'friction', 'resistance', 'physics', 'test'):
         for key, value in config[section].items():
+            if section == 'attachment' and key == 'shape':
+                if value not in ('cylinder', 'ellipse'):
+                    raise ValueError('Unsupported shaft shape')
+                continue
             if key == 'enabled':
                 if not isinstance(value, bool):
                     raise ValueError('resistance.enabled must be boolean')
@@ -19,13 +24,22 @@ def validate_config(config):
     b, a, ch = (config[n] for n in ('bale', 'attachment', 'channel'))
     for name, values in [('bale', b), ('attachment', a), ('channel', ch), ('physics', config['physics'])]:
         for key, value in values.items():
-            if key not in ('root_x', 'root_z') and value <= 0:
+            if key not in ('root_x', 'root_z', 'shape') and value <= 0:
                 raise ValueError(f'{name}.{key} must be positive')
     if not isinstance(a['count'], int) or a['count'] < 2:
         raise ValueError('attachment.count must be an integer >= 2')
     spacing = (a['frame_width']-2*a['side_margin'])/(a['count']-1)
+    if a.get('shape') == 'ellipse':
+        for key in ('width', 'thickness', 'tip_length', 'tip_thickness'):
+            if key not in a or a[key] <= 0:
+                raise ValueError('Missing or invalid ellipse dimension: '+key)
+        if not (a['tip_length'] < a['spear_length'] and a['tip_thickness'] <= a['thickness']):
+            raise ValueError('Invalid elliptical tip dimensions')
+    ry, rz = radii(a)
+    if spacing <= 2*ry:
+        raise ValueError('Shafts must not overlap laterally')
     channels=config.get('interaction',{}).get('mode','channels')=='channels'
-    if channels and not (a['diameter'] < ch['width'] < spacing and ch['height'] > a['diameter']):
+    if channels and not (2*ry < ch['width'] < spacing and ch['height'] > 2*rz):
         raise ValueError('Shafts must fit separated channels')
     if channels and a['frame_width']-2*a['side_margin']+ch['width'] >= b['length']:
         raise ValueError('Outer channels must fit inside bale length')
@@ -67,7 +81,7 @@ def validate_config(config):
                 raise ValueError(f'test.{key} exceeds lift limits')
     hyd=config.get('hydraulics',{})
     for key,value in hyd.items():
-        if key not in ('speed_scale','spool_time_constant') or isinstance(value,bool) or not isinstance(value,(int,float)) or not math.isfinite(value) or value<=0:
+        if key not in ('speed_scale','spool_time_constant','neutral_lift_p_gain','neutral_lift_d_gain','neutral_tilt_p_gain','neutral_tilt_d_gain') or isinstance(value,bool) or not isinstance(value,(int,float)) or not math.isfinite(value) or value<=0:
             raise ValueError(f'Invalid hydraulics.{key}')
     if hyd.get('speed_scale',1)>1:
         raise ValueError('hydraulics.speed_scale must not exceed 1')
@@ -140,6 +154,10 @@ def generate(config, output, *, sensors=False):
     hydraulic=config.get('hydraulics',{})
     scale=hydraulic.get('speed_scale',1.)
     for axis_name in ('lift','tilt'):
+        for gain in ('p_gain', 'd_gain'):
+            key = f'neutral_{axis_name}_{gain}'
+            if key in hydraulic:
+                el(hyd.find(axis_name), 'neutral_'+gain, hydraulic[key])
         for field in ('flow_lpm','max_speed'):
             node=hyd.find(f'{axis_name}/{field}')
             node.text=str(float(node.text)*scale)
@@ -151,19 +169,36 @@ def generate(config, output, *, sensors=False):
     size=[.1,a['frame_width'],.6]; pos=[0,0,.35]
     box(carrier,'frame',size,pos); box(carrier,'frame_visual',size,pos,True,'0.18 0.2 0.22 1')
     parts=[boxpart(a['frame_mass'],size,pos)]
-    radius=a['diameter']/2; length=a['spear_length']
-    mass=math.pi*radius**2*length*a['steel_density']
+    length=a['spear_length']
+    elliptical = a.get('shape') == 'ellipse'
+    if elliptical:
+        output=Path(output); output.parent.mkdir(parents=True,exist_ok=True)
+        mesh_path=output.with_name(output.stem+'_shaft.dae').resolve()
+        write_mesh(a,mesh_path)
+        mass,center,diagonal=mass_properties(a)
+    else:
+        radius=a['diameter']/2
+        mass=math.pi*radius**2*length*a['steel_density']
+        center=length/2
+        diagonal=[mass*radius**2/2,mass*(3*radius**2+length**2)/12,mass*(3*radius**2+length**2)/12]
     for i,y in enumerate(centers):
-        pos=[a['root_x']+length/2,y,a['root_z']]
-        parts.append((mass,pos,[mass*radius**2/2,mass*(3*radius**2+length**2)/12,mass*(3*radius**2+length**2)/12]))
+        pos=[a['root_x']+center,y,a['root_z']]
+        parts.append((mass,pos,diagonal))
         for tag in ['collision','visual']:
             n=el(carrier,tag,name=f'spear_{i}_{tag}')
-            el(n,'pose',' '.join(map(str,[*pos,0,math.pi/2,0])))
-            cyl=el(el(n,'geometry'),'cylinder'); el(cyl,'radius',radius); el(cyl,'length',length)
+            if elliptical:
+                el(n,'pose',' '.join(map(str,[a['root_x'],y,a['root_z'],0,0,0])))
+                mesh=el(el(n,'geometry'),'mesh');el(mesh,'uri',str(mesh_path));el(mesh,'scale','1 1 1')
+            else:
+                el(n,'pose',' '.join(map(str,[*pos,0,math.pi/2,0])))
+                cyl=el(el(n,'geometry'),'cylinder');el(cyl,'radius',radius);el(cyl,'length',length)
             if tag=='collision' and material:
-                # Categories: other=1, bale=2, spear=4. Both sides exclude the
+                # Disjoint masks: bale=2, spear=4, ground/frame retain all bits.
+                # Mesh creation skips explicit category assignment in Harmonic;
+                # use identical category/collide values for fallback consistency.
+                # Both sides exclude the
                 # native spear/bale pair; ground and frame contact remain.
-                collision_mask(n,4,5)
+                collision_mask(n,4,4)
             if tag=='visual':
                 mat=el(n,'material'); el(mat,'diffuse','0.25 0.27 0.29 1')
     inertia(carrier,parts)
@@ -173,7 +208,7 @@ def generate(config, output, *, sensors=False):
         link=el(model,'link',name='bale_link'); inertia(link,[boxpart(b['mass'],[d,l,h],[0,0,0])])
         box(link,'straw',[d,l,h],[0,0,0],True)
         if material:
-            collision_mask(box(link,'bale_body',[d,l,h],[0,0,0]),2,3)
+            collision_mask(box(link,'bale_body',[d,l,h],[0,0,0]),2,2)
         else:
             bottom=ch['height_from_bottom']-ch['height']/2; top=bottom+ch['height']
             box(link,'bale_bottom',[d,l,bottom],[0,0,(bottom-h)/2])

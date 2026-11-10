@@ -3,18 +3,22 @@
     "length": 2.4384,
     "width": 1.2192,
     "height": 0.9144,
-    "mass": 200.0
+    "mass": 300.0
   },
   "attachment": {
     "frame_width": 1.9,
     "side_margin": 0.1,
     "count": 4,
     "spear_length": 1.0,
-    "diameter": 0.04,
     "root_x": 0.1,
     "root_z": 0.15,
     "frame_mass": 95.0,
-    "steel_density": 7850.0
+    "steel_density": 7850.0,
+    "shape": "ellipse",
+    "width": 0.1,
+    "thickness": 0.04,
+    "tip_length": 0.1,
+    "tip_thickness": 0.002
   },
   "channel": {
     "height_from_bottom": 0.36,
@@ -62,6 +66,10 @@
   },
   "hydraulics": {
     "speed_scale": 0.75,
-    "spool_time_constant": 0.22
+    "spool_time_constant": 0.22,
+    "neutral_lift_p_gain": 2000000.0,
+    "neutral_lift_d_gain": 60000.0,
+    "neutral_tilt_p_gain": 1000000.0,
+    "neutral_tilt_d_gain": 12000.0
   }
 }

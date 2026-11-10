@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "validation": "Two successful repeats, including GUI; not statistical or real-world validation",
+  "runs": [
+    {
+      "run": "two_bale_20261109_002523_47e4d4",
+      "outcome": "failed",
+      "passed": false,
+      "failed_phase": "lift_pair",
+      "error": "Stack stability/offset limit exceeded",
+      "headless": true,
+      "pair_depth_target_m": 0.6,
+      "server_returncode": 0,
+      "simulation_duration_s": 95.2,
+      "final_stack": null,
+      "drop_error_m": null,
+      "insertion_depths_m": {
+        "insert_first_stop": 0.5907095864066282,
+        "insert_lower_stop": 0.5905859403693153
+      },
+      "withdraw_upper_max_displacement_m": 0.0
+    },
+    {
+      "run": "two_bale_20261109_002746_9754f5",
+      "outcome": "failed",
+      "passed": false,
+      "failed_phase": "lift_pair",
+      "error": "Stack stability/offset limit exceeded",
+      "headless": true,
+      "pair_depth_target_m": 0.6,
+      "server_returncode": 0,
+      "simulation_duration_s": 95.65,
+      "final_stack": null,
+      "drop_error_m": null,
+      "insertion_depths_m": {
+        "insert_first_stop": 0.5907192063310488,
+        "insert_lower_stop": 0.5904962680493103
+      },
+      "withdraw_upper_max_displacement_m": 0.0
+    },
+    {
+      "run": "two_bale_20261109_003004_174c85",
+      "outcome": "failed",
+      "passed": false,
+      "failed_phase": "place_pair_on_ground",
+      "error": "Stack stability/offset limit exceeded",
+      "headless": true,
+      "pair_depth_target_m": 0.8,
+      "server_returncode": 0,
+      "simulation_duration_s": 117.9,
+      "final_stack": null,
+      "drop_error_m": null,
+      "insertion_depths_m": {
+        "insert_first_stop": 0.5907393940078324,
+        "insert_lower_stop": 0.790564116811353
+      },
+      "carry_min_clearance_m": 0.25238454477557637,
+      "carry_max_tilt_deg": 3.356979380475782,
+      "withdraw_upper_max_displacement_m": 0.0
+    },
+    {
+      "run": "two_bale_20261109_003247_e33151",
+      "outcome": "two_bale_cycle_completed",
+      "passed": true,
+      "failed_phase": null,
+      "error": null,
+      "headless": true,
+      "pair_depth_target_m": 0.8,
+      "server_returncode": 0,
+      "simulation_duration_s": 146.4,
+      "final_stack": {
+        "horizontal_offset_m": 0.08018239864429257,
+        "world_horizontal_offset_m": 0.08018373899724607,
+        "center_height_error_m": 9.504521052416948e-07,
+        "upper_tilt_deg": 3.6222548091772e-06,
+        "lower_tilt_deg": 8.398720248663353e-05,
+        "lower_bottom_m": -1.8115503511717534e-06
+      },
+      "drop_error_m": 0.12982720297919137,
+      "insertion_depths_m": {
+        "insert_first_stop": 0.5907217218434205,
+        "insert_lower_stop": 0.790557231183843
+      },
+      "carry_min_clearance_m": 0.25427281811024394,
+      "carry_max_tilt_deg": 3.410446536493645,
+      "withdraw_upper_max_displacement_m": 0.0,
+      "withdraw_pair_max_displacement_m": 0.0
+    },
+    {
+      "run": "two_bale_20261109_003538_3a3fcd",
+      "outcome": "two_bale_cycle_completed",
+      "passed": true,
+      "failed_phase": null,
+      "error": null,
+      "headless": false,
+      "pair_depth_target_m": 0.8,
+      "server_returncode": 0,
+      "simulation_duration_s": 146.3,
+      "final_stack": {
+        "horizontal_offset_m": 0.07998354595942098,
+        "world_horizontal_offset_m": 0.07998366978037622,
+        "center_height_error_m": -3.966894476237215e-07,
+        "upper_tilt_deg": 3.7566040435070805e-05,
+        "lower_tilt_deg": 7.778248095798993e-06,
+        "lower_bottom_m": -1.8167853516048993e-07
+      },
+      "drop_error_m": 0.12939402914125608,
+      "insertion_depths_m": {
+        "insert_first_stop": 0.590750909209684,
+        "insert_lower_stop": 0.7904403239584031
+      },
+      "carry_min_clearance_m": 0.2531853467741752,
+      "carry_max_tilt_deg": 3.3767510650805166,
+      "withdraw_upper_max_displacement_m": 0.0,
+      "withdraw_pair_max_displacement_m": 0.0
+    }
+  ]
+}

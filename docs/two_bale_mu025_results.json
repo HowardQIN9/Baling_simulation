@@ -1,0 +1,21 @@
+{
+  "run": "two_bale_20261109_114424_6e5566",
+  "outcome": "two_bale_cycle_completed",
+  "passed": true,
+  "ground_mu": 0.25,
+  "changed_parameter": "friction.bale_ground: 0.30 -> 0.25",
+  "stack_offset_m": 0.022967689188244916,
+  "final_stack": {
+    "horizontal_offset_m": 0.021993198268790114,
+    "world_horizontal_offset_m": 0.021993384708988924,
+    "center_height_error_m": -3.404132286055628e-07,
+    "upper_tilt_deg": 4.056098795516726e-05,
+    "lower_tilt_deg": 1.1675179017869926e-05,
+    "lower_bottom_m": -2.6577319539589084e-07
+  },
+  "server_returncode": 0,
+  "insert_first_max_displacement_m": 6.228203204727834e-06,
+  "insert_lower_max_displacement_m": 0.0,
+  "withdraw_upper_max_displacement_m": 0.0,
+  "withdraw_pair_max_displacement_m": 0.0
+}

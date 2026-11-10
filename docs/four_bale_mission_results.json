@@ -1,0 +1,116 @@
+{
+  "passed": true,
+  "run": "/home/howard/bale_pickup_sim/Baling_simulation/runs/four_bale_mission_20261109_194346_5525fc",
+  "command": ".venv/bin/python -B spear_handling/four_bale_mission.py --headless --close-on-finish --start-delay 0",
+  "sim_duration_s": 1020.0,
+  "server_returncode": 0,
+  "final_verification": {
+    "passed": true,
+    "pairs": [
+      {
+        "pair": [
+          "bale_1",
+          "bale_3"
+        ],
+        "drop_error_m": 0.12681528616203996,
+        "stack": {
+          "horizontal_offset_m": 0.02369560745537788,
+          "world_horizontal_offset_m": 0.023695753293812946,
+          "center_height_error_m": -2.6219579229991297e-07,
+          "upper_tilt_deg": 3.1030884437340754e-05,
+          "lower_tilt_deg": 9.583585410390605e-06,
+          "lower_bottom_m": -2.2235763130762365e-07
+        },
+        "passed": true
+      },
+      {
+        "pair": [
+          "bale_2",
+          "bale_4"
+        ],
+        "drop_error_m": 0.1238145547277339,
+        "stack": {
+          "horizontal_offset_m": 0.024139926249187555,
+          "world_horizontal_offset_m": 0.02414026150219382,
+          "center_height_error_m": 9.994121419332203e-09,
+          "upper_tilt_deg": 1.924308070525986e-05,
+          "lower_tilt_deg": 2.2410541793857964e-05,
+          "lower_bottom_m": -4.941227576549245e-07
+        },
+        "passed": true
+      }
+    ],
+    "minimum_pair_footprint_gap_m": 0.1252708395353359,
+    "acceptance": "Both pairs: stack offset <0.03 m, drop XY error <0.15 m, ground contact, no inter-pair overlap"
+  },
+  "insertion_recovery": [
+    {
+      "pair": [
+        "bale_1",
+        "bale_3"
+      ],
+      "selected": "bale_1",
+      "stage": "insert_first",
+      "events": [],
+      "attempts": 0,
+      "failure": null,
+      "final_depth_m": 0.5907091721050494,
+      "bale_displacement_m": 0.0
+    },
+    {
+      "pair": [
+        "bale_1",
+        "bale_3"
+      ],
+      "selected": "bale_2",
+      "stage": "insert_lower",
+      "events": [],
+      "attempts": 0,
+      "failure": null,
+      "final_depth_m": 0.790763433656586,
+      "bale_displacement_m": 0.0
+    },
+    {
+      "pair": [
+        "bale_2",
+        "bale_4"
+      ],
+      "selected": "bale_1",
+      "stage": "insert_first",
+      "events": [],
+      "attempts": 0,
+      "failure": null,
+      "final_depth_m": 0.5906591735266296,
+      "bale_displacement_m": 1.047803333720232e-05
+    },
+    {
+      "pair": [
+        "bale_2",
+        "bale_4"
+      ],
+      "selected": "bale_2",
+      "stage": "insert_lower",
+      "events": [],
+      "attempts": 0,
+      "failure": null,
+      "final_depth_m": 0.7905074175956962,
+      "bale_displacement_m": 0.0
+    }
+  ],
+  "python_tests_passed": 100,
+  "parameters": {
+    "mass_kg": 300.0,
+    "friction": {
+      "bale_ground": 0.25,
+      "bale_spear": 0.1,
+      "bale_bale": 0.2
+    },
+    "cutting_force_per_spear_N": 165.0
+  },
+  "limitations": [
+    "Known bale coordinates and simulator vehicle/handling feedback; no SLAM",
+    "Four insertions did not trigger recovery in this full run",
+    "Single complete headless physical trial; GUI uses same controller",
+    "Conservative routes and realignment; 17 simulated minutes"
+  ]
+}

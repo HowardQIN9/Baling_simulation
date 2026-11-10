@@ -91,7 +91,7 @@ def visible(pose, target, cameras):
     return False
 
 
-def connector(start, goal, direction, obstacles, pose_check=None):
+def connector(start, goal, direction, obstacles, pose_check=None, pose_validator=None):
     rear = [np.array(p[:2])-REAR_AXLE_OFFSET*np.array([math.cos(p[2]),math.sin(p[2])])
             for p in (start,goal)]
     distance = float(np.linalg.norm(rear[1]-rear[0]))
@@ -113,17 +113,17 @@ def connector(start, goal, direction, obstacles, pose_check=None):
         yaw = np.arctan2(d1[:,1]*direction, d1[:,0]*direction)
         points += REAR_AXLE_OFFSET*np.stack([np.cos(yaw),np.sin(yaw)],axis=1)
         path = [(float(p[0]), float(p[1]), float(a), direction) for p,a in zip(points,yaw)]
-        if all(valid_pose(p[:3], obstacles) and (pose_check is None or pose_check(p[:3])) for p in path):
+        if all((pose_validator(p[:3]) if pose_validator is not None else valid_pose(p[:3], obstacles)) and (pose_check is None or pose_check(p[:3])) for p in path):
             return path
     return None
 
 
-def plan(start, goal, obstacles, timeout=15, target=None, cameras=None, front_extent=FRONT):
+def plan(start, goal, obstacles, timeout=15, target=None, cameras=None, front_extent=FRONT, pose_validator=None):
     def is_valid(p):
-        return valid_pose(p, obstacles,front_extent) and (target is None or visible(p,target,cameras))
+        return (pose_validator(p) if pose_validator is not None else valid_pose(p, obstacles,front_extent)) and (target is None or visible(p,target,cameras))
     if not is_valid(start) or not is_valid(goal):
         raise ValueError("Start or pre-grasp footprint is in collision / outside field")
-    direct = connector(start, goal, 1, obstacles, is_valid)
+    direct = connector(start, goal, 1, obstacles, is_valid, pose_validator)
     if direct:
         return direct, dict(expanded=0, method="curvature_checked_hermite")
     def key(p, direction):
@@ -143,7 +143,7 @@ def plan(start, goal, obstacles, timeout=15, target=None, cameras=None, front_ex
             continue
         expanded += 1
         if expanded % 6 == 0 and math.hypot(pose[0]-goal[0], pose[1]-goal[1]) < 7:
-            tail = connector(pose, goal, previous_direction, obstacles, is_valid)
+            tail = connector(pose, goal, previous_direction, obstacles, is_valid, pose_validator)
             if tail:
                 chain = []
                 while idx >= 0:
@@ -211,7 +211,7 @@ class Follower:
                 (remaining < self.final_position_tolerance or
                  (passed_end and cross_track < 2*self.final_position_tolerance))):
             return 0., 0., True
-        if not final and remaining < .28:
+        if not final and (remaining < .28 or (passed_end and cross_track < .4)):
             if not final and abs(measured_speed) < .08:
                 self.section += 1
             return 0., 0., False

@@ -1,0 +1,1488 @@
+{
+  "schema_version": 1,
+  "tests_passed": 86,
+  "metric": "truth-labelled visible depth-surface pixels; NOT detector output",
+  "runs": [
+    {
+      "run": "sensor_audit_20261109_124157_field_76bcf4",
+      "scene": "field",
+      "gui": false,
+      "captured": 4,
+      "server_returncode": -11,
+      "capture_and_task_checks_passed": true,
+      "shutdown_clean": false,
+      "max_rgb_depth_offset_s": 0.0,
+      "max_pose_offset_s": 0.0,
+      "observations": {
+        "field_start/front": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 0,
+              "bbox_xyxy": null
+            },
+            "bale_2": {
+              "surface_pixels": 0,
+              "bbox_xyxy": null
+            },
+            "bale_3": {
+              "surface_pixels": 2206,
+              "bbox_xyxy": [
+                476,
+                165,
+                556,
+                192
+              ]
+            },
+            "bale_4": {
+              "surface_pixels": 0,
+              "bbox_xyxy": null
+            }
+          },
+          "finite_depth_fraction": 0.6424446614583333
+        },
+        "field_start/roof_left": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 0,
+              "bbox_xyxy": null
+            },
+            "bale_2": {
+              "surface_pixels": 0,
+              "bbox_xyxy": null
+            },
+            "bale_3": {
+              "surface_pixels": 758,
+              "bbox_xyxy": [
+                591,
+                205,
+                639,
+                222
+              ]
+            },
+            "bale_4": {
+              "surface_pixels": 0,
+              "bbox_xyxy": null
+            }
+          },
+          "finite_depth_fraction": 0.5651985677083333
+        },
+        "field_start/roof_right": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 1563,
+              "bbox_xyxy": [
+                304,
+                213,
+                364,
+                244
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 263,
+              "bbox_xyxy": [
+                446,
+                196,
+                468,
+                209
+              ]
+            },
+            "bale_3": {
+              "surface_pixels": 338,
+              "bbox_xyxy": [
+                245,
+                192,
+                274,
+                205
+              ]
+            },
+            "bale_4": {
+              "surface_pixels": 14,
+              "bbox_xyxy": [
+                350,
+                185,
+                351,
+                193
+              ]
+            }
+          },
+          "finite_depth_fraction": 0.5849772135416667
+        },
+        "field_start/fork": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 0,
+              "bbox_xyxy": null
+            },
+            "bale_2": {
+              "surface_pixels": 0,
+              "bbox_xyxy": null
+            },
+            "bale_3": {
+              "surface_pixels": 1261,
+              "bbox_xyxy": [
+                495,
+                68,
+                556,
+                90
+              ]
+            },
+            "bale_4": {
+              "surface_pixels": 0,
+              "bbox_xyxy": null
+            }
+          },
+          "finite_depth_fraction": 0.832275390625
+        }
+      },
+      "overall_passed": false
+    },
+    {
+      "run": "sensor_audit_20261109_125214_handling_6a8255",
+      "scene": "handling",
+      "gui": false,
+      "captured": 24,
+      "server_returncode": -11,
+      "capture_and_task_checks_passed": true,
+      "shutdown_clean": false,
+      "max_rgb_depth_offset_s": 0.0,
+      "max_pose_offset_s": 0.0,
+      "observations": {
+        "align_first/front": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 69946,
+              "bbox_xyxy": [
+                35,
+                339,
+                604,
+                479
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 22378,
+              "bbox_xyxy": [
+                207,
+                233,
+                432,
+                334
+              ]
+            }
+          },
+          "finite_depth_fraction": 0.5333333333333333
+        },
+        "align_first/roof_left": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 14036,
+              "bbox_xyxy": [
+                414,
+                284,
+                631,
+                406
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 4930,
+              "bbox_xyxy": [
+                438,
+                239,
+                553,
+                299
+              ]
+            }
+          },
+          "finite_depth_fraction": 0.5207421875
+        },
+        "align_first/roof_right": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 14050,
+              "bbox_xyxy": [
+                8,
+                284,
+                226,
+                406
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 4954,
+              "bbox_xyxy": [
+                86,
+                239,
+                202,
+                299
+              ]
+            }
+          },
+          "finite_depth_fraction": 0.5207421875
+        },
+        "align_first/fork": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 97316,
+              "bbox_xyxy": [
+                0,
+                101,
+                486,
+                358
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 4067,
+              "bbox_xyxy": [
+                243,
+                81,
+                416,
+                106
+              ]
+            }
+          },
+          "finite_depth_fraction": 0.7971516927083333
+        },
+        "lift_first_above_second_hold/front": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 1280,
+              "bbox_xyxy": [
+                0,
+                167,
+                639,
+                168
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 0,
+              "bbox_xyxy": null
+            }
+          },
+          "finite_depth_fraction": 0.6520833333333333
+        },
+        "lift_first_above_second_hold/roof_left": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 5867,
+              "bbox_xyxy": [
+                419,
+                234,
+                639,
+                355
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 0,
+              "bbox_xyxy": null
+            }
+          },
+          "finite_depth_fraction": 0.5165234375
+        },
+        "lift_first_above_second_hold/roof_right": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 5867,
+              "bbox_xyxy": [
+                0,
+                234,
+                220,
+                355
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 0,
+              "bbox_xyxy": null
+            }
+          },
+          "finite_depth_fraction": 0.5165234375
+        },
+        "lift_first_above_second_hold/fork": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 191744,
+              "bbox_xyxy": [
+                0,
+                127,
+                636,
+                479
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 0,
+              "bbox_xyxy": null
+            }
+          },
+          "finite_depth_fraction": 0.7087434895833333
+        },
+        "fine_align_stack/front": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 26630,
+              "bbox_xyxy": [
+                0,
+                199,
+                639,
+                242
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 0,
+              "bbox_xyxy": null
+            }
+          },
+          "finite_depth_fraction": 0.5804361979166667
+        },
+        "fine_align_stack/roof_left": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 7289,
+              "bbox_xyxy": [
+                418,
+                242,
+                639,
+                371
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 7012,
+              "bbox_xyxy": [
+                411,
+                316,
+                639,
+                412
+              ]
+            }
+          },
+          "finite_depth_fraction": 0.49635416666666665
+        },
+        "fine_align_stack/roof_right": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 7289,
+              "bbox_xyxy": [
+                0,
+                242,
+                221,
+                371
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 7036,
+              "bbox_xyxy": [
+                0,
+                316,
+                229,
+                412
+              ]
+            }
+          },
+          "finite_depth_fraction": 0.49635416666666665
+        },
+        "fine_align_stack/fork": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 191393,
+              "bbox_xyxy": [
+                0,
+                127,
+                636,
+                479
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 6,
+              "bbox_xyxy": [
+                0,
+                474,
+                2,
+                476
+              ]
+            }
+          },
+          "finite_depth_fraction": 0.6912174479166666
+        },
+        "withdraw_upper_verify/front": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 44910,
+              "bbox_xyxy": [
+                71,
+                188,
+                568,
+                283
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 0,
+              "bbox_xyxy": null
+            }
+          },
+          "finite_depth_fraction": 0.5693489583333333
+        },
+        "withdraw_upper_verify/roof_left": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 9750,
+              "bbox_xyxy": [
+                426,
+                234,
+                633,
+                312
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 2221,
+              "bbox_xyxy": [
+                420,
+                298,
+                596,
+                392
+              ]
+            }
+          },
+          "finite_depth_fraction": 0.5057975260416666
+        },
+        "withdraw_upper_verify/roof_right": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 9750,
+              "bbox_xyxy": [
+                6,
+                234,
+                213,
+                312
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 2280,
+              "bbox_xyxy": [
+                43,
+                297,
+                220,
+                392
+              ]
+            }
+          },
+          "finite_depth_fraction": 0.5057975260416666
+        },
+        "withdraw_upper_verify/fork": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 88587,
+              "bbox_xyxy": [
+                0,
+                100,
+                477,
+                335
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 30637,
+              "bbox_xyxy": [
+                24,
+                274,
+                434,
+                443
+              ]
+            }
+          },
+          "finite_depth_fraction": 0.7459407552083334
+        },
+        "lift_pair_hold/front": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 206426,
+              "bbox_xyxy": [
+                0,
+                157,
+                639,
+                479
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 0,
+              "bbox_xyxy": null
+            }
+          },
+          "finite_depth_fraction": 0.6719596354166667
+        },
+        "lift_pair_hold/roof_left": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 23243,
+              "bbox_xyxy": [
+                412,
+                236,
+                639,
+                388
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 3823,
+              "bbox_xyxy": [
+                407,
+                325,
+                639,
+                402
+              ]
+            }
+          },
+          "finite_depth_fraction": 0.49853515625
+        },
+        "lift_pair_hold/roof_right": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 23241,
+              "bbox_xyxy": [
+                0,
+                236,
+                227,
+                388
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 3835,
+              "bbox_xyxy": [
+                0,
+                325,
+                232,
+                402
+              ]
+            }
+          },
+          "finite_depth_fraction": 0.49853515625
+        },
+        "lift_pair_hold/fork": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 261429,
+              "bbox_xyxy": [
+                0,
+                0,
+                639,
+                468
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 60021,
+              "bbox_xyxy": [
+                0,
+                329,
+                639,
+                479
+              ]
+            }
+          },
+          "finite_depth_fraction": 1.0
+        },
+        "withdraw_pair_verify/front": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 134394,
+              "bbox_xyxy": [
+                24,
+                196,
+                615,
+                436
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 27480,
+              "bbox_xyxy": [
+                45,
+                429,
+                594,
+                479
+              ]
+            }
+          },
+          "finite_depth_fraction": 0.555546875
+        },
+        "withdraw_pair_verify/roof_left": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 17005,
+              "bbox_xyxy": [
+                422,
+                239,
+                639,
+                358
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 8713,
+              "bbox_xyxy": [
+                416,
+                308,
+                628,
+                404
+              ]
+            }
+          },
+          "finite_depth_fraction": 0.48046223958333334
+        },
+        "withdraw_pair_verify/roof_right": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 17005,
+              "bbox_xyxy": [
+                0,
+                239,
+                217,
+                358
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 8735,
+              "bbox_xyxy": [
+                11,
+                308,
+                224,
+                404
+              ]
+            }
+          },
+          "finite_depth_fraction": 0.48046223958333334
+        },
+        "withdraw_pair_verify/fork": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 69577,
+              "bbox_xyxy": [
+                0,
+                0,
+                513,
+                149
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 78940,
+              "bbox_xyxy": [
+                0,
+                119,
+                481,
+                337
+              ]
+            }
+          },
+          "finite_depth_fraction": 0.92482421875
+        }
+      },
+      "overall_passed": false
+    },
+    {
+      "run": "sensor_audit_20261109_125800_field_1c172b",
+      "scene": "field",
+      "gui": false,
+      "captured": 4,
+      "server_returncode": -11,
+      "capture_and_task_checks_passed": true,
+      "shutdown_clean": false,
+      "max_rgb_depth_offset_s": 0.0,
+      "max_pose_offset_s": 0.0,
+      "observations": {
+        "field_start/front": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 0,
+              "bbox_xyxy": null
+            },
+            "bale_2": {
+              "surface_pixels": 0,
+              "bbox_xyxy": null
+            },
+            "bale_3": {
+              "surface_pixels": 2206,
+              "bbox_xyxy": [
+                476,
+                165,
+                556,
+                192
+              ]
+            },
+            "bale_4": {
+              "surface_pixels": 0,
+              "bbox_xyxy": null
+            }
+          },
+          "finite_depth_fraction": 0.6424446614583333
+        },
+        "field_start/roof_left": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 975,
+              "bbox_xyxy": [
+                609,
+                239,
+                639,
+                281
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 0,
+              "bbox_xyxy": null
+            },
+            "bale_3": {
+              "surface_pixels": 567,
+              "bbox_xyxy": [
+                502,
+                198,
+                545,
+                212
+              ]
+            },
+            "bale_4": {
+              "surface_pixels": 0,
+              "bbox_xyxy": null
+            }
+          },
+          "finite_depth_fraction": 0.5711848958333333
+        },
+        "field_start/roof_right": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 1704,
+              "bbox_xyxy": [
+                356,
+                215,
+                421,
+                245
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 387,
+              "bbox_xyxy": [
+                517,
+                200,
+                547,
+                215
+              ]
+            },
+            "bale_3": {
+              "surface_pixels": 308,
+              "bbox_xyxy": [
+                301,
+                192,
+                328,
+                203
+              ]
+            },
+            "bale_4": {
+              "surface_pixels": 18,
+              "bbox_xyxy": [
+                406,
+                186,
+                409,
+                194
+              ]
+            }
+          },
+          "finite_depth_fraction": 0.5851204427083333
+        },
+        "field_start/fork": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 1650,
+              "bbox_xyxy": [
+                601,
+                71,
+                639,
+                130
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 0,
+              "bbox_xyxy": null
+            },
+            "bale_3": {
+              "surface_pixels": 1140,
+              "bbox_xyxy": [
+                468,
+                67,
+                525,
+                88
+              ]
+            },
+            "bale_4": {
+              "surface_pixels": 0,
+              "bbox_xyxy": null
+            }
+          },
+          "finite_depth_fraction": 0.8349674479166667
+        }
+      },
+      "overall_passed": false
+    },
+    {
+      "run": "sensor_audit_20261109_131208_handling_ee98a3",
+      "scene": "handling",
+      "gui": true,
+      "captured": 24,
+      "server_returncode": 0,
+      "capture_and_task_checks_passed": true,
+      "shutdown_clean": true,
+      "max_rgb_depth_offset_s": 0.0,
+      "max_pose_offset_s": 0.04999999999999716,
+      "observations": {
+        "align_first/front": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 69946,
+              "bbox_xyxy": [
+                35,
+                339,
+                604,
+                479
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 22378,
+              "bbox_xyxy": [
+                207,
+                233,
+                432,
+                334
+              ]
+            }
+          },
+          "finite_depth_fraction": 0.5333333333333333
+        },
+        "align_first/roof_left": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 9849,
+              "bbox_xyxy": [
+                365,
+                277,
+                536,
+                366
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 3639,
+              "bbox_xyxy": [
+                383,
+                234,
+                475,
+                282
+              ]
+            }
+          },
+          "finite_depth_fraction": 0.5259309895833333
+        },
+        "align_first/roof_right": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 9862,
+              "bbox_xyxy": [
+                103,
+                277,
+                275,
+                366
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 3652,
+              "bbox_xyxy": [
+                164,
+                234,
+                257,
+                282
+              ]
+            }
+          },
+          "finite_depth_fraction": 0.5259309895833333
+        },
+        "align_first/fork": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 79023,
+              "bbox_xyxy": [
+                0,
+                93,
+                390,
+                331
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 3161,
+              "bbox_xyxy": [
+                208,
+                77,
+                378,
+                96
+              ]
+            }
+          },
+          "finite_depth_fraction": 0.8050032552083334
+        },
+        "lift_first_above_second_hold/front": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 640,
+              "bbox_xyxy": [
+                0,
+                168,
+                639,
+                168
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 0,
+              "bbox_xyxy": null
+            }
+          },
+          "finite_depth_fraction": 0.65
+        },
+        "lift_first_above_second_hold/roof_left": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 4586,
+              "bbox_xyxy": [
+                367,
+                229,
+                566,
+                323
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 0,
+              "bbox_xyxy": null
+            }
+          },
+          "finite_depth_fraction": 0.5212662760416666
+        },
+        "lift_first_above_second_hold/roof_right": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 4586,
+              "bbox_xyxy": [
+                73,
+                229,
+                272,
+                323
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 0,
+              "bbox_xyxy": null
+            }
+          },
+          "finite_depth_fraction": 0.5212662760416666
+        },
+        "lift_first_above_second_hold/fork": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 136477,
+              "bbox_xyxy": [
+                0,
+                119,
+                412,
+                479
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 0,
+              "bbox_xyxy": null
+            }
+          },
+          "finite_depth_fraction": 0.722001953125
+        },
+        "fine_align_stack/front": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 21946,
+              "bbox_xyxy": [
+                0,
+                200,
+                639,
+                236
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 0,
+              "bbox_xyxy": null
+            }
+          },
+          "finite_depth_fraction": 0.5776888020833333
+        },
+        "fine_align_stack/roof_left": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 5323,
+              "bbox_xyxy": [
+                366,
+                238,
+                564,
+                335
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 5158,
+              "bbox_xyxy": [
+                363,
+                308,
+                546,
+                369
+              ]
+            }
+          },
+          "finite_depth_fraction": 0.4967903645833333
+        },
+        "fine_align_stack/roof_right": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 5323,
+              "bbox_xyxy": [
+                75,
+                238,
+                273,
+                335
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 5174,
+              "bbox_xyxy": [
+                93,
+                308,
+                277,
+                369
+              ]
+            }
+          },
+          "finite_depth_fraction": 0.4967903645833333
+        },
+        "fine_align_stack/fork": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 136009,
+              "bbox_xyxy": [
+                0,
+                120,
+                412,
+                479
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 260,
+              "bbox_xyxy": [
+                0,
+                470,
+                48,
+                479
+              ]
+            }
+          },
+          "finite_depth_fraction": 0.6983203125
+        },
+        "withdraw_upper_verify/front": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 44412,
+              "bbox_xyxy": [
+                71,
+                188,
+                568,
+                282
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 0,
+              "bbox_xyxy": null
+            }
+          },
+          "finite_depth_fraction": 0.5693229166666667
+        },
+        "withdraw_upper_verify/roof_left": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 6724,
+              "bbox_xyxy": [
+                373,
+                229,
+                533,
+                292
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 1641,
+              "bbox_xyxy": [
+                369,
+                291,
+                512,
+                356
+              ]
+            }
+          },
+          "finite_depth_fraction": 0.5068717447916666
+        },
+        "withdraw_upper_verify/roof_right": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 6724,
+              "bbox_xyxy": [
+                106,
+                229,
+                266,
+                292
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 1678,
+              "bbox_xyxy": [
+                127,
+                290,
+                271,
+                356
+              ]
+            }
+          },
+          "finite_depth_fraction": 0.5068717447916666
+        },
+        "withdraw_upper_verify/fork": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 72916,
+              "bbox_xyxy": [
+                0,
+                93,
+                388,
+                311
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 29967,
+              "bbox_xyxy": [
+                0,
+                275,
+                370,
+                420
+              ]
+            }
+          },
+          "finite_depth_fraction": 0.7472591145833334
+        },
+        "lift_pair_hold/front": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 206448,
+              "bbox_xyxy": [
+                0,
+                156,
+                639,
+                479
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 0,
+              "bbox_xyxy": null
+            }
+          },
+          "finite_depth_fraction": 0.67203125
+        },
+        "lift_pair_hold/fork": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 149729,
+              "bbox_xyxy": [
+                0,
+                0,
+                520,
+                329
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 73164,
+              "bbox_xyxy": [
+                0,
+                283,
+                433,
+                479
+              ]
+            }
+          },
+          "finite_depth_fraction": 0.9219889322916667
+        },
+        "lift_pair_hold/roof_left": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 20330,
+              "bbox_xyxy": [
+                362,
+                232,
+                601,
+                351
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 2539,
+              "bbox_xyxy": [
+                360,
+                319,
+                553,
+                373
+              ]
+            }
+          },
+          "finite_depth_fraction": 0.496796875
+        },
+        "lift_pair_hold/roof_right": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 20328,
+              "bbox_xyxy": [
+                38,
+                232,
+                277,
+                351
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 2539,
+              "bbox_xyxy": [
+                86,
+                319,
+                279,
+                373
+              ]
+            }
+          },
+          "finite_depth_fraction": 0.496796875
+        },
+        "withdraw_pair_verify/front": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 134590,
+              "bbox_xyxy": [
+                24,
+                196,
+                615,
+                436
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 24720,
+              "bbox_xyxy": [
+                49,
+                434,
+                590,
+                479
+              ]
+            }
+          },
+          "finite_depth_fraction": 0.5558463541666666
+        },
+        "withdraw_pair_verify/roof_left": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 11960,
+              "bbox_xyxy": [
+                370,
+                234,
+                547,
+                325
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 5874,
+              "bbox_xyxy": [
+                366,
+                302,
+                532,
+                366
+              ]
+            }
+          },
+          "finite_depth_fraction": 0.4685286458333333
+        },
+        "withdraw_pair_verify/roof_right": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 11960,
+              "bbox_xyxy": [
+                92,
+                234,
+                269,
+                325
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 6046,
+              "bbox_xyxy": [
+                106,
+                301,
+                274,
+                366
+              ]
+            }
+          },
+          "finite_depth_fraction": 0.4685286458333333
+        },
+        "withdraw_pair_verify/fork": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 49461,
+              "bbox_xyxy": [
+                0,
+                0,
+                401,
+                129
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 64501,
+              "bbox_xyxy": [
+                0,
+                115,
+                388,
+                313
+              ]
+            }
+          },
+          "finite_depth_fraction": 0.8786490885416667
+        }
+      },
+      "overall_passed": true
+    },
+    {
+      "run": "sensor_audit_20261109_131651_field_729aa4",
+      "scene": "field",
+      "gui": true,
+      "captured": 4,
+      "server_returncode": 0,
+      "capture_and_task_checks_passed": true,
+      "shutdown_clean": true,
+      "max_rgb_depth_offset_s": 0.0,
+      "max_pose_offset_s": 0.0,
+      "observations": {
+        "field_start/front": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 0,
+              "bbox_xyxy": null
+            },
+            "bale_2": {
+              "surface_pixels": 0,
+              "bbox_xyxy": null
+            },
+            "bale_3": {
+              "surface_pixels": 2206,
+              "bbox_xyxy": [
+                476,
+                165,
+                556,
+                192
+              ]
+            },
+            "bale_4": {
+              "surface_pixels": 0,
+              "bbox_xyxy": null
+            }
+          },
+          "finite_depth_fraction": 0.6424446614583333
+        },
+        "field_start/roof_left": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 975,
+              "bbox_xyxy": [
+                609,
+                239,
+                639,
+                281
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 0,
+              "bbox_xyxy": null
+            },
+            "bale_3": {
+              "surface_pixels": 567,
+              "bbox_xyxy": [
+                502,
+                198,
+                545,
+                212
+              ]
+            },
+            "bale_4": {
+              "surface_pixels": 0,
+              "bbox_xyxy": null
+            }
+          },
+          "finite_depth_fraction": 0.5711848958333333
+        },
+        "field_start/roof_right": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 1704,
+              "bbox_xyxy": [
+                356,
+                215,
+                421,
+                245
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 387,
+              "bbox_xyxy": [
+                517,
+                200,
+                547,
+                215
+              ]
+            },
+            "bale_3": {
+              "surface_pixels": 308,
+              "bbox_xyxy": [
+                301,
+                192,
+                328,
+                203
+              ]
+            },
+            "bale_4": {
+              "surface_pixels": 18,
+              "bbox_xyxy": [
+                406,
+                186,
+                409,
+                194
+              ]
+            }
+          },
+          "finite_depth_fraction": 0.5851204427083333
+        },
+        "field_start/fork": {
+          "bales": {
+            "bale_1": {
+              "surface_pixels": 1650,
+              "bbox_xyxy": [
+                601,
+                71,
+                639,
+                130
+              ]
+            },
+            "bale_2": {
+              "surface_pixels": 0,
+              "bbox_xyxy": null
+            },
+            "bale_3": {
+              "surface_pixels": 1140,
+              "bbox_xyxy": [
+                468,
+                67,
+                525,
+                88
+              ]
+            },
+            "bale_4": {
+              "surface_pixels": 0,
+              "bbox_xyxy": null
+            }
+          },
+          "finite_depth_fraction": 0.8349674479166667
+        }
+      },
+      "overall_passed": true
+    }
+  ]
+}

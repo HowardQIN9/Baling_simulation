@@ -35,5 +35,19 @@ int main()
     "Reject nonfinite commands");
   Check(bale_sim::Valve(2)==1 && bale_sim::Valve(.03)==0,
     "Command clamp and deadband");
+  // A finite-stiffness neutral joint must resist a load step without becoming
+  // a kinematic lock. Integrate an independent 25 kg m² inertia under 500 Nm.
+  double q=0, v=0;
+  for (int i=0;i<3000;++i) {
+    const double raw=bale_sim::HoldingEffort(-q,v,0,1e6,12000);
+    const double cap=tilt.EffortLimit(raw,200e5);
+    const double effort=std::clamp(raw,-cap,cap);
+    v+=(effort+500)/25*.001;
+    q+=v*.001;
+  }
+  Check(std::abs(q-.0005)<1e-6, "Neutral spring must balance load with finite compliance");
+  Check(std::abs(v)<1e-6, "Neutral damping must settle a load step");
+  const double overload=bale_sim::HoldingEffort(.1,0,0,1e6,12000);
+  Check(overload > tilt.EffortLimit(overload,200e5), "Overload must still be pressure limited");
   std::cout << "Hydraulic flow and force checks passed\n";
 }

@@ -1,0 +1,109 @@
+{
+  "passed": true,
+  "route_completed": true,
+  "run": "/home/howard/bale_pickup_sim/Baling_simulation/runs/observation_20261109_133301_0dc1f3",
+  "evaluation": {
+    "passed": true,
+    "truth_count": 4,
+    "confirmed_count": 4,
+    "matches": [
+      {
+        "id": "M01",
+        "truth_name": "bale_3",
+        "estimated_xy": [
+          -6.020881785898272,
+          6.996232216753002
+        ],
+        "truth_xy": [
+          -6.0,
+          7.0
+        ],
+        "error_m": 0.021218981429315265,
+        "long_axis_yaw_error_deg": 0.03056850911849176,
+        "reobservations": 2,
+        "observations": 256,
+        "passes": [
+          "left_outbound",
+          "turn_top",
+          "middle_return",
+          "turn_bottom",
+          "right_revisit"
+        ]
+      },
+      {
+        "id": "M02",
+        "truth_name": "bale_1",
+        "estimated_xy": [
+          -5.9906502648201405,
+          -5.02475233557886
+        ],
+        "truth_xy": [
+          -6.0,
+          -5.0
+        ],
+        "error_m": 0.026459320938792205,
+        "long_axis_yaw_error_deg": 0.030246725576304857,
+        "reobservations": 1,
+        "observations": 191,
+        "passes": [
+          "left_outbound",
+          "turn_top",
+          "middle_return"
+        ]
+      },
+      {
+        "id": "M03",
+        "truth_name": "bale_2",
+        "estimated_xy": [
+          5.990056387351306,
+          -1.9842805442659834
+        ],
+        "truth_xy": [
+          6.0,
+          -2.0
+        ],
+        "error_m": 0.018600449485993036,
+        "long_axis_yaw_error_deg": 0.012795495781971013,
+        "reobservations": 2,
+        "observations": 266,
+        "passes": [
+          "left_outbound",
+          "turn_top",
+          "middle_return",
+          "turn_bottom",
+          "right_revisit"
+        ]
+      },
+      {
+        "id": "M04",
+        "truth_name": "bale_4",
+        "estimated_xy": [
+          5.99033329958838,
+          10.030864639528595
+        ],
+        "truth_xy": [
+          6.0,
+          10.0
+        ],
+        "error_m": 0.03234302196885931,
+        "long_axis_yaw_error_deg": 0.008581459631306994,
+        "reobservations": 2,
+        "observations": 335,
+        "passes": [
+          "left_outbound",
+          "turn_top",
+          "middle_return",
+          "turn_bottom",
+          "right_revisit"
+        ]
+      }
+    ],
+    "max_bale_motion_m": 0.0,
+    "max_error_m": 0.03234302196885931,
+    "position_rmse_m": 0.025211052281681582,
+    "acceptance": "4 confirmed unique objects, each revisited after >5 s on another pass; XY <0.30 m, long-axis yaw <10 deg; bales unmoved"
+  },
+  "perception_checks_passed": true,
+  "server_returncode": 0,
+  "task_checks_passed": true
+}

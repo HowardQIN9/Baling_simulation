@@ -102,6 +102,12 @@ class SpearGeometryTests(unittest.TestCase):
                 return tuple(int(c.findtext('surface/contact/'+key)) for key in ('category_bitmask','collide_bitmask'))
             bc,bm=masks(body); sc,sm=masks(shaft)
             self.assertEqual((bc&sm)|(sc&bm),0)
+            # Harmonic attaches mesh shapes outside ConstructSdfCollision; their
+            # explicit category can be absent and fall back to collide mask.
+            effective_sc = sm if shaft.find('geometry/mesh') is not None else sc
+            self.assertEqual((bc&sm)|(effective_sc&bm),0)
+            self.assertEqual(sc, sm)
+            self.assertEqual(bc, bm)
             self.assertNotEqual((bc&bm),0) # bale/bale contact retained
             self.assertNotEqual((sc&65535)|(65535&sm),0) # native ground retained
 
@@ -146,6 +152,9 @@ class SpearGeometryTests(unittest.TestCase):
             self.assertAlmostEqual(float(hyd.findtext('tilt/flow_lpm')),33.75)
             self.assertAlmostEqual(float(hyd.findtext('spool_time_constant')),.22)
             self.assertAlmostEqual(float(hyd.findtext('relief_pressure_bar')),200.)
+            self.assertEqual(float(hyd.findtext('tilt/neutral_p_gain')),1e6)
+            self.assertEqual(float(hyd.findtext('lift/neutral_p_gain')),2e6)
+            self.assertEqual(float(hyd.findtext('tilt/neutral_d_gain')),12000.)
 
     def test_tilt_compensation_tracks_moving_boom_without_position_lag(self):
         # With zero position error and tilt already moving correctly, the valve

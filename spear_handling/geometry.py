@@ -1,6 +1,7 @@
 """Finite spear measurements in bale coordinates; poses use xyz + wxyz."""
 import math
 from itertools import product
+from shaft_shape import radii
 
 
 def rotate(q, v):
@@ -56,7 +57,12 @@ def engagement(config, carrier, bale):
     """
     a, b, ch = (config[key] for key in ("attachment", "bale", "channel"))
     spacing = (a["frame_width"]-2*a["side_margin"])/(a["count"]-1)
-    radius = a["diameter"]/2
+    ry, rz = radii(a)
+    # Conservative full-section envelope, including the tapered nose.
+    inv = [bale[3], -bale[4], -bale[5], -bale[6]]
+    uy = rotate(inv, rotate(carrier[3:], [0.,1.,0.]))
+    uz = rotate(inv, rotate(carrier[3:], [0.,0.,1.]))
+    margins = [math.hypot(ry*uy[i], rz*uz[i]) for i in range(3)]
     half = [b["width"]/2, b["length"]/2, b["height"]/2]
     channel_z = ch["height_from_bottom"]-half[2]
     shafts = []
@@ -72,11 +78,11 @@ def engagement(config, carrier, bale):
             high = min(1., (half[0]-root[0])/dx)
             if high >= low:
                 points = [[r+t*(v-r) for r, v in zip(root, tip)] for t in (low, high)]
-                clear = all(abs(p[1]-y)+radius <= ch["width"]/2+1e-9 and
-                            abs(p[2]-channel_z)+radius <= ch["height"]/2+1e-9
+                clear = all(abs(p[1]-y)+margins[1] <= ch["width"]/2+1e-9 and
+                            abs(p[2]-channel_z)+margins[2] <= ch["height"]/2+1e-9
                             for p in points)
-                material_clear = all(abs(p[1])+radius < half[1] and
-                                     abs(p[2])+radius < half[2] for p in points)
+                material_clear = all(abs(p[1])+margins[1] < half[1] and
+                                     abs(p[2])+margins[2] < half[2] for p in points)
         shafts.append(dict(index=i, root_bale=root, tip_bale=tip,
                            depth_m=tip[0]+half[0],
                            overlap_m=segment_overlap(root, tip, half),
