@@ -1,6 +1,7 @@
 """Analyze the existing center-point 1 ms traces without starting Gazebo."""
 from collections import Counter
 import csv
+import gzip
 
 import matplotlib
 matplotlib.use("Agg")
@@ -55,6 +56,10 @@ def study(output=RESULTS):
         changes = ct[1:][np.any(valves[1:] != valves[:-1], axis=1)]
         on = cut > 1e-6
         contact = overlap > 1e-8
+        contact_file = output / "force_traces" / f"p05_center_{policy}" / "contact_points.csv.gz"
+        with gzip.open(contact_file, "rt", newline="") as stream:
+            rigid_times = {float(row["time_s"]) for row in csv.DictReader(stream)}
+        rigid = np.isin(time, sorted(rigid_times))
         # Require the first contact ramp to have passed for switches used in the mechanism check.
         off_idx = np.flatnonzero(on[:-1] & ~on[1:]) + 1
         on_idx = np.flatnonzero(~on[:-1] & on[1:]) + 1
@@ -65,8 +70,9 @@ def study(output=RESULTS):
             for label, indices in (("cut_on", on_idx), ("cut_off", off_idx)):
                 if np.any((indices > lo) & (indices <= hi)):
                     tag.append(label)
-            if np.any(contact[lo:hi] != contact[lo + 1:hi + 1]):
-                tag.append("material_contact_edge")
+            if any(np.any(signal[lo:hi] != signal[lo + 1:hi + 1])
+                   for signal in (contact, rigid)):
+                tag.append("contact_edge")
             if np.any(on[lo:hi + 1]) and np.all(on[lo:hi + 1]) and np.ptp(cut[lo:hi + 1]) > 100:
                 tag.append("cut_amplitude")
             # Controller commands are sampled at 50 Hz. These are associations within one sample.
@@ -95,6 +101,13 @@ def study(output=RESULTS):
         axes[3, col].lines[0].set_label("Bale-relative depth")
         axes[3, col].legend(fontsize=8)
         axes[0, col].set_title(f"Center {policy} · first cutting interruption while sliding")
+        zoom = axes[0, col].inset_axes([.63, .16, .32, .53])
+        edge = time[moving]
+        burst = (time >= edge - .005) & (time <= edge + .020)
+        zoom.step(1e3 * (time[burst] - edge), cut[burst], where="post", linewidth=1)
+        zoom.set(xlabel="ms from first interruption", yticks=[0, 660])
+        zoom.tick_params(labelsize=7)
+        zoom.xaxis.label.set_size(7)
         axes[3, col].set_xlabel("Window time (s)")
         slipping = (ct[-1] >= time) & (time >= ct[0]) & contact & (v > .03)
         print(policy, "jump events", len(events), dict(groups))

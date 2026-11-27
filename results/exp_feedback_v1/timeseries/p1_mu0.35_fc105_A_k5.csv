@@ -1,0 +1,1 @@
+time_s,vehicle_advance_m,bale_displacement_m,depth_m,spear_angle_deg,arm_angle_deg,axial_force_on_spear_n,fn_ground_truth_n,fn_cylinder_n,ground_normal_n,lift_effort_nm,lift_pressure_bar,lift_valve,tilt_valve,drive_command_m_s,bottom_height_m,state,cutting_n,tine_friction_n,wall_normal_n,shaft_overlap_m
