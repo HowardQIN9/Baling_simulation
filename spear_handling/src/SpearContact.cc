@@ -3,7 +3,10 @@
 #include "EmbeddedSpear.hh"
 #include <algorithm>
 #include <cmath>
+#include <fstream>
+#include <iomanip>
 #include <map>
+#include <stdexcept>
 #include <string>
 #include <vector>
 #include <gz/common/Console.hh>
@@ -34,6 +37,7 @@ class SpearContact final : public gz::sim::System,
   gz::transport::Node::Publisher posePub;
   gz::transport::Node::Publisher groundPub;
   gz::sim::Entity measuredBaleCollision=gz::sim::kNullEntity;
+  std::ofstream forceSteps, contactPoints;
   std::map<std::string, gz::sim::Entity> measuredEntities;
   double bg=.4,bs=.3,bb=.4,depth=1.2192,length=1.,rootX=.1,rootZ=.15;
   double baleLength=2.4384,baleHeight=.9144,spacing=.5666667;
@@ -66,6 +70,19 @@ class SpearContact final : public gz::sim::System,
     if (sdf->Get<bool>("feedback_v1_telemetry", false).first) {
       telemetryPeriod = .02;
       groundPub=node.Advertise<gz::msgs::Double_V>("/feedback_v1/ground_force");
+    }
+    const auto forceLog=sdf->Get<std::string>("feedback_v1_force_log", "").first;
+    if(!forceLog.empty()) {
+      forceSteps.open(forceLog+"/force_steps.csv");
+      contactPoints.open(forceLog+"/contact_points.csv");
+      if(!forceSteps || !contactPoints)
+        throw std::runtime_error("Cannot open feedback force logs in "+forceLog);
+      forceSteps << std::setprecision(15)
+          << "time_s,bale_x_m,bale_vx_m_s,material_fx_n,material_fy_n,material_fz_n,"
+             "axial_n,cutting_n,wall_normal_n,overlap_m\n";
+      contactPoints << std::setprecision(15)
+          << "time_s,collision_1,collision_2,bale_is_1,kind,px_m,py_m,pz_m,"
+             "body1_fx_n,body1_fy_n,body1_fz_n,body2_fx_n,body2_fy_n,body2_fz_n\n";
     }
     if(material) {
       materialParameters.samples=sdf->Get<int>("material_samples");
@@ -254,6 +271,7 @@ class SpearContact final : public gz::sim::System,
   public: void PostUpdate(const gz::sim::UpdateInfo &info,
                           const gz::sim::EntityComponentManager &ecm) override {
     if(info.paused) return;
+    if(forceSteps.is_open()) LogBaleForces(std::chrono::duration<double>(info.simTime).count(),ecm);
     elapsed+=std::chrono::duration<double>(info.dt).count();
     if(elapsed<telemetryPeriod && (!groundPub || elapsed+1e-9<telemetryPeriod)) return;
     elapsed=0;
@@ -301,6 +319,46 @@ class SpearContact final : public gz::sim::System,
       p->mutable_orientation()->set_z(wp.Rot().Z());
     }
     posePub.Publish(poses);
+  }
+
+  private: void LogBaleForces(double now, const gz::sim::EntityComponentManager &ecm) {
+    const auto baleEntity=measuredEntities.find("bale_1");
+    if(baleEntity==measuredEntities.end()) return;
+    const gz::sim::Link bale(baleEntity->second);
+    const auto pose=bale.WorldPose(ecm);
+    const auto velocity=bale.WorldLinearVelocity(ecm);
+    if(!pose || !velocity) return;
+    const auto entry=materialStates.find(baleEntity->second);
+    forceSteps << now << ',' << pose->Pos().X() << ',' << velocity->X();
+    if(entry==materialStates.end())
+      forceSteps << ",0,0,0,0,0,0,0\n";
+    else {
+      const auto &values=entry->second;
+      for(const auto index:{2,3,4,13,16,14,1}) forceSteps << ',' << values[index];
+      forceSteps << '\n';
+    }
+    const auto *data=ecm.Component<gz::sim::components::ContactSensorData>(measuredBaleCollision);
+    if(!data) return;
+    for(const auto &contact:data->Data().contact()) {
+      const auto first=contact.collision1().id(), second=contact.collision2().id();
+      const bool baleIsFirst=first==measuredBaleCollision;
+      const auto other=baleIsFirst ? second : first;
+      const auto kind=kinds.find(other);
+      const char *label=kind==kinds.end() ? "other" :
+          kind->second==Ground ? "ground" : kind->second==Spear ? "shaft" : "other";
+      const auto firstName=gz::sim::scopedName(first,ecm,"::");
+      const auto secondName=gz::sim::scopedName(second,ecm,"::");
+      for(int i=0;i<contact.wrench_size();++i) {
+        const auto &wrench=contact.wrench(i);
+        const auto point=i<contact.position_size() ? contact.position(i) : gz::msgs::Vector3d{};
+        contactPoints << now << ',' << firstName << ',' << secondName << ','
+                      << baleIsFirst << ',' << label << ',' << point.x() << ',' << point.y() << ','
+                      << point.z();
+        for(const auto *force:{&wrench.body_1_wrench().force(),&wrench.body_2_wrench().force()})
+          contactPoints << ',' << force->x() << ',' << force->y() << ',' << force->z();
+        contactPoints << '\n';
+      }
+    }
   }
 };
 }

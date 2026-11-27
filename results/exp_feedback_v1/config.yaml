@@ -7,9 +7,12 @@ fixed:
   shallow_depth_m: 0.1
   added_load_n: 1000.0
   lift_clearance_m: 0.2
+  lift_command_stop_m: 0.25
   hold_s: 3.0
   push_limit_m: 0.6
   budget_s: 180.0
+startup_timeout_s: 60
+startup_retries: 2
 phase0:
   seed: 16525
   center_ground_mu: 0.25

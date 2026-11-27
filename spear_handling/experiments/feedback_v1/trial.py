@@ -28,7 +28,8 @@ FIELDS = ("time_s", "vehicle_advance_m", "bale_displacement_m", "depth_m",
           "spear_angle_deg", "arm_angle_deg", "axial_force_on_spear_n",
           "fn_ground_truth_n", "fn_cylinder_n", "ground_normal_n",
           "lift_effort_nm", "lift_pressure_bar", "lift_valve", "tilt_valve",
-          "drive_command_m_s", "bottom_height_m", "state")
+          "drive_command_m_s", "bottom_height_m", "state", "cutting_n",
+          "tine_friction_n", "wall_normal_n", "shaft_overlap_m")
 
 
 def make_world(config, run, path):
@@ -43,6 +44,8 @@ def make_world(config, run, path):
     world.remove(world.find("model[@name='bale_2']"))
     plugin = world.find("plugin[@name='spear_handling::SpearContact']")
     ET.SubElement(plugin, "feedback_v1_telemetry").text = "true"
+    if run.get("force_logging"):
+        ET.SubElement(plugin, "feedback_v1_force_log").text = str(path.parent.resolve())
     tree.write(path, encoding="unicode")
     tractor = world.find("model[@name='simple_tractor']")
     frames = resolve_frames(tractor)
@@ -87,17 +90,24 @@ def measure(config, run, path, writer, report):
     with (path / "server.log").open("w") as log:
         server = subprocess.Popen(cmd, stdout=log, stderr=log, start_new_session=True)
         try:
-            deadline = time.monotonic() + 60
+            deadline = time.monotonic() + config.get("startup_timeout_s", 60)
             while time.monotonic() < deadline:
-                states, poses, now, _ = telemetry.snapshot()
+                states, poses, now, received = telemetry.snapshot()
                 if server.poll() is not None:
                     raise RuntimeError("Gazebo exited during startup. See server.log.")
-                if (now is not None and {"lift", "tilt", "material", "ground"} <= states.keys()
-                        and all(pub.has_connections() for pub in [drive, *valves])):
+                missing = {"lift", "tilt", "material", "ground"} - states.keys()
+                missing |= {"attachment_carrier", "bale_1", "simple_tractor"} - poses.keys()
+                if now is None or time.monotonic() - received > 2.:
+                    missing.add("fresh pose")
+                for name, publisher in zip(("drive", "lift valve", "tilt valve"), [drive, *valves]):
+                    if not publisher.has_connections():
+                        missing.add(name + " connection")
+                if not missing:
                     break
                 time.sleep(.01)
             else:
-                raise RuntimeError(f"Startup timeout. Available telemetry: {list(states)}")
+                report["startup_timeout"] = True
+                raise RuntimeError(f"Startup timeout. Missing: {sorted(missing)}")
             return control(config, run, model, (dx, dz, gravity, lower, pressure_limit),
                            telemetry, server, command, writer, report)
         finally:
@@ -120,9 +130,9 @@ def control(config, run, model, geometry, telemetry, server, command, writer, re
     weight = run["bale_mass"] * gravity
     attachment = model["attachment"]
     target = fixed["target_depth_m"]
-    resistance = run["run_id"].startswith(("p0_resistance", "p0_lift_check"))
+    resistance = run["run_id"].startswith(("p0_resistance", "p0_lift_check", "p05_resistance"))
     required_depth = target if resistance else target - fixed["depth_tolerance_m"]
-    lift_command_stop = run.get("lift_command_stop_m", fixed["lift_clearance_m"] + .005)
+    lift_command_stop = run.get("lift_command_stop_m", fixed["lift_command_stop_m"])
     state = "align"
     contact_time = last = previous_x = started = None
     baseline_efforts, recent_loads, progress = deque(maxlen=10), deque(maxlen=10), deque()
@@ -201,7 +211,8 @@ def control(config, run, model, geometry, telemetry, server, command, writer, re
                 report["last_stall_s"] = t
             writer.writerow(dict(zip(FIELDS, (round(t, 6), advance, push, depth, degrees,
                 math.degrees(q), -material[14], truth, cylinder, ground, effort, pressure,
-                boom, tilt, current_speed, bottom, state))))
+                boom, tilt, current_speed, bottom, state, material[16],
+                material[14] - material[16], material[15], material[2]))))
             report.update(final_depth_m=depth, vehicle_advance_m=advance,
                           max_bale_disp_m=max(report["max_bale_disp_m"], push),
                           max_depth_m=max(report.get("max_depth_m", depth), depth),

@@ -2,6 +2,7 @@
 import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import csv
+import gzip
 import json
 import os
 from pathlib import Path
@@ -24,7 +25,8 @@ COLUMNS = ("run_id", "phase", "policy", "seed", "mu_g", "f_cut_per_tine", "bale_
            "spear_angle_max_dev_deg", "n_reoperations", "wall_time_s", "git_commit",
            "reason", "max_depth_m", "depth_before_lift_m", "press_before_n",
            "press_threshold_n", "press_increment_n", "press_after_neutral_n",
-           "press_start_depth_m", "precontact_ground_normal_n", "lift_command_stop_m")
+           "press_start_depth_m", "precontact_ground_normal_n", "lift_command_stop_m",
+           "startup_retries", "startup_timeout_notes", "force_logging")
 
 
 def phase0(config, commit):
@@ -42,7 +44,7 @@ def phase0(config, commit):
     ]
 
 
-def run_worker(row, output, config_path):
+def run_attempt(row, config_path):
     directory = ROOT / "runs" / "feedback_v1" / row["run_id"] / uuid.uuid4().hex[:8]
     directory.mkdir(parents=True)
     inputs = directory / "trial.json"
@@ -53,12 +55,6 @@ def run_worker(row, output, config_path):
         process = subprocess.run([sys.executable, "-B", str(Path(__file__).with_name("trial.py")),
                                   str(config_path), str(inputs), str(directory)],
                                  env=env, stdout=log, stderr=log)
-    trace = directory / "timeseries.csv"
-    if trace.exists():
-        destination = output / "timeseries" / (row["run_id"] + ".csv")
-        temporary = destination.with_suffix(".tmp")
-        shutil.copyfile(trace, temporary)
-        temporary.replace(destination)
     result = directory / "result.json"
     if result.exists() and process.returncode == 0:
         report = json.loads(result.read_text())
@@ -67,6 +63,36 @@ def run_worker(row, output, config_path):
     else:
         report = dict(row, outcome="sim_error", wall_time_s=time.monotonic() - start,
                       reason=f"Worker exited {process.returncode}. See {directory.relative_to(ROOT)}.")
+    return report, directory
+
+
+def run_worker(row, output, config_path, retry_limit):
+    start = time.monotonic()
+    timeouts = []
+    for retries in range(retry_limit + 1):
+        report, directory = run_attempt(row, config_path)
+        if not report.get("startup_timeout"):
+            break
+        timeouts.append(f"{directory.name}: {report['reason']}")
+    report.update(startup_retries=retries, startup_timeout_notes=" | ".join(timeouts),
+                  wall_time_s=time.monotonic() - start)
+    trace = directory / "timeseries.csv"
+    if trace.exists():
+        destination = output / "timeseries" / (row["run_id"] + ".csv")
+        temporary = destination.with_suffix(".tmp")
+        shutil.copyfile(trace, temporary)
+        temporary.replace(destination)
+    if row.get("force_logging"):
+        force_dir = output / "force_traces" / row["run_id"]
+        force_dir.mkdir(parents=True, exist_ok=True)
+        for name in ("force_steps.csv", "contact_points.csv"):
+            source = directory / name
+            if source.exists():
+                destination = force_dir / (name + ".gz")
+                temporary = destination.with_suffix(".tmp")
+                with source.open("rb") as raw, gzip.open(temporary, "wb") as compressed:
+                    shutil.copyfileobj(raw, compressed)
+                temporary.replace(destination)
     return report
 
 
@@ -77,6 +103,8 @@ def main():
     parser.add_argument("--run-id", action="append", help="Select specific Phase 0 run IDs")
     parser.add_argument("--diagnostics", action="store_true",
                         help="Repeat the failed A startup and check pickup clearance margin")
+    parser.add_argument("--force-diagnostic", action="store_true",
+                        help="Run only the Phase 0.5 force measurements")
     args = parser.parse_args()
     output = args.output.resolve()
     config_path = output / "config.yaml"
@@ -90,6 +118,15 @@ def main():
             dict(by_id["p0_resistance_165"], run_id="p0_lift_check_165", lift_command_stop_m=.25),
             dict(by_id["p0_center_B"], run_id="p0_center_B_matched"),
         ])
+    if args.force_diagnostic:
+        rows = [
+            dict(row, phase=0.5, force_logging=True, run_id=row["run_id"].replace("p0_", "p05_"))
+            for row in rows
+            if row["run_id"] in ("p0_center_A", "p0_center_B")
+            or row["run_id"].startswith("p0_resistance")
+        ]
+    for row in rows:
+        row.setdefault("lift_command_stop_m", config["fixed"]["lift_command_stop_m"])
     if args.run_id:
         unknown = set(args.run_id) - {row["run_id"] for row in rows}
         if unknown:
@@ -103,7 +140,7 @@ def main():
         fcntl.flock(stream, fcntl.LOCK_EX)
         stream.seek(0)
         completed = {row["run_id"] for row in csv.DictReader(stream)}
-        writer = csv.DictWriter(stream, fieldnames=COLUMNS, extrasaction="ignore")
+        writer = csv.DictWriter(stream, fieldnames=COLUMNS, extrasaction="ignore", lineterminator="\n")
         if completed:
             stream.seek(0)
             if tuple(csv.DictReader(stream).fieldnames) != COLUMNS:
@@ -113,7 +150,8 @@ def main():
             writer.writeheader()
             stream.flush()
         with ThreadPoolExecutor(max_workers=args.workers) as workers:
-            pending = {workers.submit(run_worker, row, output, config_path): row
+            pending = {workers.submit(run_worker, row, output, config_path,
+                                      config.get("startup_retries", 2)): row
                        for row in rows if row["run_id"] not in completed}
             for future in as_completed(pending):
                 row = pending[future]
