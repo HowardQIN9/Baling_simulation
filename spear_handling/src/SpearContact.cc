@@ -334,7 +334,8 @@ class SpearContact final : public gz::sim::System,
       forceSteps << ",0,0,0,0,0,0,0\n";
     else {
       const auto &values=entry->second;
-      for(const auto index:{2,3,4,13,16,14,1}) forceSteps << ',' << values[index];
+      // The transport packet prepends sim time to this vector.
+      for(const auto index:{2,3,4,12,15,13,1}) forceSteps << ',' << values.at(index);
       forceSteps << '\n';
     }
     const auto *data=ecm.Component<gz::sim::components::ContactSensorData>(measuredBaleCollision);

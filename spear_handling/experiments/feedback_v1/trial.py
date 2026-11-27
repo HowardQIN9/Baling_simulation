@@ -31,6 +31,11 @@ FIELDS = ("time_s", "vehicle_advance_m", "bale_displacement_m", "depth_m",
           "drive_command_m_s", "bottom_height_m", "state", "cutting_n",
           "tine_friction_n", "wall_normal_n", "shaft_overlap_m")
 
+# /spear/material/bale_1 starts with the timestamp and entity ID.
+SIGNED_AXIAL = 13
+WALL_NORMAL = 14
+CUTTING = 16
+
 
 def make_world(config, run, path):
     model = json.loads(json.dumps(config["model"]))
@@ -210,9 +215,9 @@ def control(config, run, model, geometry, telemetry, server, command, writer, re
             if t > 5. and advance - progress[0][1] >= .05 and depth - progress[0][2] < .01:
                 report["last_stall_s"] = t
             writer.writerow(dict(zip(FIELDS, (round(t, 6), advance, push, depth, degrees,
-                math.degrees(q), -material[14], truth, cylinder, ground, effort, pressure,
-                boom, tilt, current_speed, bottom, state, material[16],
-                material[14] - material[16], material[15], material[2]))))
+                math.degrees(q), -material[SIGNED_AXIAL], truth, cylinder, ground, effort, pressure,
+                boom, tilt, current_speed, bottom, state, material[CUTTING],
+                material[SIGNED_AXIAL] - material[CUTTING], material[WALL_NORMAL], material[2]))))
             report.update(final_depth_m=depth, vehicle_advance_m=advance,
                           max_bale_disp_m=max(report["max_bale_disp_m"], push),
                           max_depth_m=max(report.get("max_depth_m", depth), depth),
