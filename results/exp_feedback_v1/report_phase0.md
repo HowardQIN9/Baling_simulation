@@ -1,5 +1,7 @@
 # EXP_FEEDBACK_V1 · Phase 0
 
+> Phase 0.5 found that the historical `axial_force_on_spear_n` column read the compressive wall-normal load field. Use the corrected force and resistance measurements in [report_phase0_5.md](report_phase0_5.md). The original outcomes, depth, displacement and ground-reaction measurements retain their original meanings.
+
 Phase 0 checks repeatability, whether each action can execute, and whether the simulation can measure the forces needed for the prediction. Phase 1 requires approval after review.
 
 ## Repository mapping
@@ -55,20 +57,20 @@ For corrected B, the cylinder estimate had 113 N RMSE and −23 N mean error dur
 
 ### Resistance and lift verification
 
-| Cutting force (N/tine) | Mean measured R across all four tines (N) | Peak sampled resistance in the interval (N) |
+| Cutting force (N/tine) | Mean wall-normal load across all four tines (N) | Peak sampled wall-normal load in the interval (N) |
 | ---: | ---: | ---: |
 | 105 | 42.8 | 51.4 |
 | 165 | 90.9 | 138.4 |
 | 225 | 97.9 | 117.0 |
 
-At μ_g = 2.0, the bale had zero recorded forward displacement through the first crossing of 0.60 m in each resistance trial. R uses the signed axial material force on all shafts, with the sign reversed so that positive means resistance. The material model applies its cutting term on fresh material entry. These means describe the logged depth interval, including samples with no cutting contribution.
+At μ_g = 2.0, the bale had zero recorded forward displacement through the first crossing of 0.60 m in each resistance trial. The original table labeled the measured compressive load as axial resistance. Phase 0.5 measured axial resistance and its cutting and friction components directly.
 
 All three original resistance trials subsequently reached lift and crossed below 0.20 m during the neutral hold. The check recorded them as `drop_after_lift`; at termination the bottoms were 0.1994–0.2000 m above ground. A supplemental run with the existing standalone pickup's 0.25 m valve-neutral transition passed the 0.20 m, 3 s hold in 13.34 s from first contact, with a minimum logged hold clearance of 0.250 m. Use this result when reviewing the lift command target for Phase 1.
 
-At the center point, the static formula with measured R = 90.9 N gives holding forces of 735 N for A and 985 N after nominal B pressing. It predicts sufficient ground hold for both, while both runs actually reached the push limit. B's sampled shaft resistance peaked at 1,654 N after pressing. A's sampled shaft resistance peaked at 129 N. The A result still needs explanation. Treat the equation as a prediction to evaluate against the grid, with the disparity explicitly tracked.
+At the center point, the static formula gives nominal holding forces of 735 N for A and 985 N after B pressing. The 1,654 N recorded for B and 129 N for A were the peak compressive wall-normal loads. See Phase 0.5 for the corrected force balance and resistance.
 
 - [Center-point depth, displacement, advance and load](figures/phase0_center.png)
-- [Axial resistance versus depth](figures/phase0_resistance.png)
+- [Historical wall-normal load versus depth](figures/phase0_resistance.png)
 
 ## Replay
 

@@ -57,11 +57,11 @@ def main(output=RESULTS):
         increasing = np.r_[True, depth[1:] > np.maximum.accumulate(depth)[:-1]] if len(depth) else []
         if len(depth) and depth[0] <= .10 and depth.max() >= .60:
             samples = np.linspace(.10, .60, 501)
-            resistance = np.interp(samples, depth[increasing], force[increasing]).mean()
-            print(f"{cut} N/tine: R = {resistance:.1f} N (depth weighted)")
+            mean = np.interp(samples, depth[increasing], force[increasing]).mean()
+            print(f"{cut} N/tine: historical wall-normal mean = {mean:.1f} N (depth weighted)")
         else:
             print(f"{cut} N/tine: incomplete 0.10–0.60 m coverage")
-    ax.set(xlabel="Relative depth (m)", ylabel="Signed axial resistance across all tines (N)")
+    ax.set(xlabel="Relative depth (m)", ylabel="Historical compressive wall-normal load (N)")
     ax.axvspan(.10, .60, color="grey", alpha=.12)
     ax.grid(alpha=.25)
     ax.legend()

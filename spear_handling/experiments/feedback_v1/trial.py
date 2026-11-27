@@ -312,7 +312,7 @@ def main():
     start = time.monotonic()
     trace = args.output / "timeseries.csv"
     with trace.open("w", newline="", buffering=1) as stream:
-        writer = csv.DictWriter(stream, fieldnames=FIELDS)
+        writer = csv.DictWriter(stream, fieldnames=FIELDS, lineterminator="\n")
         writer.writeheader()
         try:
             outcome, reason = measure(config, run, args.output, writer, report)

@@ -126,3 +126,11 @@ assumptions:
   to test clearance margin. Its 0.20 m, 3 s success criterion is unchanged.
 - Estimate the resistance mean by interpolating first-passage samples onto 501
   equally spaced depths including 0.10 m and 0.60 m.
+- Phase 0.5 uses the Phase 0 seed, repeats A and B at the center point, and repeats
+  all three high-friction resistance runs with an opt-in 1 ms force log.
+- Phase 0.5 defines forward sliding for the friction summary as bale X speed
+  above 0.03 m/s, ground normal above 500 N, and positive shaft overlap.
+- With the Phase 0.5 controller, the lift valve returns to neutral at 0.25 m.
+  The success criterion stays at least 0.20 m throughout a 3 s hold.
+- A startup timeout permits up to two retries with the same inputs and a new
+  Gazebo process and transport partition on each attempt.
