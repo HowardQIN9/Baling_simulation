@@ -1,6 +1,6 @@
 # EXP_FEEDBACK_V1 · Phase 0
 
-> Phase 0.5 found that the historical `axial_force_on_spear_n` column read the compressive wall-normal load field. Use the corrected force and resistance measurements in [report_phase0_5.md](report_phase0_5.md). The original outcomes, depth, displacement and ground-reaction measurements retain their original meanings.
+> Phase 0.5 found that the historical `axial_force_on_spear_n` column read the compressive wall-normal load field. The 43–98 N resistance values and the 1,654 N B peak were both wall-normal readings. Use the corrected force and resistance measurements in [report_phase0_5.md](report_phase0_5.md). The original outcomes, depth, displacement and ground-reaction measurements retain their original meanings.
 
 Phase 0 checks repeatability, whether each action can execute, and whether the simulation can measure the forces needed for the prediction. Phase 1 requires approval after review.
 
