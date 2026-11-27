@@ -1,0 +1,309 @@
+"""One headless Phase 0 trial using the repository's generated loader world."""
+import argparse
+import csv
+import json
+import math
+import os
+from pathlib import Path
+import signal
+import subprocess
+import sys
+import time
+import xml.etree.ElementTree as ET
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "spear_handling"))
+sys.path.insert(0, str(ROOT))
+
+from generate import generate
+from geometry import bale_attitude, engagement, rotate, transform
+from insertion_experiment import StableWindow, approach_speed, boom_jacobian, clip
+from loader_model.geometry import resolve_frames
+from validate import Telemetry, tilt_tracking_command
+
+
+FIELDS = ("time_s", "vehicle_advance_m", "bale_displacement_m", "depth_m",
+          "spear_angle_deg", "arm_angle_deg", "axial_force_on_spear_n",
+          "fn_ground_truth_n", "fn_cylinder_n", "ground_normal_n",
+          "lift_effort_nm", "lift_pressure_bar", "lift_valve", "tilt_valve",
+          "drive_command_m_s", "bottom_height_m", "state")
+
+
+def make_world(config, run, path):
+    model = json.loads(json.dumps(config["model"]))
+    model["friction"]["bale_ground"] = run["mu_g"]
+    model["interaction"]["cutting_force"] = run["f_cut_per_tine"]
+    model["test"]["bale_y"] += run["pert_lateral_m"]
+    model["bale"]["mass"] = run["bale_mass"]
+    generate(model, path)
+    tree = ET.parse(path)
+    world = tree.getroot().find("world")
+    world.remove(world.find("model[@name='bale_2']"))
+    plugin = world.find("plugin[@name='spear_handling::SpearContact']")
+    ET.SubElement(plugin, "feedback_v1_telemetry").text = "true"
+    tree.write(path, encoding="unicode")
+    tractor = world.find("model[@name='simple_tractor']")
+    frames = resolve_frames(tractor)
+    arm = frames["attachment_carrier"][:3, 3] - frames["loader_boom"][:3, 3]
+    gravity = abs(float(world.findtext("gravity", "0 0 -9.8").split()[2]))
+    hydraulic = tractor.find("plugin[@name='bale_sim::LoaderHydraulics']")
+    relief = float(hydraulic.findtext("relief_pressure_bar"))
+    lift = hydraulic.find("lift")
+    return model, float(arm[0]), float(arm[2]), gravity, float(lift.findtext("lower")), relief
+
+
+def measure(config, run, path, writer, report):
+    from gz.msgs10.double_pb2 import Double
+    from gz.msgs10.double_v_pb2 import Double_V
+    from gz.msgs10.pose_v_pb2 import Pose_V
+    from gz.msgs10.twist_pb2 import Twist
+    from gz.transport13 import Node
+
+    model, dx, dz, gravity, lower, pressure_limit = make_world(config, run, path / "world.sdf")
+    fixed = config["fixed"]
+    node = Node()
+    telemetry = Telemetry()
+
+    node.subscribe(Pose_V, "/spear/world_poses", telemetry.pose)
+    for key, topic in (("lift", "/tractor/loader/lift/state"),
+                       ("tilt", "/tractor/loader/tilt/state"),
+                       ("material", "/spear/material/bale_1"),
+                       ("ground", "/feedback_v1/ground_force")):
+        node.subscribe(Double_V, topic, lambda msg, name=key: telemetry.state(name, msg))
+    valves = [node.advertise(f"/tractor/loader/{key}/valve", Double) for key in ("lift", "tilt")]
+    drive = node.advertise("/model/simple_tractor/cmd_vel", Twist)
+
+    def command(speed=0., boom=0., tilt=0.):
+        drive_message = Twist()
+        drive_message.linear.x = speed
+        drive.publish(drive_message)
+        for publisher, value in zip(valves, (boom, tilt)):
+            publisher.publish(Double(data=value))
+
+    cmd = ["gz", "sim", "-v", "3", "-r", "-s", "--seed", str(run["seed"]),
+           "--physics-engine", "gz-physics-dartsim-plugin", str(path / "world.sdf")]
+    with (path / "server.log").open("w") as log:
+        server = subprocess.Popen(cmd, stdout=log, stderr=log, start_new_session=True)
+        try:
+            deadline = time.monotonic() + 60
+            while time.monotonic() < deadline:
+                states, poses, now, _ = telemetry.snapshot()
+                if server.poll() is not None:
+                    raise RuntimeError("Gazebo exited during startup. See server.log.")
+                if (now is not None and {"lift", "tilt", "material", "ground"} <= states.keys()
+                        and all(pub.has_connections() for pub in [drive, *valves])):
+                    break
+                time.sleep(.01)
+            else:
+                raise RuntimeError(f"Startup timeout. Available telemetry: {list(states)}")
+            return control(config, run, model, (dx, dz, gravity, lower, pressure_limit),
+                           telemetry, server, command, writer, report)
+        finally:
+            command()
+            if server.poll() is None:
+                os.killpg(server.pid, signal.SIGINT)
+                try:
+                    server.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    os.killpg(server.pid, signal.SIGKILL)
+                    server.wait()
+
+
+def control(config, run, model, geometry, telemetry, server, command, writer, report):
+    from collections import deque
+    dx, dz, gravity, lower, pressure_limit = geometry
+    fixed = config["fixed"]
+    height = model["bale"]["height"] * fixed["height_fraction"] + run["pert_height_m"]
+    angle = math.radians(fixed["angle_deg"] + run["pert_angle_deg"])
+    weight = run["bale_mass"] * gravity
+    attachment = model["attachment"]
+    target = fixed["target_depth_m"]
+    resistance = run["run_id"].startswith("p0_resistance")
+    required_depth = target if resistance else target - fixed["depth_tolerance_m"]
+    state = "align"
+    contact_time = last = previous_x = started = None
+    baseline_efforts, recent_loads, progress = deque(maxlen=10), deque(maxlen=10), deque()
+    aligned, stopped = StableWindow(1.), StableWindow(1.)
+    angle_sum = 0.
+    angle_count = 0
+    current_speed = boom = tilt = 0.
+    hold_start = press_baseline = None
+    ground_valid = False
+    deadline = time.monotonic() + 480
+    report.update(n_reoperations=0, reached_shallow=False, max_bale_disp_m=0.)
+    while True:
+        states, poses, now, received = telemetry.snapshot()
+        if server.poll() is not None or time.monotonic() - received > 4 or time.monotonic() > deadline:
+            raise RuntimeError("Gazebo stopped or telemetry timed out")
+        if now == last or any(abs(states[key][0] - now) > .001 for key in ("ground", "material")):
+            time.sleep(.001)
+            continue
+        carrier, bale, tractor = (poses[key] for key in ("attachment_carrier", "bale_1", "simple_tractor"))
+        x = tractor[0]
+        dt = now - last if last is not None else 0.
+        speed = abs(x - previous_x) / dt if dt > 0 else 0.
+        previous_x, last = x, now
+        if started is None:
+            started = now
+        tip = transform(carrier, [attachment["root_x"] + attachment["spear_length"],
+                                  0., attachment["root_z"]])
+        axis = rotate(carrier[3:], [1., 0., 0.])
+        actual_angle = math.atan2(axis[2], math.hypot(axis[0], axis[1]))
+        sample = engagement(model, carrier, bale)
+        depth = sample["depth_m"]
+        attitude = bale_attitude(model, bale)
+        bottom = attitude["bottom_height_m"]
+        ground = states["ground"][1]
+        q, qdot, _, effort, pressure = states["lift"][:5]
+        material = states["material"]
+        if not all(math.isfinite(value) for value in (now, depth, ground, q, effort, pressure, *tractor, *bale)):
+            raise RuntimeError("Non-finite state")
+        if state == "align":
+            if abs(ground - weight) < .20 * weight:
+                ground_valid = True
+            report["precontact_ground_normal_n"] = ground
+            if aligned.update(now, abs(tip[2] - height) < .006 and abs(actual_angle - angle) < .008):
+                if not ground_valid:
+                    raise RuntimeError(f"Ground wrench did not reproduce bale weight: {ground:.1f} N vs {weight:.1f} N")
+                state = "approach"
+            elif now - started > 35.:
+                return "safety_limit", "Initial alignment did not converge"
+        if state == "approach" and material[2] > 0.:
+            contact_time, contact_x, initial_bale_x = now, x, bale[0]
+            effort_baseline = sum(baseline_efforts) / len(baseline_efforts) if baseline_efforts else effort
+            report["contact_time_sim_s"] = now
+            state = "insert"
+        elif state == "approach":
+            baseline_efforts.append(effort)
+            if now - started > 60.:
+                return "sim_error", "Vehicle did not reach first material contact"
+
+        if contact_time is not None:
+            t = now - contact_time
+            push, advance = bale[0] - initial_bale_x, x - contact_x
+            truth = ground - weight
+            # Estimate vertical increment from equivalent joint torque and horizontal lever.
+            lever = boom_jacobian(dx, dz, q, 0.) + (attachment["root_x"] +
+                    attachment["spear_length"] - target / 2) * axis[0] - attachment["root_z"] * axis[2]
+            cylinder = (effort_baseline - effort) / lever
+            recent_loads.append(truth)
+            mean_load = sum(recent_loads) / len(recent_loads)
+            degrees = math.degrees(actual_angle)
+            angle_sum += degrees
+            angle_count += 1
+            progress.append((t, advance, depth))
+            while len(progress) > 1 and progress[1][0] <= t - 5.:
+                progress.popleft()
+            if t > 5. and advance - progress[0][1] >= .05 and depth - progress[0][2] < .01:
+                report["last_stall_s"] = t
+            writer.writerow(dict(zip(FIELDS, (round(t, 6), advance, push, depth, degrees,
+                math.degrees(q), -material[14], truth, cylinder, ground, effort, pressure,
+                boom, tilt, current_speed, bottom, state))))
+            report.update(final_depth_m=depth, vehicle_advance_m=advance,
+                          max_bale_disp_m=max(report["max_bale_disp_m"], push),
+                          max_depth_m=max(report.get("max_depth_m", depth), depth),
+                          peak_fn_ground_truth_n=max(report.get("peak_fn_ground_truth_n", truth), truth),
+                          peak_fn_cylinder_n=max(report.get("peak_fn_cylinder_n", cylinder), cylinder),
+                          spear_angle_mean_deg=angle_sum / angle_count,
+                          spear_angle_max_dev_deg=max(report.get("spear_angle_max_dev_deg", 0.),
+                                                      abs(degrees - math.degrees(angle))))
+            if run["policy"] == "B" and depth >= fixed["shallow_depth_m"]:
+                report["reached_shallow"] = True
+            if push > fixed["push_limit_m"]:
+                return "push_limit", "Bale exceeded allowed forward displacement"
+            lifting = state in ("lift", "hold")
+            if attitude["tilt_deg"] > (20. if lifting else 10.) or (not lifting and bottom > .08):
+                return "safety_limit", "Bale tilt or unintended lift guard"
+            if lifting and (sample["min_overlap_m"] < .25 or (state == "hold" and bottom < .20)):
+                return "drop_after_lift", "Payload lost engagement or clearance"
+            if state == "hold" and t - hold_start >= fixed["hold_s"]:
+                report["time_to_success_s"] = t
+                return "success", "Insertion and lift hold passed"
+            if t >= fixed["budget_s"]:
+                if run["policy"] == "B" and not report["reached_shallow"]:
+                    return "no_shallow", "Time expired below shallow depth"
+                stalled = state == "insert" and t - report.get("last_stall_s", -10.) < .10
+                return ("stalled" if stalled else "timeout"), "First-contact time budget expired"
+            if state == "insert":
+                if run["policy"] == "B" and press_baseline is None and report["reached_shallow"]:
+                    state = "brake_shallow"
+                elif depth >= required_depth:
+                    report["depth_before_lift_m"] = depth
+                    state = "brake_lift"
+                    stopped = StableWindow(1.)
+            elif state == "brake_shallow" and stopped.update(now, speed < .01 and current_speed < .005):
+                press_baseline = mean_load
+                report["press_before_n"] = press_baseline
+                report["press_start_depth_m"] = depth
+                report["n_reoperations"] = 1
+                state = "press"
+            elif state == "press":
+                if mean_load - press_baseline >= fixed["added_load_n"]:
+                    report.update(press_threshold_n=mean_load, press_increment_n=mean_load - press_baseline)
+                    neutral_until = now + 1.
+                    state = "neutral"
+                elif q <= lower + .0001 or pressure >= pressure_limit - .01:
+                    return "downforce_limit", "Lift joint or hydraulic pressure limit during pressing"
+            elif state == "neutral" and now >= neutral_until:
+                report["press_after_neutral_n"] = mean_load
+                state = "insert"
+            elif state == "brake_lift" and stopped.update(now, speed < .01 and current_speed < .005):
+                if depth < required_depth:
+                    state = "insert"
+                else:
+                    state = "lift"
+            elif state == "lift" and bottom >= fixed["lift_clearance_m"] + .005:
+                state, hold_start = "hold", t
+
+        requested = 0.
+        boom = tilt = 0.
+        if state == "align":
+            jacobian = boom_jacobian(dx, dz, q, 0.)
+            goal = clip(q + (height - tip[2]) / jacobian, 1.44)
+            boom = clip(4. * (max(0., goal) - q) - qdot, .35)
+            tilt = clip(tilt_tracking_command(angle - actual_angle, states["tilt"][1], qdot,
+                                              45. * model["hydraulics"]["speed_scale"]), .25)
+            if .0006 < abs(boom) < .06:
+                boom = math.copysign(.06, boom)
+            if .001 < abs(tilt) < .06:
+                tilt = math.copysign(.06, tilt)
+        elif state in ("approach", "insert"):
+            endpoint = target + (.015 if resistance else 0.)
+            if run["policy"] == "B" and press_baseline is None:
+                endpoint = fixed["shallow_depth_m"] + .015
+            requested = approach_speed(endpoint - depth, fixed["speed_m_s"])
+        elif state == "press":
+            boom = -.06
+        elif state == "lift":
+            boom = .10
+        ramp = .5 if state == "brake_shallow" else .15
+        current_speed += clip(requested - current_speed, ramp * dt)
+        command(current_speed, boom, tilt)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("config", type=Path)
+    parser.add_argument("trial", type=Path)
+    parser.add_argument("output", type=Path)
+    args = parser.parse_args()
+    config = yaml.safe_load(args.config.read_text())
+    run = json.loads(args.trial.read_text())
+    report = dict(run)
+    start = time.monotonic()
+    trace = args.output / "timeseries.csv"
+    with trace.open("w", newline="", buffering=1) as stream:
+        writer = csv.DictWriter(stream, fieldnames=FIELDS)
+        writer.writeheader()
+        try:
+            outcome, reason = measure(config, run, args.output, writer, report)
+        except Exception as exc:
+            outcome, reason = "sim_error", f"{type(exc).__name__}: {exc}"
+    report.update(outcome=outcome, reason=reason, wall_time_s=time.monotonic() - start)
+    (args.output / "result.json").write_text(json.dumps(report, indent=2) + "\n")
+
+
+if __name__ == "__main__":
+    main()

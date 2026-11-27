@@ -1,0 +1,121 @@
+fixed:
+  height_fraction: 0.5
+  angle_deg: 0.0
+  speed_m_s: 0.2
+  target_depth_m: 0.6
+  depth_tolerance_m: 0.01
+  shallow_depth_m: 0.1
+  added_load_n: 1000.0
+  lift_clearance_m: 0.2
+  hold_s: 3.0
+  push_limit_m: 0.6
+  budget_s: 180.0
+phase0:
+  seed: 16525
+  center_ground_mu: 0.25
+  center_cutting_per_tine_n: 165
+  resistance_ground_mu: 2.0
+  resistance_cutting_per_tine_n:
+  - 105
+  - 165
+  - 225
+grid:
+  mu_g:
+  - 0.15
+  - 0.2
+  - 0.25
+  - 0.3
+  - 0.35
+  f_cut_per_tine:
+  - 105
+  - 135
+  - 165
+  - 195
+  - 225
+  repeats: 5
+  perturbation_sigma:
+  - 0.01
+  - 0.5
+  - 0.015
+  truncation_sigma: 2
+model:
+  bale:
+    length: 2.4384
+    width: 1.2192
+    height: 0.9144
+    mass: 300.0
+  attachment:
+    frame_width: 1.9
+    side_margin: 0.1
+    count: 4
+    spear_length: 1.0
+    root_x: 0.1
+    root_z: 0.15
+    frame_mass: 95.0
+    steel_density: 7850.0
+    shape: ellipse
+    width: 0.1
+    thickness: 0.04
+    tip_length: 0.1
+    tip_thickness: 0.002
+  channel:
+    height_from_bottom: 0.36
+    height: 0.14
+    width: 0.1
+  friction:
+    bale_ground: 0.2
+    bale_spear: 0.4
+    bale_bale: 0.2
+  resistance:
+    enabled: false
+    force_per_meter_per_spear: 100.0
+    viscous_per_spear: 30.0
+    max_force_per_spear: 200.0
+  physics:
+    step: 0.001
+  test:
+    entry_x: 4.2
+    insertion_fraction: 0.6
+    forward_tilt: -0.03
+    bale_y: 0.0
+    bale_yaw: 0.0
+    transport_speed: 0.15
+    entry_lift: 0.03
+    insertion_lift: 0.015
+    release_preload_N: 300.0
+    insertion_preload_N: 600.0
+    carry_angle: 0.06
+  interaction:
+    mode: material
+    samples: 32
+    transverse_stiffness: 200000.0
+    transverse_damping: 4200.0
+    bearing_limit_per_m: 5000.0
+    axial_stiffness: 10000.0
+    axial_damping: 200.0
+    confinement_per_m: 100.0
+    cutting_force: 60.0
+    withdrawal_friction: 0.3
+  hydraulics:
+    speed_scale: 0.75
+    spool_time_constant: 0.22
+    neutral_lift_p_gain: 2000000.0
+    neutral_lift_d_gain: 60000.0
+    neutral_tilt_p_gain: 1000000.0
+    neutral_tilt_d_gain: 12000.0
+assumptions:
+- The four-bale insertion budget of 180 s applies from first contact through lift
+  hold.
+- The Phase 0 seed is 16525. No perturbations are applied during Phase 0.
+- Resistance trials use ground friction 2.0 and require coverage to 0.60 m.
+- First contact is the first material sample with positive spear overlap.
+- Use a trailing mean of 10 50 Hz ground samples for the press baseline and trigger,
+  and a one-second neutral settle.
+- Cylinder estimate uses unloaded pre-contact joint effort, current equivalent lift
+  effort and a mid-overlap lever, without a dynamic wrench model.
+- Declare stalled at budget expiry if the tractor advanced at least 0.05 m with less
+  than 0.01 m depth progress over the final 5 s.
+- Aim 5 mm above lift clearance before entering hold, retain at least 0.25 m shaft
+  overlap as in the standalone pickup.
+- "Use existing slow boom valves -0.06 to press and +0.10 to lift. Brake shallow at\
+  \ 0.50 m/s\xB2, require one second stopped."

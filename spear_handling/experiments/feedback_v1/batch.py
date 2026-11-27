@@ -1,0 +1,117 @@
+"""Schedule reproducible Phase 0 runs, one Gazebo partition per worker."""
+import argparse
+from concurrent.futures import ThreadPoolExecutor, as_completed
+import csv
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import time
+import uuid
+
+import yaml
+
+from trial import ROOT
+
+
+RESULTS = ROOT / "results" / "exp_feedback_v1"
+COLUMNS = ("run_id", "phase", "policy", "seed", "mu_g", "f_cut_per_tine", "bale_mass",
+           "pert_height_m", "pert_angle_deg", "pert_lateral_m", "outcome", "final_depth_m",
+           "max_bale_disp_m", "vehicle_advance_m", "time_to_success_s", "reached_shallow",
+           "peak_fn_ground_truth_n", "peak_fn_cylinder_n", "spear_angle_mean_deg",
+           "spear_angle_max_dev_deg", "n_reoperations", "wall_time_s", "git_commit",
+           "reason", "max_depth_m", "depth_before_lift_m", "press_before_n",
+           "press_threshold_n", "press_increment_n", "press_after_neutral_n",
+           "press_start_depth_m", "precontact_ground_normal_n")
+
+
+def phase0(config, commit):
+    phase = config["phase0"]
+    shared = dict(phase=0, seed=phase["seed"], mu_g=phase["center_ground_mu"],
+                  f_cut_per_tine=phase["center_cutting_per_tine_n"],
+                  bale_mass=config["model"]["bale"]["mass"],
+                  pert_height_m=0., pert_angle_deg=0., pert_lateral_m=0., git_commit=commit)
+    return [
+        *(dict(shared, run_id=f"p0_repeat_A_{i}", policy="A") for i in range(1, 6)),
+        *(dict(shared, run_id=f"p0_center_{policy}", policy=policy) for policy in ("A", "B")),
+        *(dict(shared, run_id=f"p0_resistance_{cut}", policy="A",
+               mu_g=phase["resistance_ground_mu"], f_cut_per_tine=cut)
+          for cut in phase["resistance_cutting_per_tine_n"]),
+    ]
+
+
+def run_worker(row, output, config_path):
+    directory = ROOT / "runs" / "feedback_v1" / row["run_id"] / uuid.uuid4().hex[:8]
+    directory.mkdir(parents=True)
+    inputs = directory / "trial.json"
+    inputs.write_text(json.dumps(row, indent=2) + "\n")
+    env = dict(os.environ, GZ_PARTITION=f"feedback_v1_{directory.name}")
+    start = time.monotonic()
+    with (directory / "worker.log").open("w") as log:
+        process = subprocess.run([sys.executable, "-B", str(Path(__file__).with_name("trial.py")),
+                                  str(config_path), str(inputs), str(directory)],
+                                 env=env, stdout=log, stderr=log)
+    trace = directory / "timeseries.csv"
+    if trace.exists():
+        destination = output / "timeseries" / (row["run_id"] + ".csv")
+        temporary = destination.with_suffix(".tmp")
+        shutil.copyfile(trace, temporary)
+        temporary.replace(destination)
+    result = directory / "result.json"
+    if result.exists() and process.returncode == 0:
+        report = json.loads(result.read_text())
+        if row["policy"] == "A":
+            report.pop("reached_shallow", None)
+    else:
+        report = dict(row, outcome="sim_error", wall_time_s=time.monotonic() - start,
+                      reason=f"Worker exited {process.returncode}. See {directory.relative_to(ROOT)}.")
+    return report
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--workers", type=int, default=max(1, len(os.sched_getaffinity(0)) - 2))
+    parser.add_argument("--output", type=Path, default=RESULTS)
+    parser.add_argument("--run-id", action="append", help="Select specific Phase 0 run IDs")
+    args = parser.parse_args()
+    output = args.output.resolve()
+    config_path = output / "config.yaml"
+    config = yaml.safe_load(config_path.read_text())
+    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    rows = phase0(config, commit)
+    if args.run_id:
+        unknown = set(args.run_id) - {row["run_id"] for row in rows}
+        if unknown:
+            parser.error(f"Unknown run IDs: {sorted(unknown)}")
+        rows = [row for row in rows if row["run_id"] in args.run_id]
+    (output / "timeseries").mkdir(exist_ok=True)
+    table = output / "runs.csv"
+    # Only one batch may append to an output directory at a time.
+    import fcntl
+    with table.open("a+", newline="", buffering=1) as stream:
+        fcntl.flock(stream, fcntl.LOCK_EX)
+        stream.seek(0)
+        completed = {row["run_id"] for row in csv.DictReader(stream)}
+        writer = csv.DictWriter(stream, fieldnames=COLUMNS, extrasaction="ignore")
+        if stream.tell() == 0:
+            writer.writeheader()
+            stream.flush()
+        with ThreadPoolExecutor(max_workers=args.workers) as workers:
+            pending = {workers.submit(run_worker, row, output, config_path): row
+                       for row in rows if row["run_id"] not in completed}
+            for future in as_completed(pending):
+                row = pending[future]
+                try:
+                    report = future.result()
+                except Exception as exc:
+                    report = dict(row, outcome="sim_error", reason=f"{type(exc).__name__}: {exc}")
+                writer.writerow(report)
+                stream.flush()
+                os.fsync(stream.fileno())
+                print(f'{row["run_id"]}: {report["outcome"]} ({report["reason"]})', flush=True)
+
+
+if __name__ == "__main__":
+    main()

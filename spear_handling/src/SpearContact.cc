@@ -12,6 +12,7 @@
 #include <gz/sim/Link.hh>
 #include <gz/sim/Util.hh>
 #include <gz/sim/components/Collision.hh>
+#include <gz/sim/components/ContactSensorData.hh>
 #include <gz/sim/components/Link.hh>
 #include <gz/sim/components/Name.hh>
 #include <gz/sim/components/ParentEntity.hh>
@@ -31,6 +32,8 @@ class SpearContact final : public gz::sim::System,
   gz::transport::Node node;
   gz::transport::Node::Publisher pub;
   gz::transport::Node::Publisher posePub;
+  gz::transport::Node::Publisher groundPub;
+  gz::sim::Entity measuredBaleCollision=gz::sim::kNullEntity;
   std::map<std::string, gz::sim::Entity> measuredEntities;
   double bg=.4,bs=.3,bb=.4,depth=1.2192,length=1.,rootX=.1,rootZ=.15;
   double baleLength=2.4384,baleHeight=.9144,spacing=.5666667;
@@ -46,7 +49,7 @@ class SpearContact final : public gz::sim::System,
   int count=4;
   gz::sim::Entity carrier=gz::sim::kNullEntity;
   std::vector<gz::sim::Entity> bales;
-  double drag=0,elapsed=0;
+  double drag=0,elapsed=0,telemetryPeriod=.05;
   unsigned long contacts[3]{};
   public: void Configure(const gz::sim::Entity &,
     const std::shared_ptr<const sdf::Element> &sdf,
@@ -60,6 +63,10 @@ class SpearContact final : public gz::sim::System,
     stiffness=sdf->Get<double>("resistance_stiffness");
     viscous=sdf->Get<double>("resistance_viscous"); forceCap=sdf->Get<double>("resistance_cap");
     material=sdf->Get<bool>("material",false).first;
+    if (sdf->Get<bool>("feedback_v1_telemetry", false).first) {
+      telemetryPeriod = .02;
+      groundPub=node.Advertise<gz::msgs::Double_V>("/feedback_v1/ground_force");
+    }
     if(material) {
       materialParameters.samples=sdf->Get<int>("material_samples");
       materialParameters.transverseStiffness=sdf->Get<double>("material_transverse_stiffness");
@@ -107,6 +114,12 @@ class SpearContact final : public gz::sim::System,
         else if(name->Data().find("spear_")==0) k=Spear;
         kinds[e]=k;
         if(k!=Other) ecm.CreateComponent(e,gz::sim::components::EnableContactSurfaceCustomization(true));
+        if(groundPub && name->Data()=="bale_body" &&
+            full.find("::bale_1::")!=std::string::npos) {
+          measuredBaleCollision=e;
+          if(!ecm.Component<gz::sim::components::ContactSensorData>(e))
+            ecm.CreateComponent(e,gz::sim::components::ContactSensorData());
+        }
         return true;
       });
     if(!entitiesDiscovered) {
@@ -242,12 +255,28 @@ class SpearContact final : public gz::sim::System,
                           const gz::sim::EntityComponentManager &ecm) override {
     if(info.paused) return;
     elapsed+=std::chrono::duration<double>(info.dt).count();
-    if(elapsed<.05) return;
+    if(elapsed<telemetryPeriod && (!groundPub || elapsed+1e-9<telemetryPeriod)) return;
     elapsed=0;
     gz::msgs::Double_V m;
     for(double v:{std::chrono::duration<double>(info.simTime).count(),
         double(contacts[0]),double(contacts[1]),double(contacts[2]),drag,bg,bs,bb}) m.add_data(v);
     pub.Publish(m);
+    if(groundPub && measuredBaleCollision!=gz::sim::kNullEntity) {
+      double normal=0;
+      if(const auto *data=ecm.Component<gz::sim::components::ContactSensorData>(measuredBaleCollision)) {
+        for(const auto &contact:data->Data().contact()) {
+          const auto other=contact.collision1().id()==measuredBaleCollision ?
+              contact.collision2().id() : contact.collision1().id();
+          if(!kinds.count(other) || kinds.at(other)!=Ground) continue;
+          for(const auto &wrench:contact.wrench())
+            normal+=wrench.body_1_wrench().force().z();
+        }
+      }
+      gz::msgs::Double_V load;
+      load.add_data(std::chrono::duration<double>(info.simTime).count());
+      load.add_data(std::abs(normal));
+      groundPub.Publish(load);
+    }
     for(const auto &[entity,values]:materialStates) {
       gz::msgs::Double_V state;
       state.add_data(std::chrono::duration<double>(info.simTime).count());
