@@ -41,6 +41,28 @@ grid:
   - 0.5
   - 0.015
   truncation_sigma: 2
+  perturbation_seed: 1652501
+  simulation_seed_base: 1652510
+  paired_perturbations:
+  - - -8.221565087851458e-05
+    - -0.14433143794706052
+    - 0.002898430913493661
+  - - -0.007100242282609584
+    - 0.1818427001784011
+    - 0.004168304225104037
+  - - -0.00036606841484229825
+    - -0.5663472541036461
+    - -0.007629161504881849
+  - - -0.01063982361285634
+    - 0.563174263049296
+    - -0.02093455449045549
+  - - 0.005756098287024375
+    - 0.10787689110002492
+    - 0.003578535104713756
+  supplemental_resistance_cutting_n:
+  - 135
+  - 195
+  success_count_for_cell: 3
 model:
   bale:
     length: 2.4384
@@ -134,3 +156,11 @@ assumptions:
   The success criterion stays at least 0.20 m throughout a 3 s hold.
 - A startup timeout permits up to two retries with the same inputs and a new
   Gazebo process and transport partition on each attempt.
+- The Phase 1 score uses at least 3 successes out of 5 to classify each action
+  as successful at a cell. Sim errors retain one of the five slots and are reported separately.
+- Cost comparisons use the shared successful A/B perturbation pairs within
+  cells where both actions meet the 3-of-5 criterion.
+- The Phase 1 perturbation generator is NumPy PCG64 with independent rejection
+  sampling beyond two standard deviations and five realized sets shared across cells.
+- The 50 Hz control and logging contracts are the same as Phase 0.5, with the
+  opt-in 1 ms force logging used only for the existing spike traces.

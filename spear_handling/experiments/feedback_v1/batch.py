@@ -1,4 +1,4 @@
-"""Schedule reproducible Phase 0 runs, one Gazebo partition per worker."""
+"""Schedule reproducible insertion trials, one Gazebo partition per worker."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import csv
@@ -42,6 +42,21 @@ def phase0(config, commit):
                mu_g=phase["resistance_ground_mu"], f_cut_per_tine=cut)
           for cut in phase["resistance_cutting_per_tine_n"]),
     ]
+
+
+def phase1(config, commit):
+    grid = config["grid"]
+    for mu in grid["mu_g"]:
+        for cutting in grid["f_cut_per_tine"]:
+            for index, (height, angle, lateral) in enumerate(grid["paired_perturbations"], 1):
+                for policy in ("A", "B"):
+                    yield dict(
+                        run_id=f"p1_mu{mu:.2f}_fc{cutting}_{policy}_k{index}",
+                        phase=1, policy=policy, seed=grid["simulation_seed_base"] + index,
+                        mu_g=mu, f_cut_per_tine=cutting, bale_mass=config["model"]["bale"]["mass"],
+                        pert_height_m=height, pert_angle_deg=angle, pert_lateral_m=lateral,
+                        git_commit=commit,
+                    )
 
 
 def run_attempt(row, config_path):
@@ -100,11 +115,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workers", type=int, default=max(1, len(os.sched_getaffinity(0)) - 2))
     parser.add_argument("--output", type=Path, default=RESULTS)
-    parser.add_argument("--run-id", action="append", help="Select specific Phase 0 run IDs")
+    parser.add_argument("--run-id", action="append", help="Select specific run IDs")
     parser.add_argument("--diagnostics", action="store_true",
                         help="Repeat the failed A startup and check pickup clearance margin")
     parser.add_argument("--force-diagnostic", action="store_true",
                         help="Run only the Phase 0.5 force measurements")
+    parser.add_argument("--prediction-calibration", action="store_true",
+                        help="Measure the two extra high-friction resistance settings")
+    parser.add_argument("--phase1", action="store_true", help="Run the paired Phase 1 grid")
     args = parser.parse_args()
     output = args.output.resolve()
     config_path = output / "config.yaml"
@@ -125,6 +143,22 @@ def main():
             if row["run_id"] in ("p0_center_A", "p0_center_B")
             or row["run_id"].startswith("p0_resistance")
         ]
+    if args.prediction_calibration:
+        prototype = next(row for row in rows if row["run_id"] == "p0_resistance_165")
+        rows = [
+            dict(prototype, phase=0.5, run_id=f"p05_resistance_{cut}", f_cut_per_tine=cut)
+            for cut in config["grid"]["supplemental_resistance_cutting_n"]
+        ]
+    if args.phase1:
+        prediction = output / "figures" / "prediction_lines.csv"
+        if not prediction.is_file():
+            parser.error("Commit the prediction lines before launching Phase 1")
+        relative = prediction.relative_to(ROOT)
+        if prediction.read_bytes() != subprocess.check_output(
+            ["git", "show", f"{commit}:{relative}"], cwd=ROOT
+        ):
+            parser.error("The prediction lines must match the committed version")
+        rows = list(phase1(config, commit))
     for row in rows:
         row.setdefault("lift_command_stop_m", config["fixed"]["lift_command_stop_m"])
     if args.run_id:
