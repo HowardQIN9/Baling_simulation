@@ -25,9 +25,10 @@ def main(output=RESULTS):
               for row in rows}
     figures = output / "figures"
     figures.mkdir(exist_ok=True)
+    center_b = traces.get("p0_center_B_matched") or traces["p0_center_B"]
     figure, axes = plt.subplots(2, 2, figsize=(9, 6), layout="constrained", sharex=True)
     for label in ("A", "B"):
-        trace = traces[f"p0_center_{label}"]
+        trace = traces["p0_center_A"] if label == "A" else center_b
         t = series(trace, "time_s")
         for ax, key, ylabel in zip(axes.flat,
                                     ["depth_m", "bale_displacement_m", "vehicle_advance_m", "fn_ground_truth_n"],
@@ -67,7 +68,7 @@ def main(output=RESULTS):
     figure.savefig(figures / "phase0_resistance.png", dpi=150)
     plt.close(figure)
 
-    trace = [sample for sample in traces["p0_center_B"] if sample["state"] in ("brake_shallow", "press", "neutral")]
+    trace = [sample for sample in center_b if sample["state"] in ("brake_shallow", "press", "neutral")]
     if trace:
         truth, estimate = (series(trace, key) for key in ("fn_ground_truth_n", "fn_cylinder_n"))
         print(f"B brake/press/settle tracking: bias {(estimate-truth).mean():.1f} N, "

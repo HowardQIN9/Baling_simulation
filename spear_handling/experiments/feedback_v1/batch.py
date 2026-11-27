@@ -88,6 +88,7 @@ def main():
         rows.extend([
             dict(by_id["p0_repeat_A_2"], run_id="p0_repeat_A_2_retry"),
             dict(by_id["p0_resistance_165"], run_id="p0_lift_check_165", lift_command_stop_m=.25),
+            dict(by_id["p0_center_B"], run_id="p0_center_B_matched"),
         ])
     if args.run_id:
         unknown = set(args.run_id) - {row["run_id"] for row in rows}

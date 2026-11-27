@@ -272,7 +272,7 @@ def control(config, run, model, geometry, telemetry, server, command, writer, re
                 tilt = math.copysign(.06, tilt)
         elif state in ("approach", "insert"):
             endpoint = target + (.015 if resistance else 0.)
-            if run["policy"] == "B" and press_baseline is None:
+            if state == "insert" and run["policy"] == "B" and press_baseline is None:
                 endpoint = fixed["shallow_depth_m"] + .015
             requested = approach_speed(endpoint - depth, fixed["speed_m_s"])
         elif state == "press":
