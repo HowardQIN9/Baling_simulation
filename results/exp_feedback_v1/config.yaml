@@ -112,7 +112,7 @@ assumptions:
 - Use a trailing mean of 10 50 Hz ground samples for the press baseline and trigger,
   and a one-second neutral settle.
 - Cylinder estimate uses unloaded pre-contact joint effort, current equivalent lift
-  effort and a mid-overlap lever, without a dynamic wrench model.
+  effort and a fixed nominal mid-overlap lever, without a dynamic wrench model.
 - Declare stalled at budget expiry if the tractor advanced at least 0.05 m with less
   than 0.01 m depth progress over the final 5 s.
 - Aim 5 mm above lift clearance before entering hold, retain at least 0.25 m shaft
@@ -121,3 +121,5 @@ assumptions:
   \ 0.50 m/s\xB2, require one second stopped."
 - The supplemental lift diagnostic uses the standalone pickup's 0.25 m stop target
   to test clearance margin. Its 0.20 m, 3 s success criterion is unchanged.
+- Estimate the resistance mean by interpolating first-passage samples onto 501
+  equally spaced depths including 0.10 m and 0.60 m.
