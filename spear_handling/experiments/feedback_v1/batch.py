@@ -24,7 +24,7 @@ COLUMNS = ("run_id", "phase", "policy", "seed", "mu_g", "f_cut_per_tine", "bale_
            "spear_angle_max_dev_deg", "n_reoperations", "wall_time_s", "git_commit",
            "reason", "max_depth_m", "depth_before_lift_m", "press_before_n",
            "press_threshold_n", "press_increment_n", "press_after_neutral_n",
-           "press_start_depth_m", "precontact_ground_normal_n")
+           "press_start_depth_m", "precontact_ground_normal_n", "lift_command_stop_m")
 
 
 def phase0(config, commit):
@@ -75,12 +75,20 @@ def main():
     parser.add_argument("--workers", type=int, default=max(1, len(os.sched_getaffinity(0)) - 2))
     parser.add_argument("--output", type=Path, default=RESULTS)
     parser.add_argument("--run-id", action="append", help="Select specific Phase 0 run IDs")
+    parser.add_argument("--diagnostics", action="store_true",
+                        help="Repeat the failed A startup and check pickup clearance margin")
     args = parser.parse_args()
     output = args.output.resolve()
     config_path = output / "config.yaml"
     config = yaml.safe_load(config_path.read_text())
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     rows = phase0(config, commit)
+    if args.diagnostics:
+        by_id = {row["run_id"]: row for row in rows}
+        rows.extend([
+            dict(by_id["p0_repeat_A_2"], run_id="p0_repeat_A_2_retry"),
+            dict(by_id["p0_resistance_165"], run_id="p0_lift_check_165", lift_command_stop_m=.25),
+        ])
     if args.run_id:
         unknown = set(args.run_id) - {row["run_id"] for row in rows}
         if unknown:
@@ -95,6 +103,11 @@ def main():
         stream.seek(0)
         completed = {row["run_id"] for row in csv.DictReader(stream)}
         writer = csv.DictWriter(stream, fieldnames=COLUMNS, extrasaction="ignore")
+        if completed:
+            stream.seek(0)
+            if tuple(csv.DictReader(stream).fieldnames) != COLUMNS:
+                raise ValueError("Existing runs.csv columns differ from the runner schema")
+            stream.seek(0, os.SEEK_END)
         if stream.tell() == 0:
             writer.writeheader()
             stream.flush()

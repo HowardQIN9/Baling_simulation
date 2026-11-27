@@ -119,3 +119,5 @@ assumptions:
   overlap as in the standalone pickup.
 - "Use existing slow boom valves -0.06 to press and +0.10 to lift. Brake shallow at\
   \ 0.50 m/s\xB2, require one second stopped."
+- The supplemental lift diagnostic uses the standalone pickup's 0.25 m stop target
+  to test clearance margin. Its 0.20 m, 3 s success criterion is unchanged.

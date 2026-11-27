@@ -120,8 +120,9 @@ def control(config, run, model, geometry, telemetry, server, command, writer, re
     weight = run["bale_mass"] * gravity
     attachment = model["attachment"]
     target = fixed["target_depth_m"]
-    resistance = run["run_id"].startswith("p0_resistance")
+    resistance = run["run_id"].startswith(("p0_resistance", "p0_lift_check"))
     required_depth = target if resistance else target - fixed["depth_tolerance_m"]
+    lift_command_stop = run.get("lift_command_stop_m", fixed["lift_clearance_m"] + .005)
     state = "align"
     contact_time = last = previous_x = started = None
     baseline_efforts, recent_loads, progress = deque(maxlen=10), deque(maxlen=10), deque()
@@ -254,7 +255,7 @@ def control(config, run, model, geometry, telemetry, server, command, writer, re
                     state = "insert"
                 else:
                     state = "lift"
-            elif state == "lift" and bottom >= fixed["lift_clearance_m"] + .005:
+            elif state == "lift" and bottom >= lift_command_stop:
                 state, hold_start = "hold", t
 
         requested = 0.
