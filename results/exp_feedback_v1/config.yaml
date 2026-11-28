@@ -183,3 +183,11 @@ phase1_5:
     reaching depth before the push limit and omits lifting and contact-history changes.
   - Estimate two force components from equivalent lift and tilt efforts and a nominal
     center of contact at the midpoint of target shaft overlap. Compare against measured reactions.
+  - The race calculation uses constant contact speed and resistance, projecting only
+    the axial force at tilt and setting the incremental wall load to zero.
+  - The angle force example uses a separate horizontal baseline replay. The original
+    Phase 1 rows supply the corresponding grid counts.
+  - The cutting prototype keeps a ten millisecond tip-advance history and uses
+    1.0 mm on, 0.5 mm off, and a 0.5 mm retract cutoff. It runs only on a separate branch.
+  - Compare the two-cylinder estimator on common finite insertion samples with a
+    fixed nominal load point and planar moments. There is no calibrated field speed.
