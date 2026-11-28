@@ -93,6 +93,7 @@ class SpearContact final : public gz::sim::System,
       materialParameters.axialDamping=sdf->Get<double>("material_axial_damping");
       materialParameters.confinement=sdf->Get<double>("material_confinement_per_m");
       materialParameters.cuttingForce=sdf->Get<double>("material_cutting_force");
+      materialParameters.cuttingVelocityScale=sdf->Get<double>("phase16_cutting_v0_m_s", 0.).first;
       materialParameters.friction=bs;
       materialParameters.withdrawalFriction=sdf->Get<double>("material_withdrawal_friction",bs).first;
       materialParameters.Validate();

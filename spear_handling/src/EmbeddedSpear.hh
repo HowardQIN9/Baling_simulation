@@ -25,12 +25,13 @@ struct MaterialParameters
   double friction = .3;
   double withdrawalFriction = .3;
   double cuttingForce = 20.;          // N per shaft, only advancing into new material
+  double cuttingVelocityScale = 0.;  // m/s, zero retains the original law
   void Validate() const
   {
     if(samples<4 || samples>256) throw std::invalid_argument("Invalid material sample count");
     for(double v:{transverseStiffness,bearingLimit,axialStiffness})
       if(!std::isfinite(v) || v<=0) throw std::invalid_argument("Invalid material stiffness/capacity");
-    for(double v:{transverseDamping,axialDamping,confinement,friction,withdrawalFriction,cuttingForce})
+    for(double v:{transverseDamping,axialDamping,confinement,friction,withdrawalFriction,cuttingForce,cuttingVelocityScale})
       if(!std::isfinite(v) || v<0) throw std::invalid_argument("Invalid material damping/friction");
   }
 };
@@ -203,13 +204,19 @@ class EmbeddedSpear
     }
     const double tip=(origin+axis*length-referenceOrigin).Dot(referenceAxis);
     const Vec tipPoint=origin+axis*hi;
-    if (hi>=length-1e-8 && tip>maxTip+1e-7 && relativeVelocity(tipPoint).Dot(axis)>0)
+    if (hi>=length-1e-8 && tip>maxTip+1e-7)
     {
-      const double cut=p.cuttingForce*std::min(1.,out.overlap/.02);
-      out.forces.push_back({tipPoint,axis*cut});
-      out.axialDrag+=cut;
-      out.signedAxial+=cut;
-      out.cuttingDrag+=cut;
+      const double advanceSpeed=relativeVelocity(tipPoint).Dot(axis);
+      if(advanceSpeed>0)
+      {
+        const double scale=p.cuttingVelocityScale>0 ?
+            std::tanh(advanceSpeed/p.cuttingVelocityScale) : 1.;
+        const double cut=p.cuttingForce*std::min(1.,out.overlap/.02)*scale;
+        out.forces.push_back({tipPoint,axis*cut});
+        out.axialDrag+=cut;
+        out.signedAxial+=cut;
+        out.cuttingDrag+=cut;
+      }
     }
     maxTip=std::max(maxTip,tip);
     return out;
