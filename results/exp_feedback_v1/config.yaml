@@ -164,3 +164,22 @@ assumptions:
   sampling beyond two standard deviations and five realized sets shared across cells.
 - The 50 Hz control and logging contracts are the same as Phase 0.5, with the
   opt-in 1 ms force logging used only for the existing spike traces.
+phase1_5:
+  cells: [[0.20, 135], [0.25, 135], [0.25, 165], [0.30, 195], [0.35, 225]]
+  speeds: [0.20, 0.40, 0.80, 1.20]
+  angles: [5, 3, 0, -3, -5]
+  center: [0.25, 165]
+  center_speeds: [0.20, 0.40, 0.80]
+  center_angles: [3, 0, -3, -5]
+  assumptions:
+  - Reuse matched Phase 1 A runs at 0.20 m/s and nominal 0 degrees, including their original outcomes.
+  - Deduplicate identical treatments across screens. Every treatment uses the original five perturbations.
+  - Faster policies add a run-up equal to v²/(2×0.15) metres and brake for relative
+    depth at up to the existing vehicle drive acceleration limit, 1 m/s². Terminal
+    approach uses a square-root stop-speed bound. The 0.20 m/s policy keeps its Phase 1 speed schedule.
+  - Historical actual speed is derived by finite differences from the tractor trace.
+    Summarize mean and minimum during insertion. Report measured entry speed separately.
+  - A treatment passes at 3/5 complete pickup successes. The race model predicts
+    reaching depth before the push limit and omits lifting and contact-history changes.
+  - Estimate two force components from equivalent lift and tilt efforts and a nominal
+    center of contact at the midpoint of target shaft overlap. Compare against measured reactions.

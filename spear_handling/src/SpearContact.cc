@@ -280,19 +280,24 @@ class SpearContact final : public gz::sim::System,
         double(contacts[0]),double(contacts[1]),double(contacts[2]),drag,bg,bs,bb}) m.add_data(v);
     pub.Publish(m);
     if(groundPub && measuredBaleCollision!=gz::sim::kNullEntity) {
-      double normal=0;
+      Vec groundForce=Vec::Zero;
       if(const auto *data=ecm.Component<gz::sim::components::ContactSensorData>(measuredBaleCollision)) {
         for(const auto &contact:data->Data().contact()) {
           const auto other=contact.collision1().id()==measuredBaleCollision ?
               contact.collision2().id() : contact.collision1().id();
           if(!kinds.count(other) || kinds.at(other)!=Ground) continue;
-          for(const auto &wrench:contact.wrench())
-            normal+=wrench.body_1_wrench().force().z();
+          for(const auto &wrench:contact.wrench()) {
+            const auto &f=contact.collision1().id()==measuredBaleCollision ?
+                wrench.body_1_wrench().force() : wrench.body_2_wrench().force();
+            groundForce+=Vec(f.x(),f.y(),f.z());
+          }
         }
       }
       gz::msgs::Double_V load;
       load.add_data(std::chrono::duration<double>(info.simTime).count());
-      load.add_data(std::abs(normal));
+      load.add_data(std::abs(groundForce.Z()));
+      load.add_data(groundForce.X());
+      load.add_data(groundForce.Y());
       groundPub.Publish(load);
     }
     for(const auto &[entity,values]:materialStates) {

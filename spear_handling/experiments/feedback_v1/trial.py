@@ -29,7 +29,9 @@ FIELDS = ("time_s", "vehicle_advance_m", "bale_displacement_m", "depth_m",
           "fn_ground_truth_n", "fn_cylinder_n", "ground_normal_n",
           "lift_effort_nm", "lift_pressure_bar", "lift_valve", "tilt_valve",
           "drive_command_m_s", "bottom_height_m", "state", "cutting_n",
-          "tine_friction_n", "wall_normal_n", "shaft_overlap_m")
+          "tine_friction_n", "wall_normal_n", "shaft_overlap_m", "actual_speed_m_s",
+          "bale_speed_m_s", "ground_fx_n", "material_fx_n", "material_fz_n",
+          "tilt_effort_nm", "fn_two_cylinder_n", "fx_two_cylinder_n")
 
 # /spear/material/bale_1 starts with the timestamp and entity ID.
 SIGNED_AXIAL = 13
@@ -51,8 +53,14 @@ def make_world(config, run, path):
     ET.SubElement(plugin, "feedback_v1_telemetry").text = "true"
     if run.get("force_logging"):
         ET.SubElement(plugin, "feedback_v1_force_log").text = str(path.parent.resolve())
-    tree.write(path, encoding="unicode")
     tractor = world.find("model[@name='simple_tractor']")
+    maximum = run.get("max_speed_cmd", config["fixed"]["speed_m_s"])
+    if maximum > config["fixed"]["speed_m_s"]:
+        # Extra run-up at the existing experiment acceleration.
+        ET.SubElement(tractor, "pose").text = f"{-maximum**2 / .30} 0 0 0 0 0"
+    if run.get("contact_plugin"):
+        plugin.set("filename", run["contact_plugin"])
+    tree.write(path, encoding="unicode")
     frames = resolve_frames(tractor)
     arm = frames["attachment_carrier"][:3, 3] - frames["loader_boom"][:3, 3]
     gravity = abs(float(world.findtext("gravity", "0 0 -9.8").split()[2]))
@@ -74,12 +82,12 @@ def measure(config, run, path, writer, report):
     node = Node()
     telemetry = Telemetry()
 
-    node.subscribe(Pose_V, "/spear/world_poses", telemetry.pose)
-    for key, topic in (("lift", "/tractor/loader/lift/state"),
-                       ("tilt", "/tractor/loader/tilt/state"),
-                       ("material", "/spear/material/bale_1"),
-                       ("ground", "/feedback_v1/ground_force")):
-        node.subscribe(Double_V, topic, lambda msg, name=key: telemetry.state(name, msg))
+    topics = {"pose": (Pose_V, "/spear/world_poses", telemetry.pose)}
+    for key, topic in (("lift", "/tractor/loader/lift/state"), ("tilt", "/tractor/loader/tilt/state"),
+                       ("material", "/spear/material/bale_1"), ("ground", "/feedback_v1/ground_force")):
+        topics[key] = (Double_V, topic, lambda msg, name=key: telemetry.state(name, msg))
+    for message, topic, callback in topics.values():
+        node.subscribe(message, topic, callback)
     valves = [node.advertise(f"/tractor/loader/{key}/valve", Double) for key in ("lift", "tilt")]
     drive = node.advertise("/model/simple_tractor/cmd_vel", Twist)
 
@@ -96,6 +104,9 @@ def measure(config, run, path, writer, report):
         server = subprocess.Popen(cmd, stdout=log, stderr=log, start_new_session=True)
         try:
             deadline = time.monotonic() + config.get("startup_timeout_s", 60)
+            refresh = time.monotonic() + 2.
+            ready_from = None
+            report["readiness_refreshes"] = 0
             while time.monotonic() < deadline:
                 states, poses, now, received = telemetry.snapshot()
                 if server.poll() is not None:
@@ -104,11 +115,33 @@ def measure(config, run, path, writer, report):
                 missing |= {"attachment_carrier", "bale_1", "simple_tractor"} - poses.keys()
                 if now is None or time.monotonic() - received > 2.:
                     missing.add("fresh pose")
-                for name, publisher in zip(("drive", "lift valve", "tilt valve"), [drive, *valves]):
-                    if not publisher.has_connections():
-                        missing.add(name + " connection")
+                missing.update(name + " connection" for name, publisher in
+                               zip(("drive", "lift valve", "tilt valve"), [drive, *valves])
+                               if not publisher.has_connections())
                 if not missing:
-                    break
+                    command()
+                    ready_from = now if ready_from is None else ready_from
+                    if now - ready_from >= .10:
+                        break
+                else:
+                    ready_from = None
+                if time.monotonic() >= refresh:
+                    refresh_topics = missing & topics.keys()
+                    if "fresh pose" in missing:
+                        refresh_topics.add("pose")
+                    for key in refresh_topics:
+                        message, topic, callback = topics[key]
+                        node.unsubscribe(topic)
+                        node.subscribe(message, topic, callback)
+                    if any(key.endswith(" connection") for key in missing):
+                        # Reissue discovery for unmatched command publishers.
+                        valves.clear()
+                        drive = None
+                        valves.extend(node.advertise(f"/tractor/loader/{key}/valve", Double)
+                                      for key in ("lift", "tilt"))
+                        drive = node.advertise("/model/simple_tractor/cmd_vel", Twist)
+                    report["readiness_refreshes"] += 1
+                    refresh = time.monotonic() + 2.
                 time.sleep(.01)
             else:
                 report["startup_timeout"] = True
@@ -131,7 +164,9 @@ def control(config, run, model, geometry, telemetry, server, command, writer, re
     dx, dz, gravity, lower, pressure_limit = geometry
     fixed = config["fixed"]
     height = model["bale"]["height"] * fixed["height_fraction"] + run["pert_height_m"]
-    angle = math.radians(fixed["angle_deg"] + run["pert_angle_deg"])
+    angle = math.radians(run.get("entry_angle_cmd_deg", fixed["angle_deg"]) + run["pert_angle_deg"])
+    maximum = run.get("max_speed_cmd", fixed["speed_m_s"])
+    faster = maximum > fixed["speed_m_s"]
     weight = run["bale_mass"] * gravity
     attachment = model["attachment"]
     target = fixed["target_depth_m"]
@@ -139,11 +174,12 @@ def control(config, run, model, geometry, telemetry, server, command, writer, re
     required_depth = target if resistance else target - fixed["depth_tolerance_m"]
     lift_command_stop = run.get("lift_command_stop_m", fixed["lift_command_stop_m"])
     state = "align"
-    contact_time = last = previous_x = started = None
+    contact_time = last = previous_x = previous_bale_x = started = None
     baseline_efforts, recent_loads, progress = deque(maxlen=10), deque(maxlen=10), deque()
     aligned, stopped = StableWindow(1.), StableWindow(1.)
     angle_sum = 0.
     angle_count = 0
+    speed_total = speed_count = 0
     current_speed = boom = tilt = 0.
     hold_start = press_baseline = None
     ground_valid = False
@@ -159,7 +195,10 @@ def control(config, run, model, geometry, telemetry, server, command, writer, re
         carrier, bale, tractor = (poses[key] for key in ("attachment_carrier", "bale_1", "simple_tractor"))
         x = tractor[0]
         dt = now - last if last is not None else 0.
-        speed = abs(x - previous_x) / dt if dt > 0 else 0.
+        forward_speed = (x - previous_x) / dt if dt > 0 else 0.
+        speed = abs(forward_speed)
+        bale_speed = (bale[0] - previous_bale_x) / dt if dt > 0 else 0.
+        previous_bale_x = bale[0]
         previous_x, last = x, now
         if started is None:
             started = now
@@ -173,6 +212,7 @@ def control(config, run, model, geometry, telemetry, server, command, writer, re
         bottom = attitude["bottom_height_m"]
         ground = states["ground"][1]
         q, qdot, _, effort, pressure = states["lift"][:5]
+        tilt_effort = states["tilt"][3]
         material = states["material"]
         if not all(math.isfinite(value) for value in (now, depth, ground, q, effort, pressure, *tractor, *bale)):
             raise RuntimeError("Non-finite state")
@@ -188,11 +228,12 @@ def control(config, run, model, geometry, telemetry, server, command, writer, re
                 return "safety_limit", "Initial alignment did not converge"
         if state == "approach" and material[2] > 0.:
             contact_time, contact_x, initial_bale_x = now, x, bale[0]
-            effort_baseline = sum(baseline_efforts) / len(baseline_efforts) if baseline_efforts else effort
+            unloaded = baseline_efforts or [(effort, tilt_effort)]
+            effort_baseline, tilt_baseline = [sum(xs)/len(xs) for xs in zip(*unloaded)]
             report["contact_time_sim_s"] = now
             state = "insert"
         elif state == "approach":
-            baseline_efforts.append(effort)
+            baseline_efforts.append((effort, tilt_effort))
             if now - started > 60.:
                 return "sim_error", "Vehicle did not reach first material contact"
 
@@ -204,6 +245,20 @@ def control(config, run, model, geometry, telemetry, server, command, writer, re
             lever = boom_jacobian(dx, dz, q, 0.) + (attachment["root_x"] +
                     attachment["spear_length"] - target / 2) * axis[0] - attachment["root_z"] * axis[2]
             cylinder = (effort_baseline - effort) / lever
+            load_point = rotate(carrier[3:], [attachment["root_x"] +
+                                attachment["spear_length"] - target / 2, 0., attachment["root_z"]])
+            lx = load_point[0] + boom_jacobian(dx, dz, q, 0.)
+            lz = load_point[2] + dx*math.sin(q) + dz*math.cos(q)
+            tx, _, tz = load_point
+            det = lx*tz - tx*lz
+            d_lift, d_tilt = effort_baseline-effort, tilt_baseline-tilt_effort
+            two_vertical = (d_lift*tz-d_tilt*lz)/det if abs(det) > .001 else math.nan
+            two_axial = (lx*d_tilt-tx*d_lift)/det if abs(det) > .001 else math.nan
+            if state == "insert":
+                speed_total += forward_speed
+                speed_count += 1
+                report["actual_speed_mean"] = speed_total/speed_count
+                report["actual_speed_min"] = min(report.get("actual_speed_min", forward_speed), forward_speed)
             recent_loads.append(truth)
             mean_load = sum(recent_loads) / len(recent_loads)
             degrees = math.degrees(actual_angle)
@@ -217,7 +272,9 @@ def control(config, run, model, geometry, telemetry, server, command, writer, re
             writer.writerow(dict(zip(FIELDS, (round(t, 6), advance, push, depth, degrees,
                 math.degrees(q), -material[SIGNED_AXIAL], truth, cylinder, ground, effort, pressure,
                 boom, tilt, current_speed, bottom, state, material[CUTTING],
-                material[SIGNED_AXIAL] - material[CUTTING], material[WALL_NORMAL], material[2]))))
+                material[SIGNED_AXIAL] - material[CUTTING], material[WALL_NORMAL], material[2],
+                forward_speed, bale_speed, states["ground"][2] if len(states["ground"]) > 2 else math.nan,
+                material[3], material[5], tilt_effort, two_vertical, two_axial))))
             report.update(final_depth_m=depth, vehicle_advance_m=advance,
                           max_bale_disp_m=max(report["max_bale_disp_m"], push),
                           max_depth_m=max(report.get("max_depth_m", depth), depth),
@@ -290,12 +347,19 @@ def control(config, run, model, geometry, telemetry, server, command, writer, re
             endpoint = target + (.015 if resistance else 0.)
             if state == "insert" and run["policy"] == "B" and press_baseline is None:
                 endpoint = fixed["shallow_depth_m"] + .015
-            requested = approach_speed(endpoint - depth, fixed["speed_m_s"])
+            if faster:
+                requested = (maximum if state == "approach" else
+                             min(maximum, math.sqrt(2 * max(0., endpoint - depth))))
+            else:
+                requested = approach_speed(endpoint - depth, maximum)
         elif state == "press":
             boom = -.06
         elif state == "lift":
             boom = .10
-        ramp = .5 if state == "brake_shallow" else .15
+        if state == "press" and boom < 0:
+            report["pressed"] = True
+        ramp = (1. if faster and requested < current_speed else
+                .5 if state == "brake_shallow" else .15)
         current_speed += clip(requested - current_speed, ramp * dt)
         command(current_speed, boom, tilt)
 

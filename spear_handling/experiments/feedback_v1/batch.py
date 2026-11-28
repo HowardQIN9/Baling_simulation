@@ -26,7 +26,9 @@ COLUMNS = ("run_id", "phase", "policy", "seed", "mu_g", "f_cut_per_tine", "bale_
            "reason", "max_depth_m", "depth_before_lift_m", "press_before_n",
            "press_threshold_n", "press_increment_n", "press_after_neutral_n",
            "press_start_depth_m", "precontact_ground_normal_n", "lift_command_stop_m",
-           "startup_retries", "startup_timeout_notes", "force_logging")
+           "startup_retries", "startup_timeout_notes", "force_logging",
+           "max_speed_cmd", "entry_angle_cmd_deg", "actual_speed_mean", "actual_speed_min",
+           "pressed", "readiness_refreshes")
 
 
 def phase0(config, commit):
@@ -57,6 +59,28 @@ def phase1(config, commit):
                         pert_height_m=height, pert_angle_deg=angle, pert_lateral_m=lateral,
                         git_commit=commit,
                     )
+
+
+def phase15_settings(config):
+    plan = config["phase1_5"]
+    center = tuple(plan["center"])
+    speed = [(mu, cut, v, 0) for mu, cut in plan["cells"] for v in plan["speeds"]]
+    angle = [(mu, cut, .20, a) for mu, cut in plan["cells"] for a in plan["angles"]]
+    cross = [(*center, v, a) for v in plan["center_speeds"] for a in plan["center_angles"]]
+    return {"speed": speed, "angle": angle, "center": cross}
+
+
+def phase15(config, commit):
+    points = dict.fromkeys(point for points in phase15_settings(config).values() for point in points)
+    for mu, cut, speed, angle in points:
+        if speed == .20 and angle == 0:
+            continue
+        for k, (height, pitch, lateral) in enumerate(config["grid"]["paired_perturbations"], 1):
+            yield dict(run_id=f"p15_mu{mu:.2f}_fc{cut}_v{speed:.2f}_a{angle:+d}_k{k}",
+                       phase=1.5, policy="A", seed=config["grid"]["simulation_seed_base"] + k,
+                       mu_g=mu, f_cut_per_tine=cut, bale_mass=config["model"]["bale"]["mass"],
+                       pert_height_m=height, pert_angle_deg=pitch, pert_lateral_m=lateral,
+                       max_speed_cmd=speed, entry_angle_cmd_deg=angle, git_commit=commit)
 
 
 def run_attempt(row, config_path):
@@ -123,6 +147,7 @@ def main():
     parser.add_argument("--prediction-calibration", action="store_true",
                         help="Measure the two extra high-friction resistance settings")
     parser.add_argument("--phase1", action="store_true", help="Run the paired Phase 1 grid")
+    parser.add_argument("--phase1-5", action="store_true", help="Run Phase 1.5 speed and angle screens")
     args = parser.parse_args()
     output = args.output.resolve()
     config_path = output / "config.yaml"
@@ -159,6 +184,13 @@ def main():
         ):
             parser.error("The prediction lines must match the committed version")
         rows = list(phase1(config, commit))
+    if args.phase1_5:
+        prediction = output / "figures" / "phase1_5_predictions.csv"
+        if not prediction.is_file() or prediction.read_bytes() != subprocess.check_output(
+            ["git", "show", f"{commit}:{prediction.relative_to(ROOT)}"], cwd=ROOT
+        ):
+            parser.error("Commit Phase 1.5 predictions before launching the screens")
+        rows = list(phase15(config, commit))
     for row in rows:
         row.setdefault("lift_command_stop_m", config["fixed"]["lift_command_stop_m"])
     if args.run_id:
