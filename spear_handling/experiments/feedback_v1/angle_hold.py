@@ -41,7 +41,7 @@ class TiltHold:
     def update(self, now, angle, angle_rate):
         prediction = angle + self.plan["lookahead_s"] * angle_rate
         if now < self.pulse_until:
-            if self.command * prediction < 0 or abs(prediction) < math.radians(.10):
+            if self.command * prediction > 0 or abs(prediction) < math.radians(.10):
                 self.pulse_until = now
                 return 0.
             return self.command
