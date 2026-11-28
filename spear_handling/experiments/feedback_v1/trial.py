@@ -39,12 +39,27 @@ WALL_NORMAL = 14
 CUTTING = 16
 
 
+def extended_profile(config, run):
+    """Use the existing speed-based selection unless a trial selects a profile."""
+    profile = run.get("drive_profile")
+    if profile:
+        if profile not in ("legacy", "extended"):
+            raise ValueError(f"Unknown drive profile: {profile}")
+        return profile == "extended"
+    baseline = config["fixed"]["speed_m_s"]
+    return run.get("max_speed_cmd", baseline) > baseline
+
+
 def make_world(config, run, path):
     model = json.loads(json.dumps(config["model"]))
     model["friction"]["bale_ground"] = run["mu_g"]
     model["interaction"]["cutting_force"] = run["f_cut_per_tine"]
     model["test"]["bale_y"] += run["pert_lateral_m"]
     model["bale"]["mass"] = run["bale_mass"]
+    stiffness_scale = run.get("transverse_stiffness_scale", 1.)
+    if stiffness_scale <= 0 or not math.isfinite(stiffness_scale):
+        raise ValueError("Transverse stiffness scale must be positive and finite")
+    model["interaction"]["transverse_stiffness"] *= stiffness_scale
     generate(model, path)
     tree = ET.parse(path)
     world = tree.getroot().find("world")
@@ -55,11 +70,15 @@ def make_world(config, run, path):
         ET.SubElement(plugin, "feedback_v1_force_log").text = str(path.parent.resolve())
     tractor = world.find("model[@name='simple_tractor']")
     maximum = run.get("max_speed_cmd", config["fixed"]["speed_m_s"])
-    if maximum > config["fixed"]["speed_m_s"]:
+    if extended_profile(config, run):
         # Extra run-up at the existing experiment acceleration.
         ET.SubElement(tractor, "pose").text = f"{-maximum**2 / .30} 0 0 0 0 0"
     if run.get("contact_plugin"):
         plugin.set("filename", run["contact_plugin"])
+    if run.get("cutting_v0_mm_s"):
+        if not run.get("contact_plugin"):
+            raise ValueError("Velocity regularization requires the separate prototype plugin")
+        ET.SubElement(plugin, "phase16_cutting_v0_m_s").text = str(run["cutting_v0_mm_s"] / 1000)
     tree.write(path, encoding="unicode")
     frames = resolve_frames(tractor)
     arm = frames["attachment_carrier"][:3, 3] - frames["loader_boom"][:3, 3]
@@ -166,7 +185,7 @@ def control(config, run, model, geometry, telemetry, server, command, writer, re
     height = model["bale"]["height"] * fixed["height_fraction"] + run["pert_height_m"]
     angle = math.radians(run.get("entry_angle_cmd_deg", fixed["angle_deg"]) + run["pert_angle_deg"])
     maximum = run.get("max_speed_cmd", fixed["speed_m_s"])
-    faster = maximum > fixed["speed_m_s"]
+    extended = extended_profile(config, run)
     weight = run["bale_mass"] * gravity
     attachment = model["attachment"]
     target = fixed["target_depth_m"]
@@ -347,7 +366,7 @@ def control(config, run, model, geometry, telemetry, server, command, writer, re
             endpoint = target + (.015 if resistance else 0.)
             if state == "insert" and run["policy"] == "B" and press_baseline is None:
                 endpoint = fixed["shallow_depth_m"] + .015
-            if faster:
+            if extended:
                 requested = (maximum if state == "approach" else
                              min(maximum, math.sqrt(2 * max(0., endpoint - depth))))
             else:
@@ -358,7 +377,7 @@ def control(config, run, model, geometry, telemetry, server, command, writer, re
             boom = .10
         if state == "press" and boom < 0:
             report["pressed"] = True
-        ramp = (1. if faster and requested < current_speed else
+        ramp = (1. if extended and requested < current_speed else
                 .5 if state == "brake_shallow" else .15)
         current_speed += clip(requested - current_speed, ramp * dt)
         command(current_speed, boom, tilt)

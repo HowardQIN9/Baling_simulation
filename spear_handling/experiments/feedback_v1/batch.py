@@ -28,7 +28,8 @@ COLUMNS = ("run_id", "phase", "policy", "seed", "mu_g", "f_cut_per_tine", "bale_
            "press_start_depth_m", "precontact_ground_normal_n", "lift_command_stop_m",
            "startup_retries", "startup_timeout_notes", "force_logging",
            "max_speed_cmd", "entry_angle_cmd_deg", "actual_speed_mean", "actual_speed_min",
-           "pressed", "readiness_refreshes")
+           "pressed", "readiness_refreshes", "drive_profile", "transverse_stiffness_scale",
+           "cutting_v0_mm_s")
 
 
 def phase0(config, commit):
@@ -81,6 +82,28 @@ def phase15(config, commit):
                        mu_g=mu, f_cut_per_tine=cut, bale_mass=config["model"]["bale"]["mass"],
                        pert_height_m=height, pert_angle_deg=pitch, pert_lateral_m=lateral,
                        max_speed_cmd=speed, entry_angle_cmd_deg=angle, git_commit=commit)
+
+
+def phase16(config, commit, stiffness=False):
+    plan = config["phase1_6"]
+    center = tuple(config["phase1_5"]["center"])
+    points = []
+    if stiffness:
+        points = [("stiffness", *center, 1.20, angle, factor)
+                  for angle in plan["stiffness_angles_deg"] for factor in plan["stiffness_factors"]]
+    else:
+        points = [("profile", *cell, .20, 0., 1.) for cell in config["phase1_5"]["cells"]]
+        points.extend(("angle", *center, speed, angle, 1.)
+                      for speed in plan["angle_speeds_m_s"]
+                      for angle in plan["tolerance_angles_deg"] if angle != 0.)
+    for sweep, mu, cut, speed, angle, factor in points:
+        for k, (height, pitch, lateral) in enumerate(config["grid"]["paired_perturbations"], 1):
+            yield dict(run_id=f"p16_{sweep}_mu{mu:.2f}_fc{cut}_v{speed:.2f}_a{angle:+.1f}_s{factor:g}_k{k}",
+                       phase=1.6, policy="A", seed=config["grid"]["simulation_seed_base"] + k,
+                       mu_g=mu, f_cut_per_tine=cut, bale_mass=config["model"]["bale"]["mass"],
+                       pert_height_m=height, pert_angle_deg=pitch, pert_lateral_m=lateral,
+                       max_speed_cmd=speed, entry_angle_cmd_deg=angle, drive_profile="extended",
+                       transverse_stiffness_scale=factor, git_commit=commit)
 
 
 def run_attempt(row, config_path):
@@ -148,6 +171,8 @@ def main():
                         help="Measure the two extra high-friction resistance settings")
     parser.add_argument("--phase1", action="store_true", help="Run the paired Phase 1 grid")
     parser.add_argument("--phase1-5", action="store_true", help="Run Phase 1.5 speed and angle screens")
+    parser.add_argument("--phase1-6", action="store_true", help="Run the profile and fine-angle screens")
+    parser.add_argument("--phase1-6-stiffness", action="store_true", help="Run only the stiffness diagnostic")
     args = parser.parse_args()
     output = args.output.resolve()
     config_path = output / "config.yaml"
@@ -191,6 +216,8 @@ def main():
         ):
             parser.error("Commit Phase 1.5 predictions before launching the screens")
         rows = list(phase15(config, commit))
+    if args.phase1_6 or args.phase1_6_stiffness:
+        rows = list(phase16(config, commit, stiffness=args.phase1_6_stiffness))
     for row in rows:
         row.setdefault("lift_command_stop_m", config["fixed"]["lift_command_stop_m"])
     if args.run_id:
