@@ -23,19 +23,21 @@ def write(path, rows):
 
 
 def metrics(path, row):
-    samples = [s for s in read(path) if s["state"] == "insert"]
+    trace = read(path)
+    selected = np.array([s["state"] == "insert" for s in trace], dtype=bool)
+    samples = [s for s, keep in zip(trace, selected) if keep]
     if not samples:
         return {}
-    t, error, estimate, pitch, valve, torque = (
-        series(samples, key) for key in ("time_s", "spear_angle_deg", "estimated_spear_angle_deg",
+    error, estimate, pitch, valve, torque = (
+        series(samples, key) for key in ("spear_angle_deg", "estimated_spear_angle_deg",
                                          "tractor_pitch_deg", "tilt_valve", "tilt_effort_nm")
     )
-    t_delta = np.diff(t)
-    weights = np.r_[t_delta, np.median(t_delta) if len(t_delta) else .02]
+    t_delta = np.diff(series(trace, "time_s"))
+    weights = np.r_[t_delta, np.median(t_delta) if len(t_delta) else .02][selected]
     rms = lambda x: float(np.sqrt(np.average(x*x, weights=weights)))
     requested = int(row["pitch_disturbance_deg"])
     return dict(
-        samples=len(t), insertion_s=float(weights.sum()),
+        samples=len(samples), insertion_s=float(weights.sum()),
         angle_rmse_deg=rms(error), angle_bias_deg=float(np.average(error, weights=weights)),
         angle_p95_abs_deg=float(np.percentile(abs(error),95)), angle_peak_abs_deg=float(max(abs(error))),
         estimate_rmse_deg=rms(estimate-error), pitch_min_deg=float(min(pitch)),
@@ -67,6 +69,32 @@ def plot(output, aggregate):
     axes[2].set_ylabel("Median trial mean |valve fraction|")
     axes[0].legend()
     fig.savefig(RESULTS/"figures/angle_hold_summary.png",dpi=160)
+    plt.close(fig)
+
+
+def plot_center(output):
+    fig, axes = plt.subplots(3, 3, sharex="col", figsize=(11, 7), layout="constrained")
+    for col, pitch in enumerate((-1, 0, 1)):
+        options = [
+            [output/"timeseries"/f"ah_mu0.25_fc165_v1.20_p{pitch:+d}_{mode}_k{i}.csv"
+             for mode in ("neutral", "active")] for i in (2, 1, 3, 4, 5)
+        ]
+        candidates = ([read(path) if path.exists() else [] for path in pair] for pair in options)
+        traces = next((pair for pair in candidates if all(pair)), [])
+        for trace, mode in zip(traces, ("Neutral", "Active")):
+            insertion = [s for s in trace if s["state"] == "insert"]
+            for ax, key, label in zip(
+                axes[:, col], ("tractor_pitch_deg", "spear_angle_deg", "tilt_valve"),
+                ("Tractor pitch (°)", "Measured tine angle (°)", "Tilt valve fraction"),
+            ):
+                ax.plot(series(insertion,"time_s"),series(insertion,key),label=mode)
+                ax.set_ylabel(label)
+                ax.grid(alpha=.25)
+        axes[0,col].set_title(f"Center cell · {pitch:+d}° terrain")
+        axes[2,col].set_xlabel("Time from contact (s)")
+    if axes[0,0].lines:
+        axes[0,0].legend()
+    fig.savefig(RESULTS/"figures/angle_hold_center_traces.png",dpi=150)
     plt.close(fig)
 
 
@@ -102,10 +130,16 @@ def main(output=OUTPUT):
             pair_outcome=Counter()
             pairs=defaultdict(dict)
             for r in group:
-                pairs[(r["mu_g"],r["f_cut_per_tine"],r["seed"])][r["tilt_hold"]]=r["outcome"]
+                pairs[(r["mu_g"],r["f_cut_per_tine"],r["seed"])][r["tilt_hold"]]=r
+            paired_delta=[]
             for pair in pairs.values():
-                ok=(pair["neutral"]=="success",pair["active"]=="success")
-                pair_outcome["error" if "sim_error" in pair.values() else ok]+=1
+                na, ac = (pair[mode] for mode in ("neutral", "active"))
+                outcomes=(na["outcome"], ac["outcome"])
+                ok=tuple(x=="success" for x in outcomes)
+                pair_outcome["error" if "sim_error" in outcomes else ok]+=1
+                n, a = (traces[x["run_id"]] for x in (na, ac))
+                if n and a:
+                    paired_delta.append(a["angle_rmse_deg"]-n["angle_rmse_deg"])
             for mode in ("neutral","active"):
                 runs=[r for r in group if r["tilt_hold"]==mode]
                 measured=[traces[r["run_id"]] for r in runs if traces[r["run_id"]]]
@@ -116,6 +150,7 @@ def main(output=OUTPUT):
                                 pairs_both_success=pair_outcome[(True,True)],
                                 pairs_both_fail=pair_outcome[(False,False)],
                                 pairs_with_sim_error=pair_outcome["error"], measured=len(measured),
+                                paired_angle_rmse_delta_deg=median(paired_delta) if paired_delta else None,
                                 **{"median_trial_"+k:median(m[k] for m in measured) if measured else None
                                    for k in keys}))
         return out
@@ -125,6 +160,7 @@ def main(output=OUTPUT):
     write(output/"cells.csv",cell)
     write(output/"cohorts.csv",aggregate)
     plot(output,aggregate)
+    plot_center(output)
     summary=dict(aggregate=aggregate,outcomes={mode:dict(Counter(r["outcome"] for r in rows
                  if r["tilt_hold"]==mode)) for mode in ("neutral","active")},
                  commits=sorted({r["git_commit"] for r in rows}),
