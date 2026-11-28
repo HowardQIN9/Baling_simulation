@@ -214,3 +214,24 @@ phase1_6:
   - Speed cost metrics use the existing Phase 1.5 horizontal screen and original
     Phase 1 baseline. Peak acceleration and deceleration use unsmoothed 50 Hz
     finite differences from contact through insertion and braking, excluding lift.
+angle_hold:
+  speeds_m_s: [0.20, 1.20]
+  pitch_levels_deg: [0, 1, -1]
+  wheelbase_m: 2.642
+  terrain_x_m: [1.67, 1.99, 3.11, 3.82]
+  tilt_kp_per_rad: 4.5
+  pitch_rate_filter_s: 0.12
+  valve_command_threshold: 0.012
+  valve_limit: 0.25
+  assumptions:
+  - Use A, 300 kg, half-height, zero nominal entry angle, the extended drive profile
+    at both speeds, the original five paired perturbations, and v1.1 cutting with v0 = 5 mm/s.
+  - The desired insertion direction is the horizontal longitudinal heading toward
+    the bale. World tine elevation is the independent error measurement.
+  - The feedback angle uses tractor pitch plus lift and tilt angles and fixed
+    carrier offset. It does not use the simulated carrier pose after contact.
+  - Modify only the ground collision in the disturbance scenes. The front axle
+    traverses a short ramp and plateau while the rear axle remains level. Plateau
+    height is wheelbase times tan(±1 degree). The bale starts on flat terrain.
+  - Apply tilt feedback only during driving insertion. Keep lift neutral and
+    report absolute tilt valve fraction, its time integral, and peak effort.

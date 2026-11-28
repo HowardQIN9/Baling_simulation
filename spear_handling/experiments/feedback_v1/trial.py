@@ -22,6 +22,7 @@ from geometry import bale_attitude, engagement, rotate, transform
 from insertion_experiment import StableWindow, approach_speed, boom_jacobian, clip
 from loader_model.geometry import resolve_frames
 from validate import Telemetry, tilt_tracking_command
+from angle_hold import add_pitch_track, hold_valve
 
 
 FIELDS = ("time_s", "vehicle_advance_m", "bale_displacement_m", "depth_m",
@@ -31,7 +32,8 @@ FIELDS = ("time_s", "vehicle_advance_m", "bale_displacement_m", "depth_m",
           "drive_command_m_s", "bottom_height_m", "state", "cutting_n",
           "tine_friction_n", "wall_normal_n", "shaft_overlap_m", "actual_speed_m_s",
           "bale_speed_m_s", "ground_fx_n", "material_fx_n", "material_fz_n",
-          "tilt_effort_nm", "fn_two_cylinder_n", "fx_two_cylinder_n")
+          "tilt_effort_nm", "fn_two_cylinder_n", "fx_two_cylinder_n",
+          "tractor_pitch_deg", "estimated_spear_angle_deg", "tilt_joint_deg")
 
 # /spear/material/bale_1 starts with the timestamp and entity ID.
 SIGNED_AXIAL = 13
@@ -79,6 +81,8 @@ def make_world(config, run, path):
         if not run.get("contact_plugin"):
             raise ValueError("Velocity regularization requires the separate prototype plugin")
         ET.SubElement(plugin, "phase16_cutting_v0_m_s").text = str(run["cutting_v0_mm_s"] / 1000)
+    if run.get("pitch_disturbance_deg"):
+        add_pitch_track(world, config["angle_hold"], run["pitch_disturbance_deg"])
     tree.write(path, encoding="unicode")
     frames = resolve_frames(tractor)
     arm = frames["attachment_carrier"][:3, 3] - frames["loader_boom"][:3, 3]
@@ -86,7 +90,9 @@ def make_world(config, run, path):
     hydraulic = tractor.find("plugin[@name='bale_sim::LoaderHydraulics']")
     relief = float(hydraulic.findtext("relief_pressure_bar"))
     lift = hydraulic.find("lift")
-    return model, float(arm[0]), float(arm[2]), gravity, float(lift.findtext("lower")), relief
+    carrier_x = frames["attachment_carrier"][:3, 0]
+    mount_pitch = math.atan2(carrier_x[2], math.hypot(*carrier_x[:2]))
+    return model, float(arm[0]), float(arm[2]), gravity, float(lift.findtext("lower")), relief, mount_pitch
 
 
 def measure(config, run, path, writer, report):
@@ -96,7 +102,7 @@ def measure(config, run, path, writer, report):
     from gz.msgs10.twist_pb2 import Twist
     from gz.transport13 import Node
 
-    model, dx, dz, gravity, lower, pressure_limit = make_world(config, run, path / "world.sdf")
+    model, *geometry = make_world(config, run, path / "world.sdf")
     fixed = config["fixed"]
     node = Node()
     telemetry = Telemetry()
@@ -165,7 +171,7 @@ def measure(config, run, path, writer, report):
             else:
                 report["startup_timeout"] = True
                 raise RuntimeError(f"Startup timeout. Missing: {sorted(missing)}")
-            return control(config, run, model, (dx, dz, gravity, lower, pressure_limit),
+            return control(config, run, model, geometry,
                            telemetry, server, command, writer, report)
         finally:
             command()
@@ -180,7 +186,7 @@ def measure(config, run, path, writer, report):
 
 def control(config, run, model, geometry, telemetry, server, command, writer, report):
     from collections import deque
-    dx, dz, gravity, lower, pressure_limit = geometry
+    dx, dz, gravity, lower, pressure_limit, mount_pitch = geometry
     fixed = config["fixed"]
     height = model["bale"]["height"] * fixed["height_fraction"] + run["pert_height_m"]
     angle = math.radians(run.get("entry_angle_cmd_deg", fixed["angle_deg"]) + run["pert_angle_deg"])
@@ -194,6 +200,7 @@ def control(config, run, model, geometry, telemetry, server, command, writer, re
     lift_command_stop = run.get("lift_command_stop_m", fixed["lift_command_stop_m"])
     state = "align"
     contact_time = last = previous_x = previous_bale_x = started = None
+    previous_pitch, pitch_rate = None, 0.
     baseline_efforts, recent_loads, progress = deque(maxlen=10), deque(maxlen=10), deque()
     aligned, stopped = StableWindow(1.), StableWindow(1.)
     angle_sum = 0.
@@ -225,6 +232,12 @@ def control(config, run, model, geometry, telemetry, server, command, writer, re
                                   0., attachment["root_z"]])
         axis = rotate(carrier[3:], [1., 0., 0.])
         actual_angle = math.atan2(axis[2], math.hypot(axis[0], axis[1]))
+        tractor_axis = rotate(tractor[3:], [1., 0., 0.])
+        tractor_pitch = math.atan2(tractor_axis[2], math.hypot(*tractor_axis[:2]))
+        if previous_pitch is not None and dt > 0.:
+            time_constant = config.get("angle_hold", {}).get("pitch_rate_filter_s", .12)
+            pitch_rate += ((tractor_pitch - previous_pitch) / dt - pitch_rate) * dt / (time_constant + dt)
+        previous_pitch = tractor_pitch
         sample = engagement(model, carrier, bale)
         depth = sample["depth_m"]
         attitude = bale_attitude(model, bale)
@@ -232,6 +245,8 @@ def control(config, run, model, geometry, telemetry, server, command, writer, re
         ground = states["ground"][1]
         q, qdot, _, effort, pressure = states["lift"][:5]
         tilt_effort = states["tilt"][3]
+        tilt_q, tilt_qdot = states["tilt"][:2]
+        estimated_angle = tractor_pitch + q + tilt_q + mount_pitch
         material = states["material"]
         if not all(math.isfinite(value) for value in (now, depth, ground, q, effort, pressure, *tractor, *bale)):
             raise RuntimeError("Non-finite state")
@@ -293,7 +308,8 @@ def control(config, run, model, geometry, telemetry, server, command, writer, re
                 boom, tilt, current_speed, bottom, state, material[CUTTING],
                 material[SIGNED_AXIAL] - material[CUTTING], material[WALL_NORMAL], material[2],
                 forward_speed, bale_speed, states["ground"][2] if len(states["ground"]) > 2 else math.nan,
-                material[3], material[5], tilt_effort, two_vertical, two_axial))))
+                material[3], material[5], tilt_effort, two_vertical, two_axial,
+                math.degrees(tractor_pitch), math.degrees(estimated_angle), math.degrees(tilt_q)))))
             report.update(final_depth_m=depth, vehicle_advance_m=advance,
                           max_bale_disp_m=max(report["max_bale_disp_m"], push),
                           max_depth_m=max(report.get("max_depth_m", depth), depth),
@@ -371,6 +387,9 @@ def control(config, run, model, geometry, telemetry, server, command, writer, re
                              min(maximum, math.sqrt(2 * max(0., endpoint - depth))))
             else:
                 requested = approach_speed(endpoint - depth, maximum)
+            if state == "insert" and run.get("tilt_hold") == "active":
+                tilt = hold_valve(estimated_angle, tilt_qdot, qdot + pitch_rate,
+                                  model["hydraulics"]["speed_scale"], config["angle_hold"])
         elif state == "press":
             boom = -.06
         elif state == "lift":
