@@ -1,0 +1,56 @@
+{
+  "outcome": "push_limit",
+  "first_contact": 11.36,
+  "peak_time": 11.893,
+  "peak_relative": 0.5330000000000013,
+  "nearest_control_depth": 0.40384838554829183,
+  "peak_wall_sum": 2531.1997520998157,
+  "peak_overlap": 1.6219299482447351,
+  "peak_rows": 44,
+  "peak_cap_segments": 0,
+  "peak_capped_walls": 0,
+  "peak_strict_clip": 0,
+  "peak_yielded_walls": 0,
+  "history_insertion_steps": 1341,
+  "history_with_cap": 0,
+  "history_with_yield": 0,
+  "recorded_segment_rows": 51668,
+  "max_offset_mm": 13.7767506812966,
+  "max_clearance_mm": 0.0,
+  "peak_worst_wall_trial": 2762.2086485727,
+  "peak_worst_wall_load": 2762.2086485727,
+  "max_segment_wall_line": 3471.640229623491,
+  "peak_axial_friction": 1077.3570987697165,
+  "peak_total_axial": 1737.3570987684,
+  "peak_cutting": 659.999999998682,
+  "per_tine": [
+    {
+      "shaft": 1,
+      "segments": 11,
+      "wall_sum": 632.7999788994588,
+      "capped_segments": 0,
+      "max_offset_mm": 13.7767506812966
+    },
+    {
+      "shaft": 2,
+      "segments": 11,
+      "wall_sum": 632.7999516497918,
+      "capped_segments": 0,
+      "max_offset_mm": 13.7767504443295
+    },
+    {
+      "shaft": 3,
+      "segments": 11,
+      "wall_sum": 632.7999244001187,
+      "capped_segments": 0,
+      "max_offset_mm": 13.7767502073623
+    },
+    {
+      "shaft": 4,
+      "segments": 11,
+      "wall_sum": 632.7998971504478,
+      "capped_segments": 0,
+      "max_offset_mm": 13.7767499703952
+    }
+  ]
+}

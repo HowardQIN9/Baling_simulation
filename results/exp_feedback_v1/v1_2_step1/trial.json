@@ -1,0 +1,20 @@
+{
+  "run_id": "v12_step1_center_plus3",
+  "policy": "A",
+  "seed": 16525,
+  "mu_g": 0.25,
+  "f_cut_per_tine": 165,
+  "bale_mass": 300,
+  "pert_height_m": 0.0,
+  "pert_angle_deg": 0.0,
+  "pert_lateral_m": 0.0,
+  "max_speed_cmd": 1.2,
+  "entry_angle_cmd_deg": 3.0,
+  "drive_profile": "extended",
+  "transverse_stiffness_scale": 1.0,
+  "lift_command_stop_m": 0.25,
+  "force_logging": true,
+  "cutting_v0_mm_s": 5,
+  "contact_plugin": "/tmp/bale-v12-step1/build/libSpearContact.so",
+  "git_commit": "be46e3f0292b299d2894e5eb65eb4b9cdf91fa3d"
+}
