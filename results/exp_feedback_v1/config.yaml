@@ -219,10 +219,12 @@ angle_hold:
   pitch_levels_deg: [0, 1, -1]
   wheelbase_m: 2.642
   terrain_x_m: [1.67, 1.99, 3.11, 3.82]
-  tilt_kp_per_rad: 4.5
   pitch_rate_filter_s: 0.12
-  valve_command_threshold: 0.012
-  valve_limit: 0.25
+  valve_limit: 0.12
+  lookahead_s: 0.04
+  deadband_deg: 0.22
+  pulse_s: 0.06
+  neutral_s: 0.10
   assumptions:
   - Use A, 300 kg, half-height, zero nominal entry angle, the extended drive profile
     at both speeds, the original five paired perturbations, and v1.1 cutting with v0 = 5 mm/s.
@@ -233,5 +235,6 @@ angle_hold:
   - Modify only the ground collision in the disturbance scenes. The front axle
     traverses a short ramp and plateau while the rear axle remains level. Plateau
     height is wheelbase times tan(±1 degree). The bale starts on flat terrain.
-  - Apply tilt feedback only during driving insertion. Keep lift neutral and
+  - Apply tilt feedback in short bounded pulses only during driving insertion.
+    Return to neutral between corrections to retain the holding controller. Keep lift neutral and
     report absolute tilt valve fraction, its time integral, and peak effort.

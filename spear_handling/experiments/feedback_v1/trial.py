@@ -22,7 +22,7 @@ from geometry import bale_attitude, engagement, rotate, transform
 from insertion_experiment import StableWindow, approach_speed, boom_jacobian, clip
 from loader_model.geometry import resolve_frames
 from validate import Telemetry, tilt_tracking_command
-from angle_hold import add_pitch_track, hold_valve
+from angle_hold import TiltHold, add_pitch_track
 
 
 FIELDS = ("time_s", "vehicle_advance_m", "bale_displacement_m", "depth_m",
@@ -209,6 +209,7 @@ def control(config, run, model, geometry, telemetry, server, command, writer, re
     current_speed = boom = tilt = 0.
     hold_start = press_baseline = None
     ground_valid = False
+    tilt_hold = TiltHold(config["angle_hold"]) if run.get("tilt_hold") == "active" else None
     deadline = time.monotonic() + 480
     report.update(n_reoperations=0, reached_shallow=False, max_bale_disp_m=0.)
     while True:
@@ -387,9 +388,8 @@ def control(config, run, model, geometry, telemetry, server, command, writer, re
                              min(maximum, math.sqrt(2 * max(0., endpoint - depth))))
             else:
                 requested = approach_speed(endpoint - depth, maximum)
-            if state == "insert" and run.get("tilt_hold") == "active":
-                tilt = hold_valve(estimated_angle, tilt_qdot, qdot + pitch_rate,
-                                  model["hydraulics"]["speed_scale"], config["angle_hold"])
+            if state == "insert" and tilt_hold is not None:
+                tilt = tilt_hold.update(now, estimated_angle, qdot + tilt_qdot + pitch_rate)
         elif state == "press":
             boom = -.06
         elif state == "lift":

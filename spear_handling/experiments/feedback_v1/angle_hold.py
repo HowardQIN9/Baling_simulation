@@ -30,12 +30,25 @@ def add_pitch_track(world, plan, disturbance_deg):
         link.append(collision)
 
 
-def hold_valve(angle, tilt_rate, platform_rate, hydraulic_scale, plan):
-    """Compensate chassis pitch and lift motion through the existing tilt valve."""
-    desired = -platform_rate
-    area = math.pi * (.05**2 - (.03**2 if desired < 0 else 0.)) / 4
-    feedforward = desired * 2 * area * .18 / (45 * hydraulic_scale / 60000)
-    raw = -plan["tilt_kp_per_rad"] * angle + .6 * (desired - tilt_rate) + feedforward
-    if abs(raw) < plan["valve_command_threshold"]:
-        return 0.
-    return math.copysign(min(plan["valve_limit"], max(.06, abs(raw))), raw)
+class TiltHold:
+    """Apply bounded angle corrections with neutral holding between pulses."""
+
+    def __init__(self, plan):
+        self.plan = plan
+        self.pulse_until = self.next_pulse = 0.
+        self.command = 0.
+
+    def update(self, now, angle, angle_rate):
+        prediction = angle + self.plan["lookahead_s"] * angle_rate
+        if now < self.pulse_until:
+            if self.command * prediction < 0 or abs(prediction) < math.radians(.10):
+                self.pulse_until = now
+                return 0.
+            return self.command
+        if now < self.next_pulse or abs(prediction) < math.radians(self.plan["deadband_deg"]):
+            return 0.
+        opening = min(self.plan["valve_limit"], max(.08, 5. * abs(prediction)))
+        self.command = -math.copysign(opening, prediction)
+        self.pulse_until = now + self.plan["pulse_s"]
+        self.next_pulse = self.pulse_until + self.plan["neutral_s"]
+        return self.command
