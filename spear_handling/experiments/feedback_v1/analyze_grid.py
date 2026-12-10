@@ -15,7 +15,8 @@ from batch import RESULTS, phase1
 
 LABELS = ("both fail", "only A", "only B", "both succeed")
 FAILURES = ("no_shallow", "stalled", "downforce_limit", "push_limit",
-            "drop_after_lift", "timeout", "safety_limit", "sim_error")
+            "drop_after_lift", "timeout", "safety_limit", "tip_insert", "tip_lift",
+            "align_fail", "sim_error")
 
 
 def finish(fig, output, name):

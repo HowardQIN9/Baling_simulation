@@ -58,6 +58,8 @@ def make_world(config, run, path):
     model["interaction"]["cutting_force"] = run["f_cut_per_tine"]
     model["test"]["bale_y"] += run["pert_lateral_m"]
     model["bale"]["mass"] = run["bale_mass"]
+    if "confinement_per_m" in run:
+        model["interaction"]["confinement_per_m"] = float(run["confinement_per_m"])
     stiffness_scale = run.get("transverse_stiffness_scale", 1.)
     if stiffness_scale <= 0 or not math.isfinite(stiffness_scale):
         raise ValueError("Transverse stiffness scale must be positive and finite")
@@ -188,13 +190,13 @@ def control(config, run, model, geometry, telemetry, server, command, writer, re
     from collections import deque
     dx, dz, gravity, lower, pressure_limit, mount_pitch = geometry
     fixed = config["fixed"]
-    height = model["bale"]["height"] * fixed["height_fraction"] + run["pert_height_m"]
+    height = model["bale"]["height"] * run.get("height_fraction", fixed["height_fraction"]) + run["pert_height_m"]
     angle = math.radians(run.get("entry_angle_cmd_deg", fixed["angle_deg"]) + run["pert_angle_deg"])
     maximum = run.get("max_speed_cmd", fixed["speed_m_s"])
     extended = extended_profile(config, run)
     weight = run["bale_mass"] * gravity
     attachment = model["attachment"]
-    target = fixed["target_depth_m"]
+    target = run.get("target_depth_m", fixed["target_depth_m"])
     resistance = run["run_id"].startswith(("p0_resistance", "p0_lift_check", "p05_resistance"))
     required_depth = target if resistance else target - fixed["depth_tolerance_m"]
     lift_command_stop = run.get("lift_command_stop_m", fixed["lift_command_stop_m"])
@@ -260,7 +262,7 @@ def control(config, run, model, geometry, telemetry, server, command, writer, re
                     raise RuntimeError(f"Ground wrench did not reproduce bale weight: {ground:.1f} N vs {weight:.1f} N")
                 state = "approach"
             elif now - started > 35.:
-                return "safety_limit", "Initial alignment did not converge"
+                return "align_fail", "Initial alignment did not converge"
         if state == "approach" and material[2] > 0.:
             contact_time, contact_x, initial_bale_x = now, x, bale[0]
             unloaded = baseline_efforts or [(effort, tilt_effort)]
@@ -319,13 +321,15 @@ def control(config, run, model, geometry, telemetry, server, command, writer, re
                           spear_angle_mean_deg=angle_sum / angle_count,
                           spear_angle_max_dev_deg=max(report.get("spear_angle_max_dev_deg", 0.),
                                                       abs(degrees - math.degrees(angle))))
-            if run["policy"] == "B" and depth >= fixed["shallow_depth_m"]:
+            if run["policy"] == "B" and depth >= run.get("shallow_depth_m", fixed["shallow_depth_m"]):
                 report["reached_shallow"] = True
             if push > fixed["push_limit_m"]:
                 return "push_limit", "Bale exceeded allowed forward displacement"
             lifting = state in ("lift", "hold")
             if attitude["tilt_deg"] > (20. if lifting else 10.) or (not lifting and bottom > .08):
-                return "safety_limit", "Bale tilt or unintended lift guard"
+                if lifting:
+                    return "tip_lift", "Bale tilted past 20 deg during lift or hold"
+                return "tip_insert", "Bale tilt or lift-off before lifting"
             if lifting and (sample["min_overlap_m"] < .25 or (state == "hold" and bottom < .20)):
                 return "drop_after_lift", "Payload lost engagement or clearance"
             if state == "hold" and t - hold_start >= fixed["hold_s"]:
@@ -350,7 +354,7 @@ def control(config, run, model, geometry, telemetry, server, command, writer, re
                 report["n_reoperations"] = 1
                 state = "press"
             elif state == "press":
-                if mean_load - press_baseline >= fixed["added_load_n"]:
+                if mean_load - press_baseline >= run.get("added_load_n", fixed["added_load_n"]):
                     report.update(press_threshold_n=mean_load, press_increment_n=mean_load - press_baseline)
                     neutral_until = now + 1.
                     state = "neutral"
@@ -382,7 +386,7 @@ def control(config, run, model, geometry, telemetry, server, command, writer, re
         elif state in ("approach", "insert"):
             endpoint = target + (.015 if resistance else 0.)
             if state == "insert" and run["policy"] == "B" and press_baseline is None:
-                endpoint = fixed["shallow_depth_m"] + .015
+                endpoint = run.get("shallow_depth_m", fixed["shallow_depth_m"]) + .015
             if extended:
                 requested = (maximum if state == "approach" else
                              min(maximum, math.sqrt(2 * max(0., endpoint - depth))))

@@ -106,6 +106,94 @@ def phase16(config, commit, stiffness=False):
                        transverse_stiffness_scale=factor, git_commit=commit)
 
 
+def a1_samples(config):
+    """Paired per-sample draws: bale mass, ground friction and entry perturbation."""
+    import random
+    plan = config["a1"]
+    rng = random.Random(plan["sample_seed"])
+    low, mode, high = plan["mass_triangular_kg"]
+    mu_low, mu_high = plan["mu_uniform"]
+    sigma = config["grid"]["perturbation_sigma"]
+    limit = config["grid"]["truncation_sigma"]
+
+    def truncated(s):
+        while True:
+            value = rng.gauss(0., s)
+            if abs(value) <= limit * s:
+                return value
+
+    return [dict(bale_mass=rng.triangular(low, high, mode), mu_g=rng.uniform(mu_low, mu_high),
+                 pert_height_m=truncated(sigma[0]), pert_angle_deg=truncated(sigma[1]),
+                 pert_lateral_m=truncated(sigma[2]))
+            for _ in range(plan["samples"])]
+
+
+def a1_level(config, level):
+    """Per-tine resistance level: tip share plus confinement friction, linear in depth."""
+    plan = config["a1"]
+    target = plan["top_force_per_tine_n"] * level
+    tip = plan["tip_share"] * target
+    confinement = (1 - plan["tip_share"]) * target / (
+        config["model"]["friction"]["bale_spear"] * plan["reference_depth_m"])
+    return tip, confinement
+
+
+def a1_rows(config, commit, experiment, level=None):
+    plan = config["a1"]
+    samples = a1_samples(config)
+    if experiment == "height":
+        for fraction in plan["height_fractions"]:
+            tip, confinement = a1_level(config, level)
+            for speed in plan["e1_speeds"]:
+                for k, sample in enumerate(samples, 1):
+                    yield dict(sample, run_id=f"a1h_L{level:g}_A_v{speed:.2f}_h{fraction:.2f}_k{k}",
+                               phase="a1_height", policy="A",
+                               seed=config["grid"]["simulation_seed_base"] + k,
+                               f_cut_per_tine=tip, confinement_per_m=confinement,
+                               max_speed_cmd=speed, entry_angle_cmd_deg=0., height_fraction=fraction,
+                               drive_profile="extended", git_commit=commit)
+        return
+    if experiment == "depth":
+        tip, confinement = a1_level(config, level)
+        for depth in plan["target_depths_m"]:
+            for speed in plan["e1_speeds"]:
+                for k, sample in enumerate(samples, 1):
+                    yield dict(sample, run_id=f"a1d_L{level:g}_A_v{speed:.2f}_d{depth:.2f}_k{k}",
+                               phase="a1_depth", policy="A",
+                               seed=config["grid"]["simulation_seed_base"] + k,
+                               f_cut_per_tine=tip, confinement_per_m=confinement,
+                               max_speed_cmd=speed, entry_angle_cmd_deg=0., target_depth_m=depth,
+                               drive_profile="extended", git_commit=commit)
+        return
+    if experiment == "press":
+        tip, confinement = a1_level(config, level)
+        for load in plan["press_loads_n"]:
+            for speed in plan["e1_speeds"]:
+                for k, sample in enumerate(samples, 1):
+                    yield dict(sample, run_id=f"a1p_L{level:g}_B_v{speed:.2f}_p{load / 1000:g}k_k{k}",
+                               phase="a1_press", policy="B",
+                               seed=config["grid"]["simulation_seed_base"] + k,
+                               f_cut_per_tine=tip, confinement_per_m=confinement,
+                               max_speed_cmd=speed, entry_angle_cmd_deg=0., added_load_n=float(load),
+                               shallow_depth_m=plan["press_depth_m"],
+                               drive_profile="extended", git_commit=commit)
+        return
+    if experiment == "e1":
+        conditions = [(lv, "A", v, 0.) for lv in plan["levels"] for v in plan["e1_speeds"]]
+    else:
+        conditions = [(level, p, v, a) for p in plan["e2_policies"]
+                      for v in plan["e2_speeds"] for a in plan["e2_angles"]]
+    for lv, policy, speed, angle in conditions:
+        tip, confinement = a1_level(config, lv)
+        for k, sample in enumerate(samples, 1):
+            yield dict(sample, run_id=f"a1{experiment}_L{lv:g}_{policy}_v{speed:.2f}_a{angle:+.0f}_k{k}",
+                       phase=f"a1_{experiment}", policy=policy,
+                       seed=config["grid"]["simulation_seed_base"] + k,
+                       f_cut_per_tine=tip, confinement_per_m=confinement,
+                       max_speed_cmd=speed, entry_angle_cmd_deg=angle,
+                       drive_profile="extended", git_commit=commit)
+
+
 def run_attempt(row, config_path):
     directory = ROOT / "runs" / "feedback_v1" / row["run_id"] / uuid.uuid4().hex[:8]
     directory.mkdir(parents=True)
@@ -173,6 +261,11 @@ def main():
     parser.add_argument("--phase1-5", action="store_true", help="Run Phase 1.5 speed and angle screens")
     parser.add_argument("--phase1-6", action="store_true", help="Run the profile and fine-angle screens")
     parser.add_argument("--phase1-6-stiffness", action="store_true", help="Run only the stiffness diagnostic")
+    parser.add_argument("--a1-e1", action="store_true", help="A1 v2: insertion resistance level scan")
+    parser.add_argument("--a1-e2-level", type=float, help="A1 v2: main speed x angle x policy study")
+    parser.add_argument("--a1-height-level", type=float, help="A1 v2: insertion height study")
+    parser.add_argument("--a1-press-level", type=float, help="A1 v2: policy B downforce study")
+    parser.add_argument("--a1-depth-level", type=float, help="A1 v2: target insertion depth study")
     args = parser.parse_args()
     output = args.output.resolve()
     config_path = output / "config.yaml"
@@ -218,6 +311,16 @@ def main():
         rows = list(phase15(config, commit))
     if args.phase1_6 or args.phase1_6_stiffness:
         rows = list(phase16(config, commit, stiffness=args.phase1_6_stiffness))
+    if args.a1_e1:
+        rows = list(a1_rows(config, commit, "e1"))
+    if args.a1_e2_level is not None:
+        rows = list(a1_rows(config, commit, "e2", args.a1_e2_level))
+    if args.a1_height_level is not None:
+        rows = list(a1_rows(config, commit, "height", args.a1_height_level))
+    if args.a1_press_level is not None:
+        rows = list(a1_rows(config, commit, "press", args.a1_press_level))
+    if args.a1_depth_level is not None:
+        rows = list(a1_rows(config, commit, "depth", args.a1_depth_level))
     for row in rows:
         row.setdefault("lift_command_stop_m", config["fixed"]["lift_command_stop_m"])
     if args.run_id:
