@@ -1,0 +1,267 @@
+fixed:
+  height_fraction: 0.5
+  angle_deg: 0.0
+  speed_m_s: 0.2
+  target_depth_m: 0.6
+  depth_tolerance_m: 0.01
+  shallow_depth_m: 0.1
+  added_load_n: 1000.0
+  lift_clearance_m: 0.2
+  lift_command_stop_m: 0.25
+  hold_s: 3.0
+  push_limit_m: 0.6
+  budget_s: 180.0
+startup_timeout_s: 60
+startup_retries: 2
+phase0:
+  seed: 16525
+  center_ground_mu: 0.25
+  center_cutting_per_tine_n: 165
+  resistance_ground_mu: 2.0
+  resistance_cutting_per_tine_n:
+  - 105
+  - 165
+  - 225
+grid:
+  mu_g:
+  - 0.15
+  - 0.2
+  - 0.25
+  - 0.3
+  - 0.35
+  f_cut_per_tine:
+  - 105
+  - 135
+  - 165
+  - 195
+  - 225
+  repeats: 5
+  perturbation_sigma:
+  - 0.01
+  - 0.5
+  - 0.015
+  truncation_sigma: 2
+  perturbation_seed: 1652501
+  simulation_seed_base: 1652510
+  paired_perturbations:
+  - - -8.221565087851458e-05
+    - -0.14433143794706052
+    - 0.002898430913493661
+  - - -0.007100242282609584
+    - 0.1818427001784011
+    - 0.004168304225104037
+  - - -0.00036606841484229825
+    - -0.5663472541036461
+    - -0.007629161504881849
+  - - -0.01063982361285634
+    - 0.563174263049296
+    - -0.02093455449045549
+  - - 0.005756098287024375
+    - 0.10787689110002492
+    - 0.003578535104713756
+  supplemental_resistance_cutting_n:
+  - 135
+  - 195
+  success_count_for_cell: 3
+model:
+  bale:
+    length: 2.4384
+    width: 1.2192
+    height: 0.9144
+    mass: 300.0
+  attachment:
+    frame_width: 1.9
+    side_margin: 0.1
+    count: 4
+    spear_length: 1.0
+    root_x: 0.1
+    root_z: 0.15
+    frame_mass: 95.0
+    steel_density: 7850.0
+    shape: ellipse
+    width: 0.1
+    thickness: 0.04
+    tip_length: 0.1
+    tip_thickness: 0.002
+  channel:
+    height_from_bottom: 0.36
+    height: 0.14
+    width: 0.1
+  friction:
+    bale_ground: 0.2
+    bale_spear: 0.4
+    bale_bale: 0.2
+  resistance:
+    enabled: false
+    force_per_meter_per_spear: 100.0
+    viscous_per_spear: 30.0
+    max_force_per_spear: 200.0
+  physics:
+    step: 0.001
+  test:
+    entry_x: 4.2
+    insertion_fraction: 0.6
+    forward_tilt: -0.03
+    bale_y: 0.0
+    bale_yaw: 0.0
+    transport_speed: 0.15
+    entry_lift: 0.03
+    insertion_lift: 0.015
+    release_preload_N: 300.0
+    insertion_preload_N: 600.0
+    carry_angle: 0.06
+  interaction:
+    mode: material
+    samples: 32
+    transverse_stiffness: 200000.0
+    transverse_damping: 4200.0
+    bearing_limit_per_m: 5000.0
+    axial_stiffness: 10000.0
+    axial_damping: 200.0
+    confinement_per_m: 100.0
+    cutting_force: 60.0
+    withdrawal_friction: 0.3
+  hydraulics:
+    speed_scale: 0.75
+    spool_time_constant: 0.22
+    neutral_lift_p_gain: 2000000.0
+    neutral_lift_d_gain: 60000.0
+    neutral_tilt_p_gain: 1000000.0
+    neutral_tilt_d_gain: 12000.0
+assumptions:
+- The four-bale insertion budget of 180 s applies from first contact through lift
+  hold.
+- The Phase 0 seed is 16525. No perturbations are applied during Phase 0.
+- Resistance trials use ground friction 2.0 and require coverage to 0.60 m.
+- First contact is the first material sample with positive spear overlap.
+- Use a trailing mean of 10 50 Hz ground samples for the press baseline and trigger,
+  and a one-second neutral settle.
+- Cylinder estimate uses unloaded pre-contact joint effort, current equivalent lift
+  effort and a fixed nominal mid-overlap lever, without a dynamic wrench model.
+- Declare stalled at budget expiry if the tractor advanced at least 0.05 m with less
+  than 0.01 m depth progress over the final 5 s.
+- Aim 5 mm above lift clearance before entering hold, retain at least 0.25 m shaft
+  overlap as in the standalone pickup.
+- "Use existing slow boom valves -0.06 to press and +0.10 to lift. Brake shallow at\
+  \ 0.50 m/s\xB2, require one second stopped."
+- The supplemental lift diagnostic uses the standalone pickup's 0.25 m stop target
+  to test clearance margin. Its 0.20 m, 3 s success criterion is unchanged.
+- Estimate the resistance mean by interpolating first-passage samples onto 501
+  equally spaced depths including 0.10 m and 0.60 m.
+- Phase 0.5 uses the Phase 0 seed, repeats A and B at the center point, and repeats
+  all three high-friction resistance runs with an opt-in 1 ms force log.
+- Phase 0.5 defines forward sliding for the friction summary as bale X speed
+  above 0.03 m/s, ground normal above 500 N, and positive shaft overlap.
+- With the Phase 0.5 controller, the lift valve returns to neutral at 0.25 m.
+  The success criterion stays at least 0.20 m throughout a 3 s hold.
+- A startup timeout permits up to two retries with the same inputs and a new
+  Gazebo process and transport partition on each attempt.
+- The Phase 1 score uses at least 3 successes out of 5 to classify each action
+  as successful at a cell. Sim errors retain one of the five slots and are reported separately.
+- Cost comparisons use the shared successful A/B perturbation pairs within
+  cells where both actions meet the 3-of-5 criterion.
+- The Phase 1 perturbation generator is NumPy PCG64 with independent rejection
+  sampling beyond two standard deviations and five realized sets shared across cells.
+- The 50 Hz control and logging contracts are the same as Phase 0.5, with the
+  opt-in 1 ms force logging used only for the existing spike traces.
+phase1_5:
+  cells: [[0.20, 135], [0.25, 135], [0.25, 165], [0.30, 195], [0.35, 225]]
+  speeds: [0.20, 0.40, 0.80, 1.20]
+  angles: [5, 3, 0, -3, -5]
+  center: [0.25, 165]
+  center_speeds: [0.20, 0.40, 0.80]
+  center_angles: [3, 0, -3, -5]
+  assumptions:
+  - Reuse matched Phase 1 A runs at 0.20 m/s and nominal 0 degrees, including their original outcomes.
+  - Deduplicate identical treatments across screens. Every treatment uses the original five perturbations.
+  - Faster policies add a run-up equal to v²/(2×0.15) metres and brake for relative
+    depth at up to the existing vehicle drive acceleration limit, 1 m/s². Terminal
+    approach uses a square-root stop-speed bound. The 0.20 m/s policy keeps its Phase 1 speed schedule.
+  - Historical actual speed is derived by finite differences from the tractor trace.
+    Summarize mean and minimum during insertion. Report measured entry speed separately.
+  - A treatment passes at 3/5 complete pickup successes. The race model predicts
+    reaching depth before the push limit and omits lifting and contact-history changes.
+  - Estimate two force components from equivalent lift and tilt efforts and a nominal
+    center of contact at the midpoint of target shaft overlap. Compare against measured reactions.
+  - The race calculation uses constant contact speed and resistance, projecting only
+    the axial force at tilt and setting the incremental wall load to zero.
+  - The angle force example uses a separate horizontal baseline replay. The original
+    Phase 1 rows supply the corresponding grid counts.
+  - The cutting prototype keeps a ten millisecond tip-advance history and uses
+    1.0 mm on, 0.5 mm off, and a 0.5 mm retract cutoff. It runs only on a separate branch.
+  - Compare the two-cylinder estimator on common finite insertion samples with a
+    fixed nominal load point and planar moments. There is no calibrated field speed.
+phase1_6:
+  angle_speeds_m_s: [0.20, 1.20]
+  tolerance_angles_deg: [-2, -1.5, -1, -0.5, 0, 0.5, 1, 1.5, 2]
+  stiffness_angles_deg: [0, 3]
+  stiffness_factors: [0.5, 1, 2]
+  chatter_v0_mm_s: [1, 3, 5]
+  chatter_mean_sliding_tolerance: 0.05
+  assumptions:
+  - Use the Phase 1 perturbation vectors and seeds. Angle commands add the same pitch perturbation.
+  - Compare original and extended profiles at the same 0.20 m/s cap. The extended
+    controller adds v²/(2×0.15) metres of run-up and allows braking at 1 m/s².
+  - Use the extended profile on both sides of the fine-angle experiment. Reuse the
+    center profile treatment at 0.20 and the identical Phase 1.5 1.20 m/s horizontal treatment.
+  - Count a setting as passing with three or more complete pickups out of five.
+    Report signed and bidirectional contiguous tolerances at the tested increments.
+  - Stiffness diagnostic changes transverse stiffness only, in a separate worktree.
+    Material bearing limit, damping and all other settings retain their values.
+  - Screen the chatter variants on one zero-perturbation center run each using
+    the original 0.20 m/s profile. Forward sliding means bale X speed above 0.03 m/s
+    during insertion with positive shaft overlap. Compare against the existing 1 ms reference.
+  - Speed cost metrics use the existing Phase 1.5 horizontal screen and original
+    Phase 1 baseline. Peak acceleration and deceleration use unsmoothed 50 Hz
+    finite differences from contact through insertion and braking, excluding lift.
+angle_hold:
+  speeds_m_s: [0.20, 1.20]
+  pitch_levels_deg: [0, 1, -1]
+  wheelbase_m: 2.642
+  terrain_x_m: [1.67, 1.99, 3.11, 3.82]
+  pitch_rate_filter_s: 0.12
+  valve_limit: 0.12
+  lookahead_s: 0.04
+  deadband_deg: 0.22
+  pulse_s: 0.06
+  neutral_s: 0.10
+  assumptions:
+  - Use A, 300 kg, half-height, zero nominal entry angle, the extended drive profile
+    at both speeds, the original five paired perturbations, and v1.1 cutting with v0 = 5 mm/s.
+  - The desired insertion direction is the horizontal longitudinal heading toward
+    the bale. World tine elevation is the independent error measurement.
+  - The feedback angle uses tractor pitch plus lift and tilt angles and fixed
+    carrier offset. It does not use the simulated carrier pose after contact.
+  - Modify only the ground collision in the disturbance scenes. The front axle
+    traverses a short ramp and plateau while the rear axle remains level. Plateau
+    height is wheelbase times tan(±1 degree). The bale starts on flat terrain.
+  - Apply tilt feedback in short bounded pulses only during driving insertion.
+    Return to neutral between corrections to retain the holding controller. Keep lift neutral and
+    report absolute tilt valve fraction, its time integral, and peak effort.
+a1:
+  # A1 v2 (2026-12-08), see results/exp_feedback_v1/A1_PLAN_V2.md.
+  # Corn stover 3x4x8 ft bale. Mass from the farmer (750/900/1300 lb), triangular.
+  sample_seed: 20261208
+  samples: 10
+  mass_triangular_kg: [340.19, 408.23, 589.67]
+  # Ground friction: Xu 2024 (0.25) to Liu 2025 (0.80); nominal Gulyaev stubble 0.45.
+  mu_uniform: [0.25, 0.80]
+  # Insertion resistance per tine, linear in depth (Kayad 2016 shape, side entry parallel to flakes).
+  # Top level = Mei 2025 1.24 kN at 0.2 m (crosses flakes, treated as an upper bound).
+  top_force_per_tine_n: 1240.0
+  reference_depth_m: 0.2
+  tip_share: 0.1
+  levels: [0.125, 0.25, 0.5, 1.0]
+  e1_speeds: [0.20, 1.20]
+  # E2 level is chosen from E1: highest level with >= 8/10 success at 1.20 m/s.
+  e1_pass_count: 8
+  e1_pass_speed: 1.20
+  e2_policies: [A, B]
+  e2_speeds: [0.20, 0.60, 1.20]
+  e2_angles: [-2, -1, 0, 1, 2]
+  # Insertion height study (2026-12-08): tine height as a fraction of bale height.
+  height_fractions: [0.40, 0.50, 0.60]  # 0.30 and 0.35 (0.27, 0.32 m) are below the sim loader reach: alignment fails
+  press_loads_n: [1000, 3000, 5000, 8000]  # policy B added downforce, applied at press_depth_m
+  press_depth_m: 0.4  # 0.1 m: shallow tines cut down through the bale at ~2 kN (2026-12-08 test)
+  # Target depth study (2026-12-09): bale is 1.22 m deep, centre of mass at 0.61 m.
+  target_depths_m: [0.6, 0.7, 0.8, 0.9]
