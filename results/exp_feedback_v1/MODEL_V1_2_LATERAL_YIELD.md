@@ -1,71 +1,69 @@
-# Model v1.2 — Lateral yield for misaligned tines
+# Model v1.2 — Lateral yield for misaligned tines (revised after Step 1)
 
-Task brief for the coding agent. Work on a new branch `model/v1.2-lateral-yield` from the v1.1 cutting change (tanh, v0 = 5 mm/s). Do not touch existing scenario defaults. Stop at each STOP.
+Task brief for the coding agent. Branch `model/v1.2-lateral-yield` from v1.1 (tanh cutting, v0 = 5 mm/s). Do not touch existing scenario defaults. Stop at each STOP.
 
-## Why
+**Priority note (2026-11-27):** the control strategy is to keep the tines aligned with the direction of travel ("align first"). This model work is about fidelity: small real-world errors (about 1–2°) should not cause near-certain failure in simulation. Do Step 2a (parameter sweep, no code change) first; Step 2b only if needed and approved.
 
-Phase 1.6: at the center cell, only 0° and +0.5° entry pass; −0.5° and +1° fail. Real operators succeed on uneven ground where pitch easily varies by 1–2°. At +3° the wall load reached 2–3 kN. Changing transverse stiffness ×0.5–×2 changed forces about ±35% but not outcomes.
+## What Step 1 found
+- The model **already has** permanent local crushing (per-direction clearance growth) and a bearing cap q_b = 5,000 N/m (per-direction q_w = 3,902 N/m, yield offset q_w/k_t = 19.5 mm).
+- At +3°, 1.20 m/s, the max offset was 13.8 mm, so **neither the cap nor crushing ever activated** (0 of 1,341 steps). The load is purely elastic: line load ≈ k_t × offset (200,000 × 0.0138 ≈ 2,760 N/m).
+- A tilted tine on a straight path leaves its passage by roughly (distance behind the tip) × sin θ, so elastic wall load per tine grows like k_t·sinθ·L²/2 (≈ 840 N per tine at 3°, 0.4 m; measured ≈ 630 N). Summed over 4 tines → 2.5 kN wall load → 1.08 kN tine friction → bale pushed.
+- Conclusion: the problem is not a missing yield mechanism but a **yield threshold far above the offsets a few degrees of misalignment produce**.
+- Side note: passage state resets after full withdrawal, so re-entering the same hole is treated as virgin material. Relevant later for repeated insertion and the retry recovery.
 
-Hypothesis: when a tine is not aligned with its passage, the model only lets the passage wall push back elastically (and/or keeps the passage axis fixed), so the lateral load keeps growing with misalignment. Real baled straw yields: the shaft pushes straw aside and the passage reshapes, so lateral load is bounded. This is the same idea as p–y curves for laterally loaded piles in soil: elastic up to a yield line load, then constant.
+## The constraint: the same cap also carries the bale during lift
+During lift, the tines hold the bale through the same wall loads. Bale weight per metre of covered tine (4 tines × 0.6 m = 2.4 m):
 
-Expected behavior after the change:
-- Aligned entry (0°): almost no change from v1.1.
-- Small misalignment (about 1–2°): extra resistance, but insertion can still succeed at realistic speed.
-- Large misalignment (5° and more): resistance high enough that the bale is pushed (field: "wrong angle → pushed").
+| Bale mass | Needed resultant per metre |
+|---|---|
+| 340 kg (dry, 750 lb) | ~1,390 N/m |
+| 408 kg (typical, 900 lb) | ~1,670 N/m |
+| 590 kg (wet, 1,300 lb) | ~2,410 N/m |
 
-## Step 1 — Document the current lateral model (no code changes)
+Earlier experiments used 300 kg (~1,230 N/m), which is lighter than a dry straw bale.
 
-From `spear_handling/src/EmbeddedSpear.hh` and `docs/spear_material_model.md`, write down as equations:
-1. How each embedded shaft segment's lateral offset from its passage is measured (what defines the passage centerline: fixed at entry, tip trajectory, or something else).
-2. How lateral offset becomes wall-normal load (stiffness, damping, any cap such as "bearing cap" or local yield).
-3. Whether any yield is permanent (does the passage move or widen) or the load springs back.
-4. How wall-normal load feeds tine friction (μ × (wall normal + confinement)).
+Yield offset → q_b (q_b = k_t·δ_y·α / sin(π/16), α = 4/16):
 
-Then, at the center cell, +3°, 1.20 m/s, plot per segment along the shaft: lateral offset, wall load, and whether any existing cap is active. Explain why the existing yield or cap (if any) does not limit the load.
+| Yield offset δ_y | q_w (N/m) | q_b (N/m) |
+|---|---|---|
+| 1 mm | 200 | 256 |
+| 2 mm | 400 | 513 |
+| 5 mm | 1,000 | 1,281 |
+| 10 mm | 2,000 | 2,563 |
+| 19.5 mm (current) | 3,902 | 5,000 |
 
-**STOP.** Write `report_v1_2_step1.md`.
+A low q_b makes small misalignments tolerable, but below ~1,400–2,400 N/m the tines may crush down through the bale during lift. Real baled straw likely does both because it **hardens as it compacts**: it yields early under light sideways plowing, but the compacted straw under a loaded tine gets much stiffer.
 
-## Step 2 — Implement elastic–plastic lateral contact with passage update
+## Step 2a — Sweep the existing q_b (no code change)
+**2026-12-08: postponed.** Run this only after the axial calibration in [A1 plan v2](A1_PLAN_V2.md) (it becomes step 5 there, in a reduced form).
 
-Per embedded segment of length ds, in the plane transverse to the shaft:
-- Track a plastic offset `d_p` of the passage centerline (2D vector), initialized at zero when material is first cut.
-- Elastic offset `d_e = d_total − d_p`.
-- Trial line load `q_trial = k_t · d_e + c_t · v_lat` (existing stiffness and damping, per metre).
-- Yield check: if `|q_trial| > q_y`, set the line load to `q_y` in the same direction and move the passage: `d_p += (|q_trial| − q_y)/k_t` along that direction (return mapping, elastic–perfectly plastic).
-- Wall-normal load for friction uses the resulting line load × ds, as before.
-- New parameter `lateral_yield_line_load` `q_y` (N/m), exposed in config. A value of infinity must reproduce v1.1 exactly (regression test).
+Center cell (μ_g 0.25, 165 N/tine), A, extended profile, 1.20 m/s, 5 paired perturbations.
+- q_b: 256, 513, 1,281, 2,563, 5,000 N/m.
+- Angles: −5°, −3°, −2°, −1°, 0°, +1°, +2°, +3°, +5°.
+- Bale mass: 340, 408 and 590 kg (dry 750 lb, typical 900 lb, wet 1,300 lb straw bale). 5 × 9 × 3 × 5 = 675 runs.
+- For each run also report lift behavior: tine sag relative to the bale during the 3 s hold (cm), drop, and whether the lift check passes.
 
-Unit tests (C++ or Python, whichever the repo uses):
-1. Lateral push on one segment: load rises linearly, then flat at `q_y·ds`; unloading leaves a permanent offset.
-2. `q_y = ∞` reproduces v1.1 results on the Phase 0.5 center A replay.
-3. Bale force balance still closes (RMSE comparable to Phase 0.5).
-4. Plastic work is never negative.
+Targets (qualitative, to be confirmed with operators):
+1. 0° passes.
+2. ±1° to ±2° pass.
+3. ±5° fails (bale pushed).
+4. Lift holds a 590 kg bale with sag of a few cm at most.
 
-**STOP.** Write `report_v1_2_step2.md` with test results.
+**STOP.** Write `report_v1_2_step2a.md`: tolerance vs. q_b, lift sag vs. q_b, and whether any single q_b meets all four targets.
 
-## Step 3 — Calibration sweep
+## Step 2b — Only if no q_b meets all targets: add hardening
+Make the per-direction cap grow with accumulated crushing (clearance) C:
+`q_w(C) = q_w0 · (1 + C / C_h)` (or an exponential form, documented), with q_w0 low (early lateral yield) and C_h setting how fast the straw stiffens. Hardening off must reproduce v1.1 exactly (regression test). Keep the existing tests: force balance closes, plastic work ≥ 0.
+Repeat the Step 2a sweep for 2–3 (q_w0, C_h) pairs.
 
-Center cell (μ_g 0.25, 165 N/tine), 300 kg, A, extended profile.
-- `q_y`: 4 levels spanning the range where it starts to bind at +3° (choose from Step 1 data; e.g. 25%, 50%, 75%, 100% of the peak line load seen at +3° in v1.1), plus ∞.
-- Angle: −5°, −3°, −2°, −1°, 0°, +1°, +2°, +3°, +5°.
-- Speed: 0.20 and 1.20 m/s.
-- 5 paired perturbations.
+**STOP.** Write `report_v1_2_step2b.md`.
 
-Report for each `q_y`: success count per angle and speed, peak wall load, tine friction, and the angle tolerance (largest |angle| passing 3/5). Plot tolerance vs. `q_y`.
+## Step 3 — Check aligned results did not change
+At the 5 boundary cells, 0°, 0.20 and 1.20 m/s, 5 paired perturbations: chosen parameters vs. v1.1. Aligned outcomes should match within noise.
 
-Field-based targets (qualitative, to be confirmed with operators):
-- 0° at 1.20 m/s passes.
-- ±1° to ±2° passes at 1.20 m/s.
-- ±5° fails (bale pushed).
+**STOP.** Write `report_v1_2.md` with the recommended parameters and what field measurement would pin them down.
 
-Pick the `q_y` range that meets these targets and say which targets constrain it.
-
-## Step 4 — Check that aligned results did not change
-
-At the 5 boundary cells, 0°, 0.20 and 1.20 m/s, 5 paired perturbations, compare chosen `q_y` vs. v1.1. Aligned outcomes should match within noise.
-
-**STOP.** Write `report_v1_2.md`: mechanism (Step 1), implementation and tests (Step 2), calibration (Step 3), aligned check (Step 4), recommended `q_y` range and what field measurement would pin it down.
-
-## Field measurement that would pin down q_y (for the user)
-
-Push a steel rod or a single fork tine sideways into the face of a bale (or pull an inserted rod sideways) with a force gauge or luggage scale, recording force vs. lateral displacement. The flat part of the curve divided by the embedded length gives `q_y`; the initial slope gives `k_t`.
+## Field measurements that would pin this down (for the user)
+1. **Sideways push test:** insert a steel rod or one tine into a bale, push it sideways with a force gauge or luggage scale, record force vs. displacement over several cm. The early knee gives initial yield; the rising part gives hardening.
+2. **Sag under load:** lift a bale on the spear and measure how far the tines sink into the bale (mark on the bale face).
+3. **Ask operators:** how many degrees off can the spear be and still go in?

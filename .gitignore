@@ -4,3 +4,9 @@
 /runs/
 __pycache__/
 *.pyc
+
+# Windows download metadata (WSL)
+*:Zone.Identifier
+
+# Local reference papers (copyrighted, large)
+/reference/
